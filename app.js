@@ -1231,12 +1231,16 @@ function trouverPoste(t, D) { let best = null; D.postes.forEach(p => p.al.forEac
 function trouverEns(t, D) { const f = D.ens.find(e => hasWord(t, e.full)); if (f) return f.id; const l = D.ens.filter(e => e.last.length > 3 && hasWord(t, e.last)); return l.length === 1 ? l[0].id : null }
 
 // ── Reconnaissance d'un nom de personne ──
-const MOTS_NON = /\b(nom|prenom|etudiant|etudiante|stagiaire|groupe|service|police|poste|mrc|superviseur|enseignant|total|horaire|semaine|jour|soir|nuit|cga|quart|janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|cegep|college|ville|surete|quebec|session|liste|date|courriel|telephone|matricule|reference|tp|da)\b/;
+const TITRES = /^(agent|agente|agt|agte|sgt|sgte|sergent|sergente|lieutenant|lieutenante|lt|capitaine|cpt|cap|inspecteur|inspectrice|insp|directeur|directrice|dir|chef|caporal|cpl|constable|cst|policier|policiere|moniteur|monitrice|superviseur|superviseure|m|mme|mr|monsieur|madame|me|dr|sg|sq)$/;
+const MOTS_NON = /\b(informations?|supplementaires?|notes?|remarques?|contacts?|responsables?|coordonnees|adresse|signature|commentaires?|nom|prenom|etudiant|etudiante|stagiaire|groupe|service|police|poste|mrc|superviseur|enseignant|total|horaire|semaine|jour|soir|nuit|cga|quart|janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|cegep|college|ville|surete|quebec|session|liste|date|courriel|telephone|matricule|reference|tp|da)\b/;
 function estNom(c) {
   const s = c.replace(/\s+/g, ' ').trim(); if (s.length < 4 || s.length > 60 || /\d|@/.test(s)) return false;
   const w = s.replace(',', ' ').split(' ').filter(Boolean); if (w.length < 2 || w.length > 5) return false;
   if (!w.every(x => /^[A-ZÀ-ÖØ-Ý][A-Za-zÀ-ÖØ-öø-ÿ'’.-]*$/.test(x) || /^(de|du|des|van|von|da|di|le|la)$/i.test(x))) return false;
-  return !MOTS_NON.test(sig(s));
+  if (TITRES.test(sig(w[0]).replace(/\./g, ''))) return false;
+  if (!w.some(x => /[a-zà-ÿ]/.test(x))) return false;
+  const k = sig(s); if (S.ens.some(e => sig(e.nom) === k) || SVC.some(v => v.resp && sig(v.resp).includes(k))) return false;
+  return !MOTS_NON.test(k);
 }
 function decouperNom(s) {
   s = s.replace(/\s+/g, ' ').trim();
@@ -1274,7 +1278,14 @@ function analyser(rows) {
     out.push({ prenom: nm.prenom, nom: nm.nom, svc: s, poste: p, sup: ens, groupe: grp, sur: (svc || poste) ? 'ok' : (ctxSvc ? 'ctx' : 'non') });
   });
   // correspondance avec les étudiant(e)s déjà inscrits
-  out.forEach(x => { const k = sig(x.prenom + ' ' + x.nom), k2 = sig(x.nom + ' ' + x.prenom); const s = S.stu.find(s => sig(s.nom) === k || sig(s.nom) === k2); x.ref = s ? s.ref : null; x.on = true });
+  const lev = (a, b) => { if (Math.abs(a.length - b.length) > 2) return 9; const d = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const q = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q } } return d[b.length] };
+  const deja = S.stu.length > 0;
+  out.forEach(x => {
+    const k = sig(x.prenom + ' ' + x.nom), k2 = sig(x.nom + ' ' + x.prenom);
+    let s = S.stu.find(s => sig(s.nom) === k || sig(s.nom) === k2);
+    if (!s) { const c = S.stu.map(s => ({ s, d: Math.min(lev(sig(s.nom), k), lev(sig(s.nom), k2)) })).filter(z => z.d <= 2 && sig(z.s.nom)[0] === k[0] || z.d <= 2 && sig(z.s.nom)[0] === k2[0]).sort((a, b) => a.d - b.d); if (c.length && c[0].d <= 2 && k.length > 6) { s = c[0].s; x.proche = s.nom } }
+    x.ref = s ? s.ref : null; x.on = !!s || !deja;
+  });
   return out;
 }
 
@@ -1294,7 +1305,8 @@ function impModal() {
   <div class="bd"><div class="scroll"><table class="stack"><thead><tr><th></th><th>Prénom</th><th>Nom</th><th>Service</th><th>Poste SQ</th><th>Superviseur(e)</th><th>État</th></tr></thead><tbody>
   ${R.map((x, i) => `<tr style="${x.on ? '' : 'opacity:.45'}"><td><input type="checkbox" data-imp="on" data-i="${i}" ${x.on ? 'checked' : ''} style="width:20px;height:20px" aria-label="Inclure"></td><td><input class="in" data-imp="prenom" data-i="${i}" value="${esc(x.prenom)}" style="min-height:36px;padding:4px 8px;min-width:110px"></td><td><input class="in" data-imp="nom" data-i="${i}" value="${esc(x.nom)}" style="min-height:36px;padding:4px 8px;min-width:110px"></td>
    <td><select class="sm" data-imp="svc" data-i="${i}">${svcOpts(x.svc)}</select></td><td>${x.svc === 'Sûreté du Québec' ? `<select class="sm" data-imp="poste" data-i="${i}">${posOpts(x.poste)}</select>` : '<span class="mut">—</span>'}</td><td><select class="sm" data-imp="sup" data-i="${i}">${ensOpts(x.sup)}</select></td>
-   <td>${x.ref ? '<span class="pill">mise à jour</span>' : '<span class="pill au">nouveau</span>'} ${!x.svc || (x.svc === 'Sûreté du Québec' && !x.poste) ? '<span class="pill warn">à compléter</span>' : x.sur === 'ok' ? '<span class="pill ok">sûr</span>' : '<span class="pill au">déduit</span>'}</td></tr>`).join('')}</tbody></table></div>
+   <td>${x.ref ? (x.proche ? `<span class="pill" title="Nom lu : ${esc(x.prenom + ' ' + x.nom)}">= ${esc(x.proche)}</span>` : '<span class="pill">mise à jour</span>') : '<span class="pill au">nouveau</span>'} ${!x.svc || (x.svc === 'Sûreté du Québec' && !x.poste) ? '<span class="pill warn">à compléter</span>' : x.sur === 'ok' ? '<span class="pill ok">sûr</span>' : '<span class="pill au">déduit</span>'}</td></tr>`).join('')}</tbody></table></div>
+  ${R.some(x => !x.ref) && S.stu.length ? `<p class="pill warn" style="white-space:normal;padding:8px 12px;margin:10px 0 0;line-height:1.4">${R.filter(x => !x.ref).length} nom(s) absent(s) de votre liste ne sont <b>pas cochés</b> : souvent des policiers, superviseurs ou titres. Cochez seulement ceux qui sont de vrais étudiant(e)s.</p>` : ''}
   <p class="mut" style="font-size:13px;margin:10px 0 0">Un service qui n’est pas encore dans votre liste sera ajouté automatiquement (la SQ avec ses 116 postes). Les champs laissés vides ne remplacent pas ce qui est déjà inscrit.</p></div>
   <footer><button class="btn" data-a="impreset">Recommencer</button><span class="sp"></span><button class="btn p" data-a="impgo" ${nb ? '' : 'disabled'}>Tout placer (${nb}${nv ? ' · ' + nv + ' nouveau' + (nv > 1 ? 'x' : '') : ''})</button></footer></div>`;
 }
@@ -1352,8 +1364,52 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('input', e => { const t = e.target; if (t.dataset.imp && IMP.res && (t.dataset.imp === 'prenom' || t.dataset.imp === 'nom')) IMP.res[+t.dataset.i][t.dataset.imp] = t.value });
 ['dragover', 'drop'].forEach(ev => document.addEventListener(ev, e => { const d = e.target.closest && e.target.closest('#impdrop'); if (!d) return; e.preventDefault(); if (ev === 'drop' && e.dataTransfer.files.length) impFichiers([...e.dataTransfer.files]) }));
-const vEtu0 = vEtu;
-vEtu = function () { return vEtu0().replace('<button class="btn p" data-a="addstu">+ Ajouter</button>', '<div class="row"><button class="btn au" data-a="imp">✨ Importer et placer automatiquement</button><button class="btn p" data-a="addstu">+ Ajouter</button></div>') };
+// ── Liste des étudiant(e)s : sélection et retrait en lot ──
+const SEL = new Set();
+vEtu = function () {
+  const f = S.filter.toLowerCase();
+  const list = S.stu.filter(s => (!f || (s.nom + s.ref).toLowerCase().includes(f)) && (!S.fsvc || s.svc === S.fsvc || (S.fsvc === 'inc' && manque(s).length)));
+  [...SEL].forEach(r => { if (!stuOf(r)) SEL.delete(r) });
+  const tous = list.length && list.every(s => SEL.has(s.ref));
+  return `<div class="vh fade"><div><h1>Étudiant(e)s</h1><p>Numéro de référence aléatoire (aucun numéro de DA, loi 25). Un dossier est complet avec un superviseur, un service et, pour la SQ, un poste.</p></div><div class="row"><button class="btn au" data-a="imp">✨ Importer et placer automatiquement</button><button class="btn p" data-a="addstu">+ Ajouter</button></div></div>
+ <div class="card fade"><div class="row" style="margin-bottom:12px"><input class="in" id="q" placeholder="Rechercher un nom ou une référence" value="${esc(S.filter)}" style="max-width:320px">
+  <select class="sm" id="fsvc" aria-label="Filtrer"><option value="">Tous les services</option>${SVC.map(v => `<option value="${v.id}" ${S.fsvc === v.id ? 'selected' : ''}>${esc(v.court)}</option>`).join('')}<option value="inc" ${S.fsvc === 'inc' ? 'selected' : ''}>Incomplets seulement</option></select><span class="sp"></span>
+  ${SEL.size ? `<button class="btn sm" data-a="selnone">Désélectionner</button><button class="btn sm" data-a="delsel" style="color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--line))">Retirer la sélection (${SEL.size})</button>` : ''}
+  ${S.stu.length ? `<button class="btn ghost sm" data-a="delall" style="color:var(--bad)">Tout retirer</button>` : ''}<span class="mut" style="font-size:13.5px">${list.length} sur ${S.stu.length}</span></div>
+ <div class="scroll"><table class="stack"><thead><tr><th><input type="checkbox" data-sel="all" ${tous ? 'checked' : ''} aria-label="Tout sélectionner" style="width:18px;height:18px"></th><th>Réf.</th><th>Étudiant(e)</th><th>Superviseur(e)</th><th>Service</th><th>Poste SQ (par proximité)</th><th>État</th><th></th></tr></thead><tbody>
+ ${list.map(s => { const m = manque(s); return `<tr style="${SEL.has(s.ref) ? 'background:color-mix(in srgb,var(--au) 10%,transparent)' : ''}"><td><input type="checkbox" data-sel="${s.ref}" ${SEL.has(s.ref) ? 'checked' : ''} aria-label="Sélectionner ${esc(s.nom)}" style="width:18px;height:18px"></td><td class="mut" style="font-variant-numeric:tabular-nums">${s.ref}</td><td><div class="row" style="flex-wrap:nowrap"><span class="av">${ini(s.nom)}</span><div><b>${esc(s.nom)}</b><div class="mut" style="font-size:12.5px">${esc(s.groupe)}</div></div></div></td>
+ <td><select class="sm" data-f="sup" data-r="${s.ref}" aria-label="Superviseur"><option value="">— choisir —</option>${S.ens.filter(e => e.actif).map(e => `<option value="${e.id}" ${s.sup === e.id ? 'selected' : ''}>${esc(e.nom)}</option>`).join('')}</select></td>
+ <td><div class="row" style="flex-wrap:nowrap;gap:8px">${s.svc ? logoSvc(s.svc, 30) : '<span style="width:30px;flex:none"></span>'}<select class="sm" data-f="svc" data-r="${s.ref}" aria-label="Service"><option value="">— choisir —</option>${SVC.map(v => `<option value="${v.id}" ${s.svc === v.id ? 'selected' : ''}>${esc(v.court)}</option>`).join('')}</select></div></td>
+ <td>${s.svc === 'SQ' ? `<select class="sm" data-f="poste" data-r="${s.ref}" aria-label="Poste"><option value="">— choisir —</option>${POSTES.map(p => `<option ${s.poste === p[0] ? 'selected' : ''} value="${esc(p[0])}">${esc(p[0].replace('Poste de la MRC ', ''))} · ${p[1]} km</option>`).join('')}</select>` : '<span class="mut">—</span>'}</td>
+ <td>${m.length ? `<span class="pill warn">${m.join(', ')}</span>` : S.fiches[s.ref] ? '<span class="pill ok">Fiche reçue</span>' : '<span class="pill">Complet</span>'}</td>
+ <td><button class="btn ghost sm" data-a="delstu" data-r="${s.ref}" aria-label="Retirer ${esc(s.nom)}">Retirer</button></td></tr>` }).join('') || '<tr><td colspan="8" class="empty">Aucun(e) étudiant(e). Touchez « Importer et placer automatiquement » ou « + Ajouter ».</td></tr>'}</tbody></table></div></div>`
+};
+document.addEventListener('change', e => {
+  const t = e.target, k = t.dataset.sel; if (!k) return;
+  if (k === 'all') { const f = S.filter.toLowerCase(); S.stu.filter(s => (!f || (s.nom + s.ref).toLowerCase().includes(f)) && (!S.fsvc || s.svc === S.fsvc || (S.fsvc === 'inc' && manque(s).length))).forEach(s => t.checked ? SEL.add(s.ref) : SEL.delete(s.ref)) }
+  else t.checked ? SEL.add(k) : SEL.delete(k);
+  render();
+});
+function retraitModal(refs, tout) {
+  const n = refs.length, nf = refs.filter(r => S.fiches[r]).length;
+  return `<div class="mod"><header><h2>${tout ? 'Retirer tous les étudiant(e)s ?' : `Retirer ${n} étudiant(e)${n > 1 ? 's' : ''} ?`}</h2></header><div class="bd"><p><b>${n} dossier${n > 1 ? 's' : ''}</b> seront effacés <b>définitivement</b>, avec leurs quarts${nf ? `, leurs liens et <b>${nf} fiche${nf > 1 ? 's' : ''} déjà reçue${nf > 1 ? 's' : ''}</b>` : ' et leurs liens'}. Les services, postes et enseignant(e)s sont conservés.</p>
+  ${tout || nf ? `<label class="f">Pour confirmer, écrivez <b>RETIRER</b><input class="in" id="delok" autocomplete="off" style="font-weight:700;letter-spacing:.06em"></label>` : ''}</div>
+  <footer><button class="btn" data-a="close">Annuler</button><button class="btn p" data-a="delgo" data-t="${tout ? 1 : 0}" style="background:var(--bad);border-color:var(--bad)">Retirer définitivement</button></footer></div>`;
+}
+let delRefs = [];
+Object.assign(LIVE, {
+  selnone: () => { SEL.clear(); render() },
+  delsel: () => { delRefs = [...SEL]; ui.modal = retraitModal(delRefs, false); render() },
+  delall: () => { delRefs = S.stu.map(s => s.ref); ui.modal = retraitModal(delRefs, true); render(); setTimeout(() => $('#delok')?.focus(), 50) },
+  delgo: async b => {
+    const need = b.dataset.t === '1' || delRefs.some(r => S.fiches[r]);
+    if (need && ($('#delok')?.value || '').trim().toUpperCase() !== 'RETIRER') return toast('Écrivez RETIRER pour confirmer');
+    const ids = delRefs.map(r => stuOf(r)?.id).filter(Boolean);
+    b.disabled = true; b.textContent = 'Retrait…';
+    for (let i = 0; i < ids.length; i += 100) await Q(sb.from('stagiaires').delete().in('id', ids.slice(i, i + 100)));
+    SEL.clear(); ui.modal = null; toast(ids.length + ' étudiant(e)(s) retiré(e)(s)'); await reload();
+  }
+});
 Object.defineProperty(window, 'RVI', { get: () => ({ analyser, estNom, decouperNom, IMP, lib, lireFichier }) });
 
 }
