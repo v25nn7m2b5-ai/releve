@@ -1150,4 +1150,210 @@ topbar();
 boot();
 Object.defineProperty(window, 'RV', { get: () => ({ S, DB }) });
 
+// ═════════════════════════════════════════════════════════════════════
+//  RELÈVE — Import intelligent : Excel, Word, PDF, photo → placement automatique
+//  Tout est lu DANS LE NAVIGATEUR (aucune donnée envoyée à une IA externe).
+// ═════════════════════════════════════════════════════════════════════
+const LIBS = {
+  xlsx: ['https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', 'sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw', 'XLSX'],
+  mammoth: ['https://cdn.jsdelivr.net/npm/mammoth@1.13.1/mammoth.browser.min.js', 'sha384-bQoq4ieEm8Csj50AInBmWbAeEP4t5EXnDZS9LUXf3XyBh09kWLkOpaMb7BxarpIL', 'mammoth'],
+  pdf: ['https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js', 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e', 'pdfjsLib'],
+  ocr: ['https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js', 'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F', 'Tesseract']
+};
+const libP = {};
+function lib(k) {
+  if (window[LIBS[k][2]]) return Promise.resolve(window[LIBS[k][2]]);
+  return libP[k] ||= new Promise((ok, ko) => { const s = document.createElement('script'); s.src = LIBS[k][0]; s.integrity = LIBS[k][1]; s.crossOrigin = 'anonymous'; s.onload = () => ok(window[LIBS[k][2]]); s.onerror = () => { delete libP[k]; ko(new Error('Chargement impossible (' + k + ')')) }; document.head.appendChild(s) });
+}
+
+// ── Lecture des fichiers → lignes de cellules ──
+async function lireFichier(f, prog) {
+  const n = f.name.toLowerCase(), buf = () => f.arrayBuffer();
+  if (/\.(xlsx|xlsm|xls|ods|csv)$/.test(n)) {
+    const X = await lib('xlsx'); const wb = X.read(await buf(), { type: 'array' });
+    return wb.SheetNames.flatMap(sn => X.utils.sheet_to_json(wb.Sheets[sn], { header: 1, blankrows: false, defval: '', raw: false }).map(r => r.map(c => String(c ?? '').trim())));
+  }
+  if (/\.docx$/.test(n)) {
+    const m = await lib('mammoth'); const html = (await m.convertToHtml({ arrayBuffer: await buf() })).value;
+    const d = new DOMParser().parseFromString(html, 'text/html'), rows = [];
+    d.body.querySelectorAll('tr').forEach(tr => rows.push([...tr.children].map(td => td.textContent.trim())));
+    d.body.querySelectorAll('tr').forEach(tr => tr.remove());
+    d.body.querySelectorAll('p,li,h1,h2,h3,h4').forEach(p => { const t = p.textContent.trim(); if (t) rows.push(cut(t)) });
+    return rows;
+  }
+  if (/\.pdf$/.test(n)) {
+    const P = await lib('pdf'); P.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+    const doc = await P.getDocument({ data: await buf(), isEvalSupported: false }).promise, rows = [];
+    for (let i = 1; i <= doc.numPages; i++) {
+      const tc = await (await doc.getPage(i)).getTextContent(), lines = {};
+      tc.items.forEach(it => { const y = Math.round(it.transform[5] / 3); (lines[y] ||= []).push(it) });
+      Object.keys(lines).sort((a, b) => b - a).forEach(y => { const its = lines[y].sort((a, b) => a.transform[4] - b.transform[4]); const cells = []; let last = -1e9; its.forEach(it => { const x = it.transform[4]; if (x - last > 18 || !cells.length) cells.push(it.str); else cells[cells.length - 1] += it.str; last = x + (it.width || 0) }); rows.push(cells.map(c => c.trim()).filter(Boolean)) });
+    }
+    return rows;
+  }
+  if (/\.(png|jpe?g|webp|heic|bmp|gif)$/.test(n) || f.type.startsWith('image/')) {
+    const T = await lib('ocr');
+    const w = await T.createWorker('fra', 1, {
+      workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',
+      corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1',
+      langPath: 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/fra/4.0.0_best_int',
+      logger: m => { if (m.status === 'recognizing text' && prog) prog(Math.round(m.progress * 100)) }
+    });
+    const { data } = await w.recognize(f); await w.terminate();
+    return data.text.split(/\n/).map(l => l.trim()).filter(Boolean).map(cut);
+  }
+  if (/\.txt$/.test(n)) return (await f.text()).split(/\n/).map(cut);
+  throw new Error('Format non pris en charge : ' + f.name);
+}
+const cut = l => l.split(/\t| {2,}| \| |;/).map(x => x.trim()).filter(Boolean);
+
+// ── Dictionnaires : services, postes, superviseurs ──
+const STOP = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'l', 'd', 'et']);
+const sig = s => norm(s).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+function dico() {
+  const svc = [];
+  CAT_GEO.svc.forEach(v => {
+    const al = new Set([sig(v.nom)]);
+    if (v.court && v.court !== v.nom) al.add(sig(v.court));
+    const ac = sig(v.nom).split(' ').filter(w => !STOP.has(w)).map(w => w[0]).join(''); if (ac.length >= 2) al.add(ac);
+    const core = sig(courtOf(v.nom)); if (core.length > 3) al.add(core);
+    svc.push({ nom: v.nom, al: [...al].filter(a => a.length >= 2) });
+  });
+  const sq = svc.find(x => x.nom === 'Sûreté du Québec'); if (sq) sq.al.push('sq', 'surete', 'surete du quebec');
+  svc.push({ nom: 'Gendarmerie royale du Canada', al: ['grc', 'rcmp', 'gendarmerie royale'] });
+  const postes = CAT_GEO.postes.map(p => { const core = sig(p.nom.replace(/^Poste (autoroutier )?(de la MRC |de l’agglomération |de la |du |des |de l’|de l'|de )?/i, '').replace(/^(de la |du |des |de l’|de l'|de )/i, '')); return { nom: p.nom, core, al: [core, sig(p.nom)] } });
+  const ens = S.ens.map(e => ({ id: e.id, full: sig(e.nom), last: sig(e.nom).split(' ').slice(-1)[0] }));
+  return { svc, postes, ens };
+}
+const hasWord = (t, a) => a.length <= 4 ? new RegExp('(^| )' + a + '( |$)').test(t) : (' ' + t + ' ').includes(' ' + a + ' ');
+function trouverSvc(t, D) { let best = null; D.svc.forEach(v => v.al.forEach(a => { if (hasWord(t, a) && (!best || a.length > best.len)) best = { nom: v.nom, len: a.length } })); return best && best.nom }
+function trouverPoste(t, D) { let best = null; D.postes.forEach(p => p.al.forEach(a => { if (a.length >= 4 && hasWord(t, a) && (!best || a.length > best.len)) best = { nom: p.nom, len: a.length } })); return best && best.nom }
+function trouverEns(t, D) { const f = D.ens.find(e => hasWord(t, e.full)); if (f) return f.id; const l = D.ens.filter(e => e.last.length > 3 && hasWord(t, e.last)); return l.length === 1 ? l[0].id : null }
+
+// ── Reconnaissance d'un nom de personne ──
+const MOTS_NON = /\b(nom|prenom|etudiant|etudiante|stagiaire|groupe|service|police|poste|mrc|superviseur|enseignant|total|horaire|semaine|jour|soir|nuit|cga|quart|janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|cegep|college|ville|surete|quebec|session|liste|date|courriel|telephone|matricule|reference|tp|da)\b/;
+function estNom(c) {
+  const s = c.replace(/\s+/g, ' ').trim(); if (s.length < 4 || s.length > 60 || /\d|@/.test(s)) return false;
+  const w = s.replace(',', ' ').split(' ').filter(Boolean); if (w.length < 2 || w.length > 5) return false;
+  if (!w.every(x => /^[A-ZÀ-ÖØ-Ý][A-Za-zÀ-ÖØ-öø-ÿ'’.-]*$/.test(x) || /^(de|du|des|van|von|da|di|le|la)$/i.test(x))) return false;
+  return !MOTS_NON.test(sig(s));
+}
+function decouperNom(s) {
+  s = s.replace(/\s+/g, ' ').trim();
+  if (s.includes(',')) { const [n, p] = s.split(',').map(x => x.trim()); return { prenom: p, nom: n } }
+  const w = s.split(' '), up = w.filter(x => x.length > 1 && x === x.toUpperCase());
+  if (up.length && up.length < w.length) { return { prenom: w.filter(x => !up.includes(x)).join(' '), nom: up.map(x => x[0] + x.slice(1).toLowerCase().replace(/([-' ])(\p{L})/gu, (m, a, b) => a + b.toUpperCase())).join(' ') } }
+  return { prenom: w.slice(0, -1).join(' '), nom: w.slice(-1)[0] };
+}
+
+// ── Analyse : lignes → propositions de placement ──
+function analyser(rows) {
+  const D = dico(), out = [], vus = new Set();
+  let ctxSvc = null, ctxPoste = null, H = null;
+  rows.forEach(r => {
+    const cells = r.map(c => String(c || '').trim().replace(/(\s+(J|S|N|CGA|X|O|[0-9:hH./-]+))+\s*$/, '')).filter((c, i, a) => c || a.length < 12);
+    if (!cells.some(Boolean)) return;
+    const low = cells.map(sig);
+    // ligne d'en-têtes ?
+    const hi = { p: low.findIndex(c => /^prenom/.test(c)), n: low.findIndex(c => /^(nom|nom de famille|etudiant e?s?|stagiaires?|nom complet)$/.test(c)), s: low.findIndex(c => /(service|corps de police|milieu de stage)/.test(c)), o: low.findIndex(c => /^(poste|mrc|poste sq)/.test(c)), e: low.findIndex(c => /(superviseur|enseignant)/.test(c)), g: low.findIndex(c => /^groupe/.test(c)) };
+    if ((hi.n >= 0 || hi.p >= 0) && cells.filter(estNom).length === 0) { H = hi; return }
+    const tout = sig(cells.join(' '));
+    // nom
+    let nm = null;
+    if (H && H.p >= 0 && H.n >= 0 && cells[H.p] && cells[H.n]) nm = { prenom: cells[H.p], nom: cells[H.n] };
+    else if (H && H.n >= 0 && estNom(cells[H.n] || '')) nm = decouperNom(cells[H.n]);
+    else { const c = cells.find(estNom); if (c) nm = decouperNom(c) }
+    const svc = (H && H.s >= 0 && cells[H.s] ? trouverSvc(sig(cells[H.s]), D) : null) || trouverSvc(tout, D);
+    let poste = (H && H.o >= 0 && cells[H.o] ? trouverPoste(sig(cells[H.o]), D) : null) || trouverPoste(tout, D);
+    const ens = H && H.e >= 0 && cells[H.e] ? trouverEns(sig(cells[H.e]), D) : trouverEns(tout, D);
+    const grp = H && H.g >= 0 ? cells[H.g] : (cells.find(c => /^TP-?\d+/i.test(c)) || '');
+    if (!nm) { if (svc || poste) { ctxSvc = poste ? 'Sûreté du Québec' : svc; ctxPoste = poste || (svc === 'Sûreté du Québec' ? ctxPoste : null) } return }
+    const k = sig(nm.prenom + ' ' + nm.nom); if (!k || vus.has(k)) return; vus.add(k);
+    let s = svc || (poste ? 'Sûreté du Québec' : null) || ctxSvc, p = poste || (s === 'Sûreté du Québec' ? ctxPoste : null);
+    if (p) s = 'Sûreté du Québec';
+    out.push({ prenom: nm.prenom, nom: nm.nom, svc: s, poste: p, sup: ens, groupe: grp, sur: (svc || poste) ? 'ok' : (ctxSvc ? 'ctx' : 'non') });
+  });
+  // correspondance avec les étudiant(e)s déjà inscrits
+  out.forEach(x => { const k = sig(x.prenom + ' ' + x.nom), k2 = sig(x.nom + ' ' + x.prenom); const s = S.stu.find(s => sig(s.nom) === k || sig(s.nom) === k2); x.ref = s ? s.ref : null; x.on = true });
+  return out;
+}
+
+// ── Interface ──
+const IMP = { files: [], rows: [], res: null, busy: '' };
+function impModal() {
+  const R = IMP.res;
+  if (!R) return `<div class="mod wide"><header><div><h2>✨ Importer et placer automatiquement</h2><p class="mut" style="margin:4px 0 0">Excel, CSV, Word, PDF ou photo d’une liste. Relève reconnaît les noms, le service de police, le poste SQ et le superviseur.</p></div><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header>
+  <div class="bd"><label class="drop" id="impdrop" style="display:grid;place-items:center;gap:8px;min-height:180px;cursor:pointer;text-align:center"><input type="file" id="impfile" multiple accept=".xlsx,.xlsm,.xls,.ods,.csv,.docx,.pdf,.txt,image/*" class="hide"><b style="font-size:17px">Déposez vos fichiers ici</b><span class="mut">ou touchez pour les choisir · plusieurs fichiers acceptés</span><span class="mut" style="font-size:12.5px">Excel · CSV · Word (.docx) · PDF · photo (JPG, PNG)</span></label>
+  ${IMP.busy ? `<div class="row" style="margin-top:14px"><span class="spin" style="width:22px;height:22px"></span><b>${esc(IMP.busy)}</b></div>` : ''}
+  <div class="sec" style="margin-top:14px">${ic('lock')}<span>Lecture faite <b>dans votre navigateur</b>, même pour les photos : aucun nom n’est envoyé à une IA externe (loi 25). La première photo prend environ 20 secondes (chargement du lecteur).</span></div></div></div>`;
+  const svcOpts = v => `<option value="">— aucun —</option>` + [...new Set([...SVC.map(x => x.nom), ...CAT_GEO.svc.map(x => x.nom), 'Gendarmerie royale du Canada'])].sort((a, b) => a === 'Sûreté du Québec' ? -1 : b === 'Sûreté du Québec' ? 1 : a.localeCompare(b)).map(n => `<option ${n === v ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  const posOpts = v => `<option value="">— poste —</option>` + CAT_GEO.postes.map(p => p.nom).sort().map(n => `<option ${n === v ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  const ensOpts = v => `<option value="">— superviseur —</option>` + S.ens.filter(e => e.actif).map(e => `<option value="${e.id}" ${e.id === v ? 'selected' : ''}>${esc(e.nom)}</option>`).join('');
+  const nb = R.filter(x => x.on).length, nv = R.filter(x => x.on && !x.ref).length;
+  return `<div class="mod wide" style="width:min(1100px,100%)"><header><div><h2>${R.length} étudiant(e)${R.length > 1 ? 's' : ''} trouvé(e)${R.length > 1 ? 's' : ''}</h2><p class="mut" style="margin:4px 0 0">Vérifiez et corrigez au besoin, puis touchez « Tout placer ». <span class="pill ok">sûr</span> lu sur la ligne · <span class="pill au">déduit</span> du titre de la section · <span class="pill warn">à compléter</span></p></div><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header>
+  <div class="bd"><div class="scroll"><table class="stack"><thead><tr><th></th><th>Prénom</th><th>Nom</th><th>Service</th><th>Poste SQ</th><th>Superviseur(e)</th><th>État</th></tr></thead><tbody>
+  ${R.map((x, i) => `<tr style="${x.on ? '' : 'opacity:.45'}"><td><input type="checkbox" data-imp="on" data-i="${i}" ${x.on ? 'checked' : ''} style="width:20px;height:20px" aria-label="Inclure"></td><td><input class="in" data-imp="prenom" data-i="${i}" value="${esc(x.prenom)}" style="min-height:36px;padding:4px 8px;min-width:110px"></td><td><input class="in" data-imp="nom" data-i="${i}" value="${esc(x.nom)}" style="min-height:36px;padding:4px 8px;min-width:110px"></td>
+   <td><select class="sm" data-imp="svc" data-i="${i}">${svcOpts(x.svc)}</select></td><td>${x.svc === 'Sûreté du Québec' ? `<select class="sm" data-imp="poste" data-i="${i}">${posOpts(x.poste)}</select>` : '<span class="mut">—</span>'}</td><td><select class="sm" data-imp="sup" data-i="${i}">${ensOpts(x.sup)}</select></td>
+   <td>${x.ref ? '<span class="pill">mise à jour</span>' : '<span class="pill au">nouveau</span>'} ${!x.svc || (x.svc === 'Sûreté du Québec' && !x.poste) ? '<span class="pill warn">à compléter</span>' : x.sur === 'ok' ? '<span class="pill ok">sûr</span>' : '<span class="pill au">déduit</span>'}</td></tr>`).join('')}</tbody></table></div>
+  <p class="mut" style="font-size:13px;margin:10px 0 0">Un service qui n’est pas encore dans votre liste sera ajouté automatiquement (la SQ avec ses 116 postes). Les champs laissés vides ne remplacent pas ce qui est déjà inscrit.</p></div>
+  <footer><button class="btn" data-a="impreset">Recommencer</button><span class="sp"></span><button class="btn p" data-a="impgo" ${nb ? '' : 'disabled'}>Tout placer (${nb}${nv ? ' · ' + nv + ' nouveau' + (nv > 1 ? 'x' : '') : ''})</button></footer></div>`;
+}
+async function impFichiers(files) {
+  IMP.rows = []; const errs = [];
+  for (const f of files) {
+    try { IMP.busy = 'Lecture de « ' + f.name + ' »…'; ui.modal = impModal(); render(); IMP.rows.push(...await lireFichier(f, p => { IMP.busy = 'Lecture de la photo « ' + f.name + ' » : ' + p + ' %'; const b = document.querySelector('.mod .spin + b'); if (b) b.textContent = IMP.busy })) }
+    catch (e) { console.error(e); errs.push(f.name + ' : ' + e.message) }
+  }
+  IMP.busy = ''; IMP.res = analyser(IMP.rows);
+  if (!IMP.res.length) { IMP.res = null; toast(errs[0] || 'Aucun nom d’étudiant reconnu dans ce fichier.'); }
+  else if (errs.length) toast(errs.join(' · '));
+  ui.modal = impModal(); render();
+}
+async function assurerService(nom) {
+  const loc = SVC.find(v => v.nom === nom); if (loc) return loc.id;
+  const sq = nom === 'Sûreté du Québec', it = CAT_SVC.find(x => x.nom === nom), g = CAT_GEO.svc.find(x => x.nom === nom);
+  const row = await Q(sb.from('services').insert({ etab_id: DB.etab.id, nom, court: g?.court && g.court !== nom ? g.court : courtOf(nom), logo: it ? it.f : (/Gendarmerie/.test(nom) ? 'svc51.png' : 'svc_autre2.png'), est_sq: sq }).select().single());
+  if (sq) { const P = CAT_GEO.postes.map(p => ({ service_id: row.id, nom: p.nom, courriel: p.mail || '', lat: p.lat, lng: p.lng })); for (let i = 0; i < P.length; i += 60) await Q(sb.from('postes').insert(P.slice(i, i + 60))) }
+  await loadAll(); return sq ? 'SQ' : row.id;
+}
+async function impAppliquer() {
+  const R = IMP.res.filter(x => x.on && (x.prenom || x.nom)); let nv = 0, mj = 0;
+  const btn = document.querySelector('[data-a="impgo"]'); if (btn) { btn.disabled = true; btn.textContent = 'Placement en cours…' }
+  try {
+    for (const n of [...new Set(R.map(x => x.svc).filter(Boolean))]) await assurerService(n);
+    const rows = [];
+    for (const x of R) {
+      const sid = x.svc ? DB.svc[SVC.find(v => v.nom === x.svc)?.id] : null;
+      const pid = x.svc === 'Sûreté du Québec' && x.poste ? DB.poste[x.poste]?.id : null;
+      const uid = x.sup != null && x.sup !== '' ? S.ens[+x.sup]?.uid : null;
+      if (x.ref) {
+        const s = stuOf(x.ref), up = {};
+        if (sid) { up.service_id = sid; up.poste_id = pid || (DB.svc[s.svc] === sid && s.svc === 'SQ' ? DB.poste[s.poste]?.id || null : null) }
+        if (uid) up.enseignant_id = uid; if (x.groupe) up.groupe = x.groupe;
+        if (Object.keys(up).length) { await Q(sb.from('stagiaires').update(up).eq('id', s.id)); mj++ }
+      } else { rows.push({ etab_id: DB.etab.id, prenom: x.prenom, nom: x.nom, groupe: x.groupe || '', session: DB.etab.session, service_id: sid, poste_id: pid, enseignant_id: uid }); nv++ }
+    }
+    for (let i = 0; i < rows.length; i += 100) await Q(sb.from('stagiaires').insert(rows.slice(i, i + 100)));
+    IMP.res = null; ui.modal = null; toast(`${nv} ajouté(s) · ${mj} mis à jour · placement terminé`); await reload();
+  } catch (e) { console.error(e); render() }
+}
+Object.assign(LIVE, {
+  imp: () => { IMP.res = null; IMP.busy = ''; ui.modal = impModal(); render() },
+  impreset: () => { IMP.res = null; ui.modal = impModal(); render() },
+  impgo: () => impAppliquer()
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'impfile' && t.files.length) { impFichiers([...t.files]); return }
+  const k = t.dataset.imp; if (!k || !IMP.res) return; const x = IMP.res[+t.dataset.i];
+  if (k === 'on') x.on = t.checked; else if (k === 'sup') x.sup = t.value === '' ? null : +t.value; else x[k] = t.value;
+  if (k === 'svc' && t.value !== 'Sûreté du Québec') x.poste = null;
+  if (k === 'on' || k === 'svc') { ui.modal = impModal(); render() }
+});
+document.addEventListener('input', e => { const t = e.target; if (t.dataset.imp && IMP.res && (t.dataset.imp === 'prenom' || t.dataset.imp === 'nom')) IMP.res[+t.dataset.i][t.dataset.imp] = t.value });
+['dragover', 'drop'].forEach(ev => document.addEventListener(ev, e => { const d = e.target.closest && e.target.closest('#impdrop'); if (!d) return; e.preventDefault(); if (ev === 'drop' && e.dataTransfer.files.length) impFichiers([...e.dataTransfer.files]) }));
+const vEtu0 = vEtu;
+vEtu = function () { return vEtu0().replace('<button class="btn p" data-a="addstu">+ Ajouter</button>', '<div class="row"><button class="btn au" data-a="imp">✨ Importer et placer automatiquement</button><button class="btn p" data-a="addstu">+ Ajouter</button></div>') };
+Object.defineProperty(window, 'RVI', { get: () => ({ analyser, estNom, decouperNom, IMP, lib, lireFichier }) });
+
 }

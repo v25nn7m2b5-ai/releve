@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://hzysuwscbcbgapcxubcd.supabase.co wss://hzysuwscbcbgapcxubcd.supabase.co; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' blob:; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://hzysuwscbcbgapcxubcd.supabase.co wss://hzysuwscbcbgapcxubcd.supabase.co https://cdn.jsdelivr.net data: blob:; base-uri 'none'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Relève — stages en milieu policier</title>
@@ -266,6 +266,7 @@ h1{letter-spacing:-.02em}
 .hbtn{border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center;width:100%}.hbtn:hover .hc{outline:2px solid var(--au);outline-offset:1px}.hbtn:focus-visible{outline:2px solid var(--g2);border-radius:6px}
 .qrbox img{flex:none}
 #lvout{min-height:36px!important}
+.row:has(>input[data-f=pond]){display:grid!important;grid-template-columns:minmax(0,1fr) 76px;align-items:center;column-gap:12px}.row:has(>input[data-f=pond])>.sp{display:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script src="app.js"></script>
