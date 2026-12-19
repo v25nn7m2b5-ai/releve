@@ -440,7 +440,7 @@ function buildScene(){let sd=11;const R=()=>(sd=(sd*16807)%2147483647)/214748364
  SCENE=`<svg class="scene" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${o}</svg>`}
 function scenes(){if(!SCENE)buildScene();document.querySelectorAll('.hero,.auth .art').forEach(el=>{if(!el.querySelector('.scene'))el.insertAdjacentHTML('afterbegin',SCENE)})}
 // ───────── Fond photo animé ─────────
-const LIGHTS=[['B',20.5,41.6,0],['R',31.5,41.6,1],['B',78.2,43.4,1],['R',86.8,43.4,0]];
+const LIGHTS=[['B',20.2,41.9,0],['R',31,41.9,1],['B',77.4,43.8,1],['R',86.2,43.8,0]];
 const PHOTO='<div class="ph" aria-hidden="true"><div class="kb"><div class="pic">'+LIGHTS.map(([c,x,y,g])=>`<i class="base ${c}" style="left:${x}%;top:${y}%"></i><i class="wash ${c} g${g}" style="left:${x}%;top:${y+4}%"></i><i class="fl ${c} g${g}" style="left:${x}%;top:${y}%"></i><i class="ref ${c} g${g}" style="left:${x+(x<50?-4:2)}%;top:88%"></i>`).join('')+'</div></div><i class="vl"></i><i class="sw"></i></div>';
 function photos(){document.querySelectorAll('.hero,.auth .art').forEach(el=>{if(!el.querySelector('.ph'))el.insertAdjacentHTML('afterbegin',PHOTO)})}
 // ───────── Rendu ─────────
@@ -1259,14 +1259,14 @@ function analyser(rows) {
     if (!cells.some(Boolean)) return;
     const low = cells.map(sig);
     // ligne d'en-têtes ?
-    const hi = { p: low.findIndex(c => /^prenom/.test(c)), n: low.findIndex(c => /^(nom|nom de famille|etudiant e?s?|stagiaires?|nom complet)$/.test(c)), s: low.findIndex(c => /(service|corps de police|milieu de stage)/.test(c)), o: low.findIndex(c => /^(poste|mrc|poste sq)/.test(c)), e: low.findIndex(c => /(superviseur|enseignant)/.test(c)), g: low.findIndex(c => /^groupe/.test(c)) };
+    const hi = { p: low.findIndex(c => /^prenom/.test(c)), n: low.findIndex(c => /^(nom|nom de famille|etudiant e?s?|stagiaires?|nom complet)$/.test(c)), s: low.findIndex(c => /(service|corps de police|milieu de stage)/.test(c)), o: low.findIndex(c => /^(poste|mrc|poste sq)/.test(c)), e: low.findIndex(c => /(superviseur|enseignant)/.test(c) && !/(polic|monit|agent)/.test(c)), g: low.findIndex(c => /^groupe/.test(c)), x: low.map((c, i) => /(polic|moniteur|monitrice|agent|patrouill|parrain|officier|enqueteur|responsable|sergent|sgt|capitaine|lieutenant|superviseur polic|superviseur terrain|accompagnateur)/.test(c) ? i : -1).filter(i => i >= 0) };
     if ((hi.n >= 0 || hi.p >= 0) && cells.filter(estNom).length === 0) { H = hi; return }
     const tout = sig(cells.join(' '));
     // nom
     let nm = null;
     if (H && H.p >= 0 && H.n >= 0 && cells[H.p] && cells[H.n]) nm = { prenom: cells[H.p], nom: cells[H.n] };
     else if (H && H.n >= 0 && estNom(cells[H.n] || '')) nm = decouperNom(cells[H.n]);
-    else { const c = cells.find(estNom); if (c) nm = decouperNom(c) }
+    else { const c = cells.find((c, i) => !(H && H.x.includes(i)) && estNom(c)); if (c) nm = decouperNom(c) }
     const svc = (H && H.s >= 0 && cells[H.s] ? trouverSvc(sig(cells[H.s]), D) : null) || trouverSvc(tout, D);
     let poste = (H && H.o >= 0 && cells[H.o] ? trouverPoste(sig(cells[H.o]), D) : null) || trouverPoste(tout, D);
     const ens = H && H.e >= 0 && cells[H.e] ? trouverEns(sig(cells[H.e]), D) : trouverEns(tout, D);
