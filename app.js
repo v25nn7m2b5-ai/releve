@@ -105,7 +105,7 @@ const stuOf=r=>S.stu.find(s=>s.ref===r);
 const pct=x=>x==null?'—':Math.round(x*100)+' %';
 const appr=x=>x==null?'—':COTES.find(c=>c.k===APPR.find(a=>x>=a[0])[1]).l;
 const manque=s=>{const m=[];if(!s.svc)m.push('service');if(s.sup==null)m.push('superviseur');if(s.svc==='SQ'&&!s.poste)m.push('poste SQ');return m};
-function score(cot){const sec=SECTIONS.map(se=>{let n=0,d=0,k=0;se.c.forEach(c=>{const co=COTES.find(x=>x.k===cot[c.id]);if(co){k++;if(co.v!=null){n+=c.v*co.v;d+=c.v}}});return{id:se.id,pts:n,max:d,p:d?n/d:null,k,t:se.c.length}});
+function score(cot){const sec=SECTIONS.map(se=>{let n=0,d=0,k=0;se.c.forEach(c=>{const co=coteOf(cot[c.id]);if(co){k++;if(co.v!=null){n+=c.v*co.v;d+=c.v}}});return{id:se.id,pts:n,max:d,p:d?n/d:null,k,t:se.c.length}});
  const n=sec.reduce((a,b)=>a+b.pts,0),d=sec.reduce((a,b)=>a+b.max,0);return{sec,p:d?n/d:null,k:sec.reduce((a,b)=>a+b.k,0)}}
 const I={
  dash:'<path d="M3 13h8V3H3zm10 8h8V11h-8zM3 21h8v-6H3zm10-18v6h8V3z"/>',
@@ -276,7 +276,7 @@ const courtOf=n=>/GRC/.test(n)?'GRC':/^Autre/.test(n)?'Autre':n.replace(/^(Servi
 const acro=n=>{const b=n.split(' - ')[0].replace(/[’']/g,' ');const w=b.split(/[\s-]+/).filter(x=>x.length>2&&!/^(des|les|del|aux)$/i.test(x));let r=w.map(x=>x[0]).join('').toUpperCase().slice(0,4);if(r.length<3&&w.length)r=w[w.length-1].normalize('NFD').replace(/\p{M}/gu,'').slice(0,3).toUpperCase();return r};
 const SECCOL={se:'#1d7a5a',sf:'#1f6f8b',sa:'#a0662a'};
 const apprK=x=>x==null?null:APPR.find(a=>x>=a[0])[1];
-const coteOf=k=>COTES.find(c=>c.k===k);
+const coteOf=k=>{if(typeof k==='number'){const b=COTES.find(c=>c.k===apprK(k))||COTES[0];return{...b,v:k}}return COTES.find(c=>c.k===k)};
 function logoInst(sz=44){const u=lgu('inst');return u?`<img class="lg" src="${esc(u)}" alt="Logo de l’établissement" style="height:${sz}px">`:`<span class="lg ph inst" style="--s:${sz}px" role="img" aria-label="Logo de l’établissement">${esc(ini(S.params.inst.split(' — ')[0].replace('Cégep ','')))}</span>`}
 function logoSvc(id,sz=44){const u=lgu(id),v=svcOf(id);if(!v)return '';return u?`<img class="lg" src="${esc(u)}" alt="Logo — ${esc(v.nom)}" style="height:${sz}px">`:`<span class="lg ph svc" style="--s:${sz}px" role="img" aria-label="Logo — ${esc(v.nom)}"><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 1 2 7v12c0 12 7.6 22 18 25 10.4-3 18-13 18-25V7z" fill="#12382d"/><path d="M20 4.5 5 9.6v9.6c0 10 6.3 18.3 15 21 8.7-2.7 15-11 15-21V9.6z" fill="none" stroke="#c9a227" stroke-width="1.6"/></svg><b>${esc(v.court.length>5?ini(v.court):v.court)}</b></span>`}
 function lgbar(svcId,sub){const v=svcOf(svcId);return `<div class="lgbar">${logoInst(52)}<div><b>${esc(S.params.inst)}</b><span>Établissement d’enseignement</span></div><span class="sp"></span>${v?`<div style="text-align:right"><b>${esc(v.nom)}</b><span>${esc(sub||'Corps de police évaluateur')}</span></div>${logoSvc(svcId,52)}`:''}</div>`}
@@ -306,7 +306,7 @@ function rose(cot,nums){const N=CRIT.length,cx=170,cy=170,r0=34,R=124;let out=''
   out+=`<path d="M${P(r0,a0)} L${P(r,a0)} A${r} ${r} 0 0 1 ${P(r,a1)} L${P(r0,a1)} A${r0} ${r0} 0 0 0 ${P(r0,a0)}Z" fill="${co&&v!=null?co.c:'none'}" stroke="${co&&v!=null?'var(--pane)':'var(--line)'}" stroke-dasharray="${v==null?'3 3':'0'}" stroke-width="1.2"><title>${i+1}) ${esc(c.nom)} : ${co?co.l:'non coté'}${nums&&v!=null?' · '+Math.round(v*100)+' %':''}</title></path>`;
   const am=(a0+a1)/2;out+=`<path d="M${P(R+8,a0-.02)} A${R+8} ${R+8} 0 0 1 ${P(R+8,a1+.02)}" stroke="${SECCOL[se]}" stroke-width="5" fill="none"/><text x="${(cx+(R+24)*Math.cos(am)).toFixed(1)}" y="${(cy+(R+24)*Math.sin(am)+4).toFixed(1)}" text-anchor="middle" class="rl">${i+1}</text>`});
  return `<svg viewBox="0 0 340 340" class="rose" role="img" aria-label="Profil des ${CRIT.length} critères">${out}<circle cx="${cx}" cy="${cy}" r="${r0-4}" fill="var(--pane2)"/><text x="${cx}" y="${cy+5}" text-anchor="middle" class="rc">23</text></svg>`}
-function donut(cot){const cnt=COTES.map(c=>({c,n:CRIT.filter(x=>cot[x.id]===c.k).length})).filter(x=>x.n);const tot=cnt.reduce((a,b)=>a+b.n,0)||1;let a=-Math.PI/2,out='';
+function donut(cot){const cnt=COTES.map(c=>({c,n:CRIT.filter(x=>(typeof cot[x.id]==='number'?apprK(cot[x.id]):cot[x.id])===c.k).length})).filter(x=>x.n);const tot=cnt.reduce((a,b)=>a+b.n,0)||1;let a=-Math.PI/2,out='';
  cnt.forEach(({c,n})=>{const a1=a+n/tot*2*Math.PI-.03,R=62,r=40,P=(rr,an)=>(80+rr*Math.cos(an)).toFixed(1)+' '+(80+rr*Math.sin(an)).toFixed(1),lg=a1-a>Math.PI?1:0;
   out+=`<path d="M${P(R,a)} A${R} ${R} 0 ${lg} 1 ${P(R,a1)} L${P(r,a1)} A${r} ${r} 0 ${lg} 0 ${P(r,a)}Z" fill="${c.c}"><title>${c.l} : ${n}</title></path>`;a=a1+.03});
  return `<div class="row" style="flex-wrap:nowrap;gap:18px"><svg viewBox="0 0 160 160" style="width:140px;flex:none">${out}<text x="80" y="86" text-anchor="middle" class="rc">${tot}</text></svg><div style="display:grid;gap:6px;font-size:14px">${cnt.map(({c,n})=>`<div class="row" style="gap:8px;flex-wrap:nowrap"><span class="sw" style="background:${c.c}"></span>${c.l}<b style="margin-left:auto;padding-left:10px">${n}</b></div>`).join('')}</div></div>`}
@@ -654,7 +654,7 @@ function fresh() {
   Object.assign(s, { role: 'coord', view: 'dash', auth: { coord: false, ens: false }, stu: [], ens: [], links: {}, fiches: {}, audit: [], pols: {}, polLocks: {}, polCur: null, polLast: null, setup: true, logos: {}, filter: '', fsvc: '', imp: null });
   s.params = { prefix: '', instLg: '', inst: '', expire: 60, retention: 12, mfa: true };
   s.lv = { scr: 'loading', msg: '', tok: {} };
-  try { const pl = JSON.parse(localStorage.getItem('rv_pol') || 'null'); if (pl) s.polLast = pl } catch (e) { }
+  try { localStorage.removeItem('rv_pol') } catch (e) { }
   SVC.splice(0, SVC.length); POSTES.splice(0, POSTES.length);
   return s;
 }
@@ -760,12 +760,15 @@ async function loadAll() {
     const l = li.find(l => l.service_id === sid && (l.poste_id || null) === (pid || null));
     if (l) S.links[s.ref] = { st: actif(l) ? 'env' : 'rev', t: l.cree_le.slice(0, 10), lid: l.id };
   });
-  fi.forEach(f => {
-    const ref = DB.id2ref[f.stagiaire_id]; if (!ref) return; const s = stuOf(ref);
-    if (f.statut === 'transmise') {
-      S.fiches[ref] = { ref, cot: f.cotes || {}, pol: { nom: f.policier_nom, mat: f.policier_matricule }, comm: normComm(f.commentaires), quarts: (f.quarts_confirmes || []).map(id => s.q.find(q => q.id === id)?.d).filter(Boolean).sort(), date: (f.transmise_le || f.maj_le).slice(0, 10), lu: lus.has(ref), sig: f.signature };
-      S.links[ref] = { st: 'soum', t: (f.transmise_le || '').slice(0, 10) };
-    } else S.links[ref] = { st: 'ouv', t: f.maj_le.slice(0, 10) };
+  const parStag = {};
+  fi.forEach(f => { const ref = DB.id2ref[f.stagiaire_id]; if (ref) (parStag[ref] ||= []).push(f) });
+  Object.entries(parStag).forEach(([ref, L]) => {
+    const s = stuOf(ref), tx = L.filter(f => f.statut === 'transmise').sort((a, b) => String(a.transmise_le).localeCompare(String(b.transmise_le)));
+    if (tx.length) {
+      const parts = tx.map(f => ({ id: f.id, ref, cot: f.cotes || {}, pol: { nom: f.policier_nom, mat: f.policier_matricule }, comm: normComm(f.commentaires), quarts: (f.quarts_confirmes || []).map(id => s.q.find(q => q.id === id)?.d).filter(Boolean).sort(), nq: (f.quarts_confirmes || []).length, date: (f.transmise_le || f.maj_le).slice(0, 10), sig: f.signature }));
+      S.fiches[ref] = combinerFiches(ref, parts, lus.has(ref));
+      S.links[ref] = { st: 'soum', t: parts[parts.length - 1].date };
+    } else S.links[ref] = { st: 'ouv', t: L[0].maj_le.slice(0, 10) };
   });
   S.audit = jo.map(j => [j.le.slice(0, 16).replace('T', ' '), j.qui, j.action + (j.detail ? ' — ' + j.detail : '')]);
   // coordonnées de l'établissement (tri des postes par distance)
@@ -1080,7 +1083,7 @@ async function polLoad(quiet) {
   const fiches = await Promise.all(D.stagiaires.map(x => sb.rpc('pol_fiche', { p_jeton: S.lv.tok, p_stag: x.id, p_session: polSid() }).then(r => r.data)));
   applyGrille(fiches.find(Boolean)?.grille);
   const c0 = fiches.find(Boolean)?.cotes; if (c0) COTES.splice(0, COTES.length, ...c0.map(c => { const b = COTES_BASE.find(x => x.k === c.k) || COTES_BASE[0]; return { ...b, l: c.l || b.l, d: c.d || b.d } }));
-  S.stu = D.stagiaires.map((x, i) => { const F = fiches[i] || {}; return { ref: x.reference, id: x.id, nom: x.prenom + ' ' + x.nom, sup: sups.indexOf(x.superviseur || '—'), svc: sid, poste: D.poste || '', etat: x.etat, par: x.par, F: F.fiche, q: (F.quarts || []).map(q => ({ id: q.id, d: q.jour, c: q.type, h: (q.debut || '').slice(0, 5), f: (q.fin || '').slice(0, 5) })) } });
+  S.stu = D.stagiaires.map((x, i) => { const F = fiches[i] || {}; return { ref: x.reference, id: x.id, nom: x.prenom + ' ' + x.nom, sup: sups.indexOf(x.superviseur || '—'), svc: sid, poste: D.poste || '', etat: x.etat, par: x.par, F: F.fiche, q: (F.quarts || []).filter(q => !q.evalue_par).map(q => ({ id: q.id, d: q.jour, c: q.type, h: (q.debut || '').slice(0, 5), f: (q.fin || '').slice(0, 5) })), qp: (F.quarts || []).filter(q => q.evalue_par).map(q => ({ id: q.id, d: q.jour, c: q.type, h: (q.debut || '').slice(0, 5), f: (q.fin || '').slice(0, 5), par: q.evalue_par })), nbT: x.nb_transmises || 0, rest: x.quarts_restants } });
   S.polLocks = {}; S.fiches = {};
   S.stu.forEach(s => { if (s.etat === 'en_cours') S.polLocks[s.ref] = s.par || 'un collègue'; if (s.etat === 'transmise') S.fiches[s.ref] = { ref: s.ref, cot: s.F?.cotes || {}, pol: { nom: s.F?.policier_nom, mat: s.F?.policier_matricule }, comm: normComm(s.F?.commentaires), quarts: [], date: (s.F?.transmise_le || '').slice(0, 10) } });
   render();
@@ -1091,10 +1094,10 @@ vPoste = function () {
  <div class="hero fade" style="margin-top:14px"><span class="pill au" style="background:rgb(201 162 39/.2);color:#f4dc8c;position:relative">${ic('lock', 13)} Lien sécurisé ${D.poste ? 'du poste' : 'du service'}</span><h1 style="margin-top:12px;position:relative">${esc(D.poste || D.service.nom)}</h1><p style="position:relative">${list.length} stagiaire${list.length > 1 ? 's' : ''} du ${esc(S.params.inst.split(' — ')[0])} à évaluer. <b style="color:#fff">Touchez la carte de votre stagiaire.</b></p></div>
  <div class="grid g3 fade" style="margin-top:16px">${list.map(s => {
     const qs = s.q.filter(q => q.c !== 'CGA'), dr = s.etat === 'brouillon';
-    const st = s.etat === 'transmise' ? ['ok', ic('ok', 13) + ' Transmise · verrouillée'] : s.etat === 'en_cours' ? ['warn', ic('lock', 13) + ' En cours par ' + esc(s.par || 'un collègue')] : dr ? ['au', 'Brouillon commencé · à reprendre'] : ['', 'À faire'];
-    return `<button class="stc ${s.etat === 'transmise' || s.etat === 'en_cours' ? 'dim' : ''}" data-a="polpick" data-r="${s.ref}"><span class="pill ${st[0]}">${st[1]}</span><b>${esc(s.nom)}</b><span class="mut" style="font-size:13px">Quarts prévus</span><ul>${qs.map(q => `<li><span class="hc ${q.c}" style="width:22px;height:22px;font-size:10.5px">${q.c}</span>${fdl(q.d)} · ${q.h}–${q.f}</li>`).join('') || '<li class="mut">Horaire à venir</li>'}</ul><span class="go">${s.etat === 'transmise' ? 'Transmise' : s.etat === 'en_cours' ? 'Réservée' : 'Évaluer ›'}</span></button>`
+    const st = s.etat === 'transmise' ? ['ok', ic('ok', 13) + (s.nbT > 1 ? ' ' + s.nbT + ' fiches transmises · complet' : ' Transmise · verrouillée')] : s.etat === 'partielle' ? ['au', s.nbT + ' fiche' + (s.nbT > 1 ? 's' : '') + ' transmise' + (s.nbT > 1 ? 's' : '') + ' · ' + s.rest + ' quart' + (s.rest > 1 ? 's' : '') + ' à évaluer'] : s.etat === 'en_cours' ? ['warn', ic('lock', 13) + ' En cours par ' + esc(s.par || 'un collègue')] : dr ? ['au', 'Brouillon commencé · à reprendre'] : ['', 'À faire'];
+    return `<button class="stc ${s.etat === 'transmise' || s.etat === 'en_cours' ? 'dim' : ''}" data-a="polpick" data-r="${s.ref}"><span class="pill ${st[0]}">${st[1]}</span><b>${esc(s.nom)}</b><span class="mut" style="font-size:13px">${s.etat === 'partielle' ? 'Quarts restants à évaluer' : 'Quarts prévus'}</span><ul>${qs.map(q => `<li><span class="hc ${q.c}" style="width:22px;height:22px;font-size:10.5px">${q.c}</span>${fdl(q.d)} · ${q.h}–${q.f}</li>`).join('') || '<li class="mut">Horaire à venir</li>'}</ul><span class="go">${s.etat === 'transmise' ? 'Complet' : s.etat === 'en_cours' ? 'Réservée' : s.etat === 'partielle' ? 'Évaluer mes quarts ›' : 'Évaluer ›'}</span></button>`
   }).join('') || '<p class="empty">Aucun stagiaire à évaluer sur ce lien pour l’instant.</p>'}</div>
- <p class="mut" style="font-size:13px;margin-top:14px">Une fiche commencée est réservée 30 minutes à l’appareil qui la remplit ; une fiche transmise ne peut plus être modifiée. Le brouillon s’enregistre automatiquement.</p></div>`
+ <p class="mut" style="font-size:13px;margin-top:14px">Plusieurs policiers peuvent évaluer le même stagiaire : chacun coche les quarts qu’il a faits et transmet sa propre fiche. Une fiche transmise ne peut plus être modifiée. Le brouillon s’enregistre automatiquement.</p></div>`
 };
 const vPol0 = vPol;
 vPol = function () {
@@ -1102,6 +1105,7 @@ vPol = function () {
   if (!S.lv.pol) return '<div class="pw"><p class="mut" style="padding:40px;text-align:center">Chargement sécurisé…</p></div>';
   let h = vPol0();
   if (S.polCur && S.pol.sent) h = h.replace(/<button class="btn" data-a="polreset">[^<]*<\/button>/, '').replace(/<p class="mut" style="font-size:13px;margin-top:14px">Passez à[^<]*<\/p>/, '');
+  if (S.polCur && S.pol.step === 1 && (polStu().qp || []).length) h = h.replace(/(<div class="qs"[^>]*>)/, '<div class="sec" style="margin-top:12px">' + ic('lock') + '<span>Déjà évalué(s) par un collègue : ' + polStu().qp.map(q => '<b>' + fdl(q.d) + '</b> (' + esc(q.par) + ')').join(', ') + '. Cochez seulement les quarts que <b>vous</b> avez faits.</span></div>$1');
   if (S.polCur && S.pol.step === 1) h = h.replace(/<p class="mut" style="font-size:13.5px;margin-top:14px">Quart déplacé ou ajouté \?[\s\S]*?<\/p>/, `<div class="row" style="margin-top:14px;gap:8px;flex-wrap:wrap;align-items:center"><span class="mut" style="font-size:13.5px">Horaire changé à la dernière minute ?</span><button class="btn sm" data-a="polqadd">+ Ajouter un quart</button>${polStu().q.some(q => q.c !== 'CGA') ? '<button class="btn sm" data-a="polqedit">✎ Modifier ou supprimer un quart</button>' : ''}</div>`);
   return h;
 };
@@ -1123,7 +1127,6 @@ async function polSave(force) {
   const el = document.querySelector('.saved');
   if (error) { toast(/en cours de saisie/i.test(error.message) ? 'Un collègue a repris cette fiche : ' + error.message.replace(/^.*par /, '') : 'Brouillon non enregistré : ' + frErr(error.message)); if (el) el.innerHTML = '<i style="background:var(--warn)"></i>Non enregistré'; return false }
   if (el) el.innerHTML = '<i></i>Brouillon enregistré · ' + new Date().toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' });
-  try { localStorage.setItem('rv_pol', JSON.stringify({ nom: S.pol.nom, mat: S.pol.mat })) } catch (e) { }
   return true;
 }
 document.addEventListener('click', e => { if (S.role === 'pol' && e.target.closest('[data-a="cote"],[data-a="pq"],[data-a="pstep"],[data-a="draftb"],[data-a="sigclr"]')) polDirty() });
@@ -1804,5 +1807,80 @@ function vCohorte() {
 }
 const vDash1 = vDash; vDash = function () { return vDash1() + vCohorte() };
 const vMes1 = vMes; vMes = function () { return vMes1() + vCohorte() };
+
+// ── Plusieurs fiches par stagiaire (une par policier), résultat pondéré par le nombre de quarts ──
+function combinerFiches(ref, parts, lu) {
+  if (parts.length === 1) return { ...parts[0], parts, lu };
+  const cot = {};
+  CRIT.forEach(c => {
+    let n = 0, d = 0, ne = false;
+    parts.forEach(p => { const co = coteOf(p.cot[c.id]); if (!co) return; if (co.v == null) { ne = true; return } const w = Math.max(1, p.nq || p.quarts.length || 1); n += w * co.v; d += w });
+    if (d) cot[c.id] = n / d; else if (ne) cot[c.id] = 'NE';
+  });
+  const last = parts[parts.length - 1];
+  return { ref, cot, parts, lu, multi: true, pol: { nom: parts.map(p => p.pol.nom).join(' · '), mat: '' }, comm: last.comm, quarts: [...new Set(parts.flatMap(p => p.quarts))].sort(), date: last.date, sig: last.sig };
+}
+const ficheModal2 = ficheModal;
+ficheModal = function (ref) {
+  const f = S.fiches[ref];
+  if (!f || !f.multi) return ficheModal2(ref);
+  const t = ui.tab || 'perf', s = stuOf(ref), coord = S.role === 'coord';
+  const pi = t.startsWith('p') && t !== 'perf' ? +t.slice(1) : -1, P = pi >= 0 ? f.parts[pi] : null;
+  const tq = f.parts.reduce((a, p) => a + Math.max(1, p.nq || 1), 0);
+  const resume = `<div class="card" style="margin-bottom:14px"><div class="row" style="flex-wrap:wrap;gap:10px"><b>${f.parts.length} fiches transmises</b><span class="mut" style="font-size:13px">Résultat combiné pondéré par le nombre de quarts évalués (${tq} au total)</span></div>
+   <div style="display:grid;gap:8px;margin-top:10px">${f.parts.map((p, i) => { const r = score(p.cot), w = Math.max(1, p.nq || 1); return `<div class="row" style="gap:10px;flex-wrap:wrap;font-size:14px"><span class="pill">${w} quart${w > 1 ? 's' : ''} · ${Math.round(w / tq * 100)} %</span><b>${esc(p.pol.nom)}</b>${p.pol.mat ? `<span class="mut">mat. ${esc(p.pol.mat)}</span>` : ''}<span class="mut">${p.quarts.map(fdl).join(', ')}</span><span class="sp"></span><b>${pct(r.p)}</b><span class="mut">${esc(appr(r.p))}</span><button class="btn ghost sm" data-a="tab" data-v="p${i}">Voir</button></div>` }).join('')}</div></div>`;
+  const body = P ? report(ref, P.cot, P.comm, P.pol, P.quarts, P.date) : resume + perf(f, true);
+  return `<div class="mod wide xl"><header><div><h2>${esc(s.nom)}</h2><p class="mut" style="margin:4px 0 0">${f.parts.length} fiches · dernière reçue le ${fd(f.date)} · ${esc(svcOf(s.svc).court)}</p></div><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header>
+  <div class="tabs" role="tablist" style="flex-wrap:wrap"><button role="tab" data-a="tab" data-v="perf" aria-selected="${!P}">Tableau de bord (combiné)</button>${f.parts.map((p, i) => `<button role="tab" data-a="tab" data-v="p${i}" aria-selected="${pi === i}">Fiche ${i + 1} · ${esc(p.pol.nom.split(' ').slice(-1)[0] || 'policier')}</button>`).join('')}</div>
+  <div class="bd" style="background:var(--bg)">${body}</div><footer>${coord && P ? `<button class="btn ghost sm" data-a="rouvrirf" data-f="${P.id}" style="margin-right:auto">Rouvrir cette fiche (correction par ${esc(P.pol.nom)})</button>` : '<span style="margin-right:auto"></span>'}<button class="btn" data-a="close">Fermer</button></footer></div>`;
+};
+Object.assign(LIVE, {
+  rouvrirf: async b => { await Q(sb.rpc('rouvrir_fiche_id', { p_fiche: b.dataset.f })); ui.modal = null; toast('Fiche rouverte : le policier peut la corriger avec le lien du poste'); await reload() }
+});
+
+// ── Policier : nom et matricule toujours vides quand il choisit un stagiaire ──
+const polPick1 = polPick;
+polPick = function (ref) {
+  polPick1(ref);
+  if (S.polCur === ref && S.pol && !S.pol.sent) { S.pol.nom = ''; S.pol.mat = ''; S.pol.step = 0; S.polLast = null; render() }
+};
+
+// ── Policier : critères oubliés mis en évidence (plus besoin de les chercher) ──
+const critManquants = () => S.pol ? CRIT.filter(c => !S.pol.cot[c.id]) : [];
+function allerManquant() {
+  const m = critManquants(); if (!m.length) return;
+  requestAnimationFrame(() => setTimeout(() => {
+    const el = document.querySelector('.crit.miss'); if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }, 60));
+}
+const vPol2 = vPol;
+vPol = function () {
+  let h = vPol2();
+  if (!S.polCur || !S.pol || S.pol.sent) return h;
+  const P = S.pol, m = critManquants();
+  if (P.step === 4) h = h.replace(/data-a="pstep" data-v="2">Corriger/, 'data-a="gomiss">Les afficher');
+  if (P.step === 2 && P.showMiss && m.length) {
+    m.forEach(c => { h = h.split(`class="crit" data-crit="${c.id}"><h3>`).join(`class="crit miss" data-crit="${c.id}"><span class="misstag">⚠ À coter</span><h3>`) });
+    const nums = m.map(c => CRIT.indexOf(c) + 1);
+    h = h.replace('<div class="fade">', `<div class="fade"><div class="missbar" role="alert"><span>⚠ <b>${m.length} critère${m.length > 1 ? 's' : ''} sans cote</b> : no ${nums.join(', ')}. Ils sont encadrés en rouge.</span><button class="btn sm" data-a="nextmiss">Aller au ${m.length > 1 ? 'prochain' : 'critère'} ›</button></div>`);
+  }
+  if (P.step === 2 && P.showMiss && !m.length) h = h.replace('<div class="fade">', '<div class="fade"><div class="missbar ok" role="status">✓ Tous les critères sont cotés. Vous pouvez continuer.</div>');
+  return h;
+};
+Object.assign(LIVE, {
+  gomiss: () => { S.pol.showMiss = true; go(() => { S.pol.step = 2 }); allerManquant() },
+  nextmiss: () => allerManquant(),
+  pstep: b => {
+    const v = Math.max(0, Math.min(4, +b.dataset.v)), P = S.pol;
+    if (P && P.step === 2 && v > 2 && critManquants().length && !P.missWarned) {
+      P.showMiss = true; P.missWarned = true; render(); allerManquant();
+      toast(critManquants().length + ' critère(s) sans cote : encadrés en rouge. Touchez « Continuer » de nouveau pour passer quand même.'); return;
+    }
+    go(() => { S.pol.step = v }); scrollTo({ top: 0, behavior: 'smooth' });
+  }
+});
+// après une cote, si on est en mode « manquants », passer au prochain oublié
+document.addEventListener('click', e => { if (S.role === 'pol' && S.pol?.showMiss && S.pol.step === 2 && e.target.closest('[data-a="cote"]') && critManquants().length) allerManquant() });
 
 }

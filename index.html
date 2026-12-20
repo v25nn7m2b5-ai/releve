@@ -339,7 +339,13 @@ h1{letter-spacing:-.02em}
 .chc{display:block;width:24px;height:24px;border-radius:6px;box-shadow:inset 0 0 0 1px rgb(0 0 0/.06)}
 .chg b{display:inline-block;padding:3px 8px;border-radius:8px;white-space:nowrap;margin-left:6px}
 .lnk{border:0;background:none;padding:0;font:inherit;font-weight:600;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:rgb(0 0 0/.2);text-underline-offset:3px}
+.crit.miss{outline:2.5px solid #e5484d;outline-offset:3px;border-radius:14px;background:color-mix(in srgb,#e5484d 6%,transparent);position:relative}
+.misstag{display:inline-block;background:#e5484d;color:#fff;font-weight:700;font-size:12px;padding:3px 9px;border-radius:99px;margin-bottom:6px}
+.crit.flash{animation:mflash 1.2s ease 2}
+@keyframes mflash{0%,100%{box-shadow:0 0 0 0 rgb(229 72 77/0)}50%{box-shadow:0 0 0 10px rgb(229 72 77/.25)}}
+.missbar{position:sticky;top:64px;z-index:5;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between;background:#fff2f2;border:1.5px solid #e5484d;color:#8a1c1f;padding:10px 14px;border-radius:12px;margin-bottom:14px;box-shadow:0 8px 24px -12px rgb(0 0 0/.3)}
+.missbar.ok{background:#ecfbf4;border-color:#2fd39a;color:#0b5c40}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
-<script src="app.js?v=c8f4339564"></script>
+<script src="app.js?v=82153fd8ce"></script>
 </body></html>
