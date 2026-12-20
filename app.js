@@ -1149,7 +1149,10 @@ function topbar() {
   r.appendChild(b);
 }
 const render0 = render;
-render = function () { render0(); const o = $('#lvout'); if (o) o.style.display = (S.role !== 'pol' && S.lv?.scr === 'app') ? '' : 'none' };
+// Ordre partout : fin de stage la plus tôt en haut (dernier quart), sans quart en bas
+const finStage = s => (s.q || []).reduce((m, q) => q.d > m ? q.d : m, '');
+const trierStu = () => { if (Array.isArray(S.stu)) S.stu.sort((a, b) => { const fa = finStage(a), fb = finStage(b); if (fa !== fb) return !fa ? 1 : !fb ? -1 : fa.localeCompare(fb); return String(a.nom).localeCompare(String(b.nom), 'fr') }) };
+render = function () { trierStu(); render0(); const o = $('#lvout'); if (o) o.style.display = (S.role !== 'pol' && S.lv?.scr === 'app') ? '' : 'none' };
 
 topbar();
 boot();
