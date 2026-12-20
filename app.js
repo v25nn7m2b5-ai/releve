@@ -181,7 +181,7 @@ function vDash(){
   <div class="card c7"><div class="row"><h3>Avancement par service</h3><span class="sp"></span><span class="mut" style="font-size:13px">fiches reçues / stagiaires</span></div>
    <div style="display:grid;gap:14px;margin-top:16px">${parSvc.map(x=>`<div><div class="row" style="font-size:14px">${logoSvc(x.v.id,30)}<b>${esc(x.v.court)}</b><span class="mut">${esc(x.v.resp)}</span><span class="sp"></span><b>${x.r}</b><span class="mut">/ ${x.n}</span></div><div class="bar" style="margin-top:6px"><i style="width:${x.n?x.r/x.n*100:0}%"></i></div></div>`).join('')}</div></div>
   <div class="ai c5"><h3>${ic('spark')}À faire maintenant</h3><ul style="margin:10px 0 0;padding-left:18px;display:grid;gap:8px">
-   ${inc.map(s=>`<li><b>${esc(s.nom)}</b> : ${manque(s).join(', ')} manquant. <button class="btn ghost sm" data-a="edit" data-r="${s.ref}" style="padding:0 6px;min-height:28px;color:var(--g2)">Compléter</button></li>`).join('')}
+   ${inc.slice(0,6).map(s=>`<li><b>${esc(s.nom)}</b> : ${manque(s).join(', ')} manquant. <button class="btn ghost sm" data-a="edit" data-r="${s.ref}" style="padding:0 6px;min-height:28px;color:var(--g2)">Compléter</button></li>`).join('')}${inc.length>6?`<li>… et ${inc.length-6} autre${inc.length-6>1?'s':''} dossier${inc.length-6>1?'s':''} incomplet${inc.length-6>1?'s':''}. <button class="btn ghost sm" data-a="nav" data-v="etu" style="padding:0 6px;min-height:28px;color:var(--g2)">Voir dans Étudiant(e)s</button></li>`:''}
    <li>${env} moniteurs n’ont pas encore transmis leur fiche. <button class="btn ghost sm" data-a="nav" data-v="env" style="padding:0 6px;min-height:28px;color:var(--g2)">Relancer</button></li></ul></div>
   <div class="card c5"><h3>Quarts de la semaine</h3><div style="display:grid;gap:8px;margin-top:12px">${wk.length?wk.map(({s,q})=>`<div class="row" style="font-size:14px"><span class="hc ${q.c}">${q.c==='CGA'?'CGA':q.c}</span><b>${esc(s.nom)}</b><span class="sp"></span><span class="mut">${fdl(q.d)} · ${q.h}</span></div>`).join(''):'<p class="mut">Aucun quart cette semaine.</p>'}</div></div>
   <div class="card c7"><div class="row"><h3>Fiches transmises, 2 dernières semaines</h3><span class="sp"></span><span class="pill ok"><span class="dot"></span>en direct</span></div>
@@ -1648,5 +1648,144 @@ document.addEventListener('change', e => {
   if (t.id === 'pqsel') { PQ.id = t.value; ui.modal = polqModal(PQ.id); render() }
   else if (t.id === 'pqt') { const r = HR[t.value]; if (r) { const a = document.getElementById('pqh'), b = document.getElementById('pqf'); if (a) a.value = r[0]; if (b) b.value = r[1] } }
 });
+
+// ── Graphique « wow » des résultats : global, savoir, savoir-faire, savoir-être ──
+// Enseignant(e) et coordination : chiffres ; policier : graphique seulement.
+const WCOL = { g: ['#f6dc7d', '#c99a1c'], sa: ['#ffc58a', '#d9822f'], sf: ['#8fe0ff', '#2a9fd0'], se: ['#8ef5c6', '#22b07c'] };
+function wowChart(f, nums, ovr) {
+  const r = ovr ? { p: ovr.ord[0][2] } : score(f.cot), by = id => r.sec.find(x => x.id === id) || {};
+  const ord = ovr ? ovr.ord : [['g', 'Résultat global', r.p], ['sa', 'Savoir', by('sa').p], ['sf', 'Savoir-faire', by('sf').p], ['se', 'Savoir-être', by('se').p]];
+  const C = 160, W = 19, gap = 7, R0 = 138;
+  const uid = 'w' + Math.random().toString(36).slice(2, 7);
+  const rings = ord.map(([k, , p], i) => {
+    const rr = R0 - i * (W + gap), L = 2 * Math.PI * rr, v = p == null ? 0 : Math.max(0, Math.min(1, p));
+    return `<circle cx="${C}" cy="${C}" r="${rr}" class="wtrk" stroke-width="${W}"/>
+     <circle cx="${C}" cy="${C}" r="${rr}" class="wring" stroke="url(#${uid}${k})" stroke-width="${W}" stroke-dasharray="${L.toFixed(1)}" style="stroke-dashoffset:${L.toFixed(1)};--to:${(L * (1 - v)).toFixed(1)};animation-delay:${.15 + i * .18}s" filter="url(#${uid}glow)"/>`;
+  }).join('');
+  const seuils = [[.6, 'À améliorer'], [.75, 'Bon'], [.85, 'Supérieur'], [.95, 'Exc.']];
+  const ticks = seuils.map(([s, l]) => {
+    const a = -Math.PI / 2 + s * 2 * Math.PI, x1 = C + Math.cos(a) * (R0 + W / 2 + 3), y1 = C + Math.sin(a) * (R0 + W / 2 + 3), x2 = C + Math.cos(a) * (R0 - 3 * (W + gap) - W / 2 - 3), y2 = C + Math.sin(a) * (R0 - 3 * (W + gap) - W / 2 - 3);
+    const lx = C + Math.cos(a) * (R0 + W / 2 + 14), ly = C + Math.sin(a) * (R0 + W / 2 + 14);
+    return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="wtick"/>${nums ? `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" class="wtl" text-anchor="middle" dominant-baseline="middle">${Math.round(s * 100)}</text>` : ''}`;
+  }).join('');
+  const grads = ord.map(([k]) => `<linearGradient id="${uid}${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${WCOL[k][0]}"/><stop offset="1" stop-color="${WCOL[k][1]}"/></linearGradient>`).join('');
+  const k0 = apprK(r.p), centre = nums
+    ? `<text x="${C}" y="${C - 6}" class="wbig" text-anchor="middle">${r.p == null ? '—' : Math.round(r.p * 100)}<tspan class="wpc">${r.p == null ? '' : ' %'}</tspan></text><text x="${C}" y="${C + 22}" class="wsub" text-anchor="middle">${esc(appr(r.p))}</text>`
+    : `<g transform="translate(${C - 22} ${C - 26})" class="wshield"><path d="M22 2 4 9v12c0 11 7.7 21 18 24 10.3-3 18-13 18-24V9z" fill="none" stroke-width="2.4"/><path d="m14 24 6 6 11-12" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  const leg = ord.map(([k, nom, p], i) => {
+    const kk = apprK(p), co = kk ? coteOf(kk) : null;
+    return `<div class="wleg" style="animation-delay:${.3 + i * .12}s"><span class="wdot" style="background:linear-gradient(135deg,${WCOL[k][0]},${WCOL[k][1]})"></span><div class="wln"><b>${nom}</b>${nums ? `<span>${p == null ? 'Aucune cote' : esc(appr(p))}</span>` : ''}</div>${nums ? `<span class="wv">${p == null ? '—' : Math.round(p * 100) + '<small> %</small>'}</span>` : `<span class="wbar"><i style="--w:${p == null ? 0 : Math.round(p * 100)}%;background:linear-gradient(90deg,${WCOL[k][1]},${WCOL[k][0]})"></i></span>`}</div>`;
+  }).join('');
+  return `<div class="card wow"><div class="wowin"><div class="wowsvg"><svg viewBox="-14 -14 348 348" role="img" aria-label="Résultats : global, savoir, savoir-faire, savoir-être"><defs>${grads}<filter id="${uid}glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g transform="rotate(-90 ${C} ${C})">${rings}</g>${ticks}${centre}</svg></div>
+   <div class="wside"><span class="wkick">${ovr ? ovr.kick : nums ? 'Résultats de la fiche' : 'Portrait de l’étudiant(e)'}</span><h3>${ovr ? ovr.title : nums ? 'Résultat global et par savoir' : 'Global, savoir, savoir-faire et savoir-être'}</h3>${leg}${ovr && ovr.extra ? ovr.extra : ''}<p class="wnote">${ovr ? ovr.note : nums ? 'Traits sur les anneaux : seuils À améliorer 60 %, Bon 75 %, Supérieur 85 % et Exceptionnel 95 %. Les N/E sont retirés du calcul.' : 'Plus un anneau est rempli, plus le résultat est élevé. Les traits marquent les seuils de la grille.'}</p></div></div></div>`;
+}
+const perf0 = perf;
+perf = function (f, nums, bar = true) {
+  const h = perf0(f, nums, bar);
+  return h.replace(/(<div class="bento"[^>]*>)/, '$1' + wowChart(f, nums));
+};
+
+
+// ── Tableau de bord : analyse graphique de la cohorte (toutes les fiches reçues) ──
+const COH_SEC = [['sa', 'Savoir'], ['sf', 'Savoir-faire'], ['se', 'Savoir-être']];
+const cMoy = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+const cMed = a => { if (!a.length) return null; const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2 };
+const cEt = a => { if (a.length < 2) return null; const m = cMoy(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1)) };
+const p0 = x => x == null ? '—' : Math.round(x * 100);
+const coteCol = p => { const k = apprK(p); return k ? coteOf(k) : { c: '#a3b1bd', t: '#fff', l: '—' } };
+
+function cohorte() {
+  const L = Object.values(S.fiches).map(f => ({ f, s: stuOf(f.ref), r: score(f.cot) })).filter(x => x.s && x.r.p != null);
+  const sec = id => L.map(x => x.r.sec.find(z => z.id === id)?.p).filter(v => v != null);
+  const crit = CRIT.map(c => {
+    const vals = [], dist = {}; let ne = 0;
+    L.forEach(x => { const co = coteOf(x.f.cot[c.id]); if (!co) return; dist[co.k] = (dist[co.k] || 0) + 1; if (co.v == null) ne++; else vals.push(co.v) });
+    return { c, sid: SECTIONS.find(s => s.c.includes(c))?.id, m: cMoy(vals), n: vals.length, ne, dist };
+  });
+  return { L, g: L.map(x => x.r.p), sec, crit };
+}
+
+function cohHero(D) {
+  const g = D.g, ord = [['g', 'Moyenne globale', cMoy(g)], ...COH_SEC.map(([id, nom]) => [id, 'Moyenne ' + nom.toLowerCase().replace('savoir', 'du savoir').replace('du savoir-faire', 'du savoir-faire').replace('du savoir-être', 'du savoir-être'), cMoy(D.sec(id))])];
+  ord[1][1] = 'Moyenne du savoir'; ord[2][1] = 'Moyenne du savoir-faire'; ord[3][1] = 'Moyenne du savoir-être';
+  const reussite = g.filter(x => x >= .75).length, tot = S.stu.length;
+  const kpi = (v, l) => `<div class="ckpi"><b>${v}</b><span>${l}</span></div>`;
+  const extra = `<div class="ckpis">${kpi(D.L.length + '<small> / ' + tot + '</small>', 'fiches analysées')}${kpi(p0(cMed(g)) + '<small> %</small>', 'médiane')}${kpi(p0(Math.min(...g)) + '–' + p0(Math.max(...g)) + '<small> %</small>', 'écart min–max')}${kpi(Math.round(reussite / g.length * 100) + '<small> %</small>', 'Bon ou mieux')}</div>`;
+  return wowChart(null, true, { ord, kick: 'Analyse de la cohorte', title: 'Moyennes de tous les étudiant(e)s évalué(e)s', extra, note: 'Moyenne des fiches reçues. Traits sur les anneaux : seuils À améliorer 60 %, Bon 75 %, Supérieur 85 % et Exceptionnel 95 %. Les N/E sont retirés du calcul.' });
+}
+
+// Moyenne par critère + répartition des cotes, regroupées par savoir
+function cohCrit(D) {
+  const seuils = [.6, .75, .85, .95], X = v => Math.max(0, (v - .3) / .7) * 100; // échelle 30 % → 100 %
+  const head = `<div class="ccrow chd"><span></span><div class="ccax">${[30, 40, 50, 60, 70, 80, 90, 100].map(v => `<i style="left:${X(v / 100)}%">${v}</i>`).join('')}</div><span></span></div>`;
+  const blocs = COH_SEC.map(([sid, nom]) => {
+    const rows = D.crit.filter(x => x.sid === sid), ms = cMoy(D.sec(sid));
+    return `<div class="ccsec" style="--sc:${WCOL[sid][1]}"><div class="ccsh"><b>${nom}</b><span class="pill" style="background:${coteCol(ms).c};color:${coteCol(ms).t};border:0">Moyenne ${p0(ms)} % · ${esc(appr(ms))}</span></div>
+     ${rows.map(x => {
+      const n = Object.values(x.dist).reduce((a, b) => a + b, 0) || 1, num = CRIT.indexOf(x.c) + 1;
+      return `<div class="ccrow" title="${esc(x.c.nom)} : moyenne ${p0(x.m)} %, ${x.n} cote(s), ${x.ne} N/E">
+        <span class="ccn"><em>${num}</em>${esc(x.c.nom)}</span>
+        <div class="cctrack">${seuils.map(s => `<i class="ccs" style="left:${X(s)}%"></i>`).join('')}<span class="ccbar" style="width:${x.m == null ? 0 : X(x.m)}%;background:linear-gradient(90deg,${WCOL[sid][1]},${WCOL[sid][0]})"></span>
+          <span class="ccdist">${COTES.filter(c => x.dist[c.k]).map(c => `<u style="flex:${x.dist[c.k]};background:${c.c}" title="${esc(c.l)} : ${x.dist[c.k]}"></u>`).join('')}</span></div>
+        <b class="ccv" style="color:${coteCol(x.m).c === '#ffd43b' ? '#b38a00' : coteCol(x.m).c}">${p0(x.m)}<small>${x.m == null ? '' : ' %'}</small></b></div>`
+    }).join('')}</div>`
+  }).join('');
+  const leg = COTES.map(c => `<span class="row" style="gap:5px;font-size:12.5px"><span class="sw" style="background:${c.c}"></span>${esc(c.l)}</span>`).join('');
+  return `<div class="card c12 coh"><div class="row" style="align-items:flex-start"><div><h3>Moyenne de la cohorte pour chacun des ${CRIT.length} critères</h3><p class="mut" style="margin:2px 0 0;font-size:13px">Grande barre : moyenne. Petite bande : répartition des cotes reçues. Traits pointillés : seuils 60, 75, 85 et 95 %.</p></div><span class="sp"></span><div class="row" style="gap:10px;flex-wrap:wrap;justify-content:flex-end;max-width:420px">${leg}</div></div>${head}${blocs}</div>`;
+}
+
+// Répartition des résultats globaux par appréciation
+function cohRep(D) {
+  const lv = COTES.filter(c => c.v != null).slice().reverse();
+  const cnt = lv.map(c => ({ c, n: D.L.filter(x => apprK(x.r.p) === c.k).length })), mx = Math.max(1, ...cnt.map(x => x.n));
+  return `<div class="card c6 coh"><h3>Répartition des résultats globaux</h3><p class="mut" style="margin:2px 0 0;font-size:13px">Nombre d’étudiant(e)s par appréciation finale</p>
+   <div class="ccol">${cnt.map(({ c, n }) => `<div class="ccolc"><b>${n}</b><span class="ccolb" style="height:${n / mx * 100}%;background:linear-gradient(180deg,${c.c},${c.c}cc)"></span><em>${esc(c.l)}</em><small>${D.L.length ? Math.round(n / D.L.length * 100) : 0} %</small></div>`).join('')}</div></div>`;
+}
+
+// Dispersion : chaque point est un étudiant
+function cohDisp(D) {
+  const W = 560, H = 230, x0 = 120, x1 = W - 16, X = v => x0 + (Math.max(.3, v) - .3) / .7 * (x1 - x0);
+  const rows = [['g', 'Global', D.L.map(x => ({ v: x.r.p, n: x.s.nom }))], ...COH_SEC.map(([id, nom]) => [id, nom, D.L.map(x => ({ v: x.r.sec.find(z => z.id === id)?.p, n: x.s.nom })).filter(z => z.v != null)])];
+  const rh = (H - 30) / rows.length;
+  const grid = [.3, .4, .5, .6, .7, .8, .9, 1].map(v => `<line x1="${X(v)}" y1="6" x2="${X(v)}" y2="${H - 24}" class="cdg${[.6, .75, .85, .95].includes(v) ? ' s' : ''}"/><text x="${X(v)}" y="${H - 8}" class="cdt" text-anchor="middle">${Math.round(v * 100)}</text>`).join('') + [.75, .85, .95].map(v => `<line x1="${X(v)}" y1="6" x2="${X(v)}" y2="${H - 24}" class="cdg s"/>`).join('');
+  const body = rows.map(([k, nom, pts], i) => {
+    const y = 10 + i * rh + rh / 2, vs = pts.map(p => p.v), m = cMoy(vs), mn = Math.min(...vs), mxv = Math.max(...vs);
+    const dots = pts.map((p, j) => `<circle cx="${X(p.v).toFixed(1)}" cy="${(y + ((j * 7) % 15) - 7).toFixed(1)}" r="5" fill="${WCOL[k][1]}" fill-opacity=".75" stroke="#fff" stroke-width="1"><title>${esc(p.n)} : ${p0(p.v)} %</title></circle>`).join('');
+    return `<text x="0" y="${y + 4}" class="cdl">${nom}</text>${vs.length ? `<line x1="${X(mn)}" y1="${y}" x2="${X(mxv)}" y2="${y}" stroke="${WCOL[k][1]}" stroke-opacity=".35" stroke-width="10" stroke-linecap="round"/>${dots}<path d="M${X(m)} ${y - 11}l8 11-8 11-8-11z" fill="${WCOL[k][0]}" stroke="#0b1d33" stroke-width="1.6"><title>Moyenne : ${p0(m)} %</title></path>` : ''}`;
+  }).join('');
+  return `<div class="card c6 coh"><h3>Dispersion des résultats</h3><p class="mut" style="margin:2px 0 0;font-size:13px">Chaque point est un(e) étudiant(e) · losange : moyenne · bande : écart min–max</p><svg viewBox="0 0 ${W} ${H}" class="cdisp" role="img" aria-label="Dispersion des résultats par savoir">${grid}${body}</svg></div>`;
+}
+
+// Moyenne par service de police
+function cohSvc(D) {
+  const rows = SVC.map(v => { const xs = D.L.filter(x => x.s.svc === v.id).map(x => x.r.p); return { v, n: xs.length, m: cMoy(xs) } }).filter(x => x.n).sort((a, b) => b.m - a.m);
+  return `<div class="card c6 coh"><h3>Moyenne par service de police</h3><p class="mut" style="margin:2px 0 0;font-size:13px">Résultat global moyen des étudiant(e)s de chaque milieu</p>
+   <div style="display:grid;gap:10px;margin-top:14px">${rows.map(x => `<div class="csv"><span class="row" style="gap:8px;flex-wrap:nowrap;min-width:0">${logoSvc(x.v.id, 24)}<b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.v.court || x.v.nom)}</b><span class="mut" style="font-size:12.5px;white-space:nowrap">${x.n} fiche${x.n > 1 ? 's' : ''}</span></span><span class="cctrack sm"><span class="ccbar" style="width:${Math.max(0, (x.m - .3) / .7 * 100)}%;background:${coteCol(x.m).c}"></span></span><b class="ccv">${p0(x.m)}<small> %</small></b></div>`).join('') || '<p class="mut">—</p>'}</div></div>`;
+}
+
+// Forces et défis de la cohorte
+function cohFD(D) {
+  const ok = D.crit.filter(x => x.m != null).sort((a, b) => b.m - a.m), top = ok.slice(0, 5), bas = ok.slice(-5).reverse();
+  const li = (x, w) => `<div class="cfd ${w}"><span><em>${CRIT.indexOf(x.c) + 1}</em>${esc(x.c.nom)}</span><b>${p0(x.m)} %</b></div>`;
+  return `<div class="card c6 coh"><h3>Forces et défis de la cohorte</h3><p class="mut" style="margin:2px 0 0;font-size:13px">Les 5 critères les mieux et les moins bien réussis, en moyenne</p>
+   <div class="cfdg"><div><h4 style="color:var(--ok)">▲ Forces</h4>${top.map(x => li(x, 'up')).join('')}</div><div><h4 style="color:var(--warn)">▼ À travailler en classe</h4>${bas.map(x => li(x, 'dn')).join('')}</div></div></div>`;
+}
+
+// Carte de chaleur : étudiant(e)s × critères
+function cohHeat(D) {
+  const L = [...D.L].sort((a, b) => b.r.p - a.r.p);
+  const th = SECTIONS.map(se => se.c.map(c => `<th title="${esc(c.nom)}" style="border-top:3px solid ${WCOL[se.id][1]}">${CRIT.indexOf(c) + 1}</th>`).join('')).join('');
+  const rows = L.map(x => `<tr><td class="chn"><button class="lnk" data-a="open" data-r="${x.s.ref}">${esc(x.s.nom)}</button></td>${SECTIONS.map(se => se.c.map(c => { const co = coteOf(x.f.cot[c.id]); return `<td><span class="chc" style="background:${co ? co.c : 'transparent'}" title="${esc(x.s.nom)} · ${esc(c.nom)} : ${co ? esc(co.l) : '—'}"></span></td>` }).join('')).join('')}<td class="chg"><b style="background:${coteCol(x.r.p).c};color:${coteCol(x.r.p).t}">${p0(x.r.p)} %</b></td></tr>`).join('');
+  return `<div class="card c12 coh"><h3>Carte de chaleur : chaque étudiant(e), chaque critère</h3><p class="mut" style="margin:2px 0 0;font-size:13px">Classée du meilleur résultat global au plus faible. Pointez une case pour le détail; touchez un nom pour ouvrir sa fiche.</p>
+   <div class="scroll" style="margin-top:12px"><table class="cheat"><thead><tr><th></th>${th}<th>Global</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+
+function vCohorte() {
+  const D = cohorte();
+  if (!D.L.length) return `<div class="card coh" style="margin-top:16px"><h3>Analyse de la cohorte</h3><p class="mut" style="margin:6px 0 0">Les graphiques (moyennes par critère, par savoir, par service, dispersion, forces et défis) apparaîtront dès la première fiche reçue.</p></div>`;
+  return `<div class="cohwrap fade"><h2 class="cohh">Analyse de la cohorte <span class="mut">· ${D.L.length} fiche${D.L.length > 1 ? 's' : ''} reçue${D.L.length > 1 ? 's' : ''}</span></h2><div class="bento">${cohHero(D)}${cohCrit(D)}${cohRep(D)}${cohDisp(D)}${cohSvc(D)}${cohFD(D)}${cohHeat(D)}</div></div>`;
+}
+const vDash1 = vDash; vDash = function () { return vDash1() + vCohorte() };
+const vMes1 = vMes; vMes = function () { return vMes1() + vCohorte() };
 
 }
