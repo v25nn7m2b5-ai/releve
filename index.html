@@ -353,7 +353,18 @@ h1{letter-spacing:-.02em}
 @keyframes mflash{0%,100%{box-shadow:0 0 0 0 rgb(229 72 77/0)}50%{box-shadow:0 0 0 10px rgb(229 72 77/.25)}}
 .missbar{position:sticky;top:64px;z-index:5;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between;background:#fff2f2;border:1.5px solid #e5484d;color:#8a1c1f;padding:10px 14px;border-radius:12px;margin-bottom:14px;box-shadow:0 8px 24px -12px rgb(0 0 0/.3)}
 .missbar.ok{background:#ecfbf4;border-color:#2fd39a;color:#0b5c40}
+.auth .art{justify-content:space-between;gap:28px}
+.brandx{display:flex;align-items:center;gap:clamp(14px,1.8vw,24px);animation:bxin .9s cubic-bezier(.2,.85,.25,1) both}
+@keyframes bxin{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.bxs{width:clamp(58px,6.4vw,92px);height:auto;flex:none;filter:drop-shadow(0 0 18px rgb(242 199 68/.45)) drop-shadow(0 6px 16px rgb(0 0 0/.5))}
+.bxt{display:grid;gap:6px;min-width:0}
+.bxt b{font-family:Archivo,var(--fd,system-ui);font-weight:800;font-size:clamp(52px,7.2vw,108px);line-height:.9;letter-spacing:-.035em;background:linear-gradient(180deg,#fff 0%,#fff6d8 45%,#f2c744 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 22px rgb(0 0 0/.55))}
+.bxt span{display:flex;align-items:center;gap:12px;font-family:Archivo,var(--fd,system-ui);font-weight:700;text-transform:uppercase;letter-spacing:.24em;font-size:clamp(13px,1.45vw,20px);color:#f6dc7d;text-shadow:0 2px 12px rgb(0 0 0/.7)}
+.bxt span::after{content:"";height:2px;width:clamp(30px,5vw,80px);background:linear-gradient(90deg,#f2c744,transparent);border-radius:2px}
+.auth .art .bxbottom h1{font-size:clamp(24px,2.8vw,38px);max-width:20ch;margin-bottom:8px}
+.auth .art .bxbottom p{font-size:15.5px}
+@media(max-width:860px){.brandx{display:none}.auth .art{gap:0}.auth .art .bxbottom h1{font-size:30px;max-width:14ch}.auth .art .bxbottom p{font-size:17px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
-<script src="app.js?v=ccc655a9b6"></script>
+<script src="app.js?v=ec6aa1b691"></script>
 </body></html>

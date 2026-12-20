@@ -789,7 +789,7 @@ function idle() { const r = () => { clearTimeout(idleT); idleT = setTimeout(asyn
 // ───────── Écrans de connexion ─────────
 const otpBoxes = () => `<div class="otp">${[0, 1, 2, 3, 4, 5].map(i => `<input id="otp${i}" inputmode="numeric" maxlength="1" aria-label="Chiffre ${i + 1}" autocomplete="one-time-code">`).join('')}</div>`;
 const otpVal = () => [0, 1, 2, 3, 4, 5].map(i => $('#otp' + i)?.value || '').join('');
-function artLv(t, p) { return `<div class="art"><h1>${t}</h1><p>${p}</p></div>` }
+function artLv(t, p) { return `<div class="art"><div class="brandx"><svg class="bxs" viewBox="0 0 48 56" aria-hidden="true"><defs><linearGradient id="bxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".55" stop-color="#f2c744"/><stop offset="1" stop-color="#c8951c"/></linearGradient></defs><path d="M24 3 5 10.5v13.2C5 37 13.2 48.6 24 52c10.8-3.4 19-15 19-28.3V10.5z" fill="rgb(6 26 51/.35)" stroke="url(#bxg)" stroke-width="3.2" stroke-linejoin="round"/><path d="m15 28 6.5 6.5L34 21.5" fill="none" stroke="url(#bxg)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="bxt"><b>Relève</b><span>Stages en milieu policier</span></div></div><div class="bxbottom"><h1>${t}</h1><p>${p}</p></div></div>` }
 authView = function () {
   const L = S.lv, msg = L.msg ? `<p class="pill warn" style="white-space:normal;padding:8px 12px;line-height:1.4">${esc(L.msg)}</p>` : '';
   const art = artLv('Tous vos stages policiers, au même endroit.', 'Coordination, enseignant(e)s et policiers moniteurs : chacun voit seulement ce qui le concerne. Données hébergées au Canada.');
