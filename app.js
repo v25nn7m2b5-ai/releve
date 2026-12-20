@@ -1102,7 +1102,7 @@ vPol = function () {
   if (!S.lv.pol) return '<div class="pw"><p class="mut" style="padding:40px;text-align:center">Chargement sécurisé…</p></div>';
   let h = vPol0();
   if (S.polCur && S.pol.sent) h = h.replace(/<button class="btn" data-a="polreset">[^<]*<\/button>/, '').replace(/<p class="mut" style="font-size:13px;margin-top:14px">Passez à[^<]*<\/p>/, '');
-  if (S.polCur && S.pol.step === 1) h = h.replace(/<p class="mut" style="font-size:13.5px;margin-top:14px">Quart déplacé ou ajouté \?[\s\S]*?<\/p>/, `<div class="row" style="margin-top:14px;gap:8px;flex-wrap:wrap;align-items:center"><span class="mut" style="font-size:13.5px">Horaire changé à la dernière minute ?</span><button class="btn sm" data-a="polqadd">+ Ajouter un quart</button>${polStu().q.some(q => q.c !== 'CGA') ? '<button class="btn sm" data-a="polqedit">✎ Modifier un quart</button>' : ''}</div>`);
+  if (S.polCur && S.pol.step === 1) h = h.replace(/<p class="mut" style="font-size:13.5px;margin-top:14px">Quart déplacé ou ajouté \?[\s\S]*?<\/p>/, `<div class="row" style="margin-top:14px;gap:8px;flex-wrap:wrap;align-items:center"><span class="mut" style="font-size:13.5px">Horaire changé à la dernière minute ?</span><button class="btn sm" data-a="polqadd">+ Ajouter un quart</button>${polStu().q.some(q => q.c !== 'CGA') ? '<button class="btn sm" data-a="polqedit">✎ Modifier ou supprimer un quart</button>' : ''}</div>`);
   return h;
 };
 function polPick(ref) {
@@ -1619,11 +1619,28 @@ function polqModal(id) {
   <div class="row" style="gap:12px;flex-wrap:wrap"><label class="f" style="flex:1 1 120px">Début<input class="in" type="time" id="pqh" value="${h}"></label><label class="f" style="flex:1 1 120px">Fin<input class="in" type="time" id="pqf" value="${f}"></label></div>
   <label class="f">Votre nom (policier)<input class="in" id="pqn" maxlength="120" value="${esc(P.nom || '')}" placeholder="Ex. : Sgt Audrey Lachance"></label>
   <p class="mut" style="font-size:13px;margin:0">Le quart ${id ? 'modifié' : 'ajouté'} est coché automatiquement comme fait avec l’étudiant(e). Les quarts CGA ne se modifient pas ici.</p></div>
-  <footer><button class="btn" data-a="close">Annuler</button><button class="btn p" data-a="polqok">Enregistrer</button></footer></div>`;
+  <footer>${PQ.edit ? `<button class="btn" data-a="polqdel" style="color:var(--bad,#c0392b);margin-right:auto">Supprimer ce quart</button>` : ''}<button class="btn" data-a="close">Annuler</button><button class="btn p" data-a="polqok">Enregistrer</button></footer></div>`;
+}
+function polqDelModal() {
+  const s = polStu(), q = s.q.find(x => x.id === PQ.id); if (!q) return '';
+  return `<div class="mod"><header><div><h2>Supprimer ce quart ?</h2><p class="mut" style="margin:4px 0 0">${esc(s.nom)} · ${fdl(q.d)} · ${q.h}–${q.f}</p></div><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header>
+  <div class="bd"><p style="margin:0">Le quart sera retiré de l’horaire de l’étudiant(e). La coordination verra la suppression et votre nom dans le journal.</p></div>
+  <footer><button class="btn" data-a="polqedit2">Retour</button><button class="btn p" data-a="polqdelok" style="background:var(--bad,#c0392b);border-color:var(--bad,#c0392b)">Supprimer</button></footer></div>`;
 }
 Object.assign(LIVE, {
   polqadd: () => { PQ.id = null; PQ.edit = false; ui.modal = polqModal(null); render() },
   polqedit: () => { const qs = polStu().q.filter(q => q.c !== 'CGA'); if (!qs.length) return; PQ.edit = true; PQ.id = qs[0].id; ui.modal = polqModal(PQ.id); render() },
+  polqdel: () => { PQ.nom = (document.getElementById('pqn')?.value || '').trim(); if (PQ.nom.length < 2) return toast('Inscrivez votre nom'); ui.modal = polqDelModal(); render() },
+  polqedit2: () => { ui.modal = polqModal(PQ.id); render() },
+  polqdelok: async () => {
+    const s = polStu(), P = S.pol, q = s.q.find(x => x.id === PQ.id); if (!q) return;
+    const btn = document.querySelector('[data-a="polqdelok"]'); if (btn) { btn.disabled = true; btn.textContent = 'Suppression…' }
+    const { error } = await sb.rpc('pol_quart_suppr', { p_jeton: S.lv.tok, p_stag: s.id, p_session: polSid(), p_id: PQ.id, p_nom: PQ.nom });
+    if (error) { toast('Suppression impossible : ' + frErr(error.message)); ui.modal = polqModal(PQ.id); render(); return }
+    s.q = s.q.filter(x => x !== q); if (!s.q.some(x => x.d === q.d && x.c !== 'CGA')) P.quarts = P.quarts.filter(d => d !== q.d);
+    if (!P.nom) P.nom = PQ.nom;
+    ui.modal = null; S.lv.dirty = true; await polSave(true); render(); toast('Quart supprimé : la coordination est avisée');
+  },
   polqok: async () => {
     const s = polStu(), P = S.pol, v = id => (document.getElementById(id)?.value || '').trim();
     const d = v('pqd'), c = v('pqt'), h = v('pqh'), f = v('pqf'), n = v('pqn');
