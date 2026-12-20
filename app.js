@@ -126,7 +126,7 @@ function log(who,what){const d=new Date();S.audit.unshift([TODAY+' '+String(d.ge
 function go(fn){if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.startViewTransition(()=>{fn();render()});else{fn();render()}}
 
 // ───────── Navigation ─────────
-const NAV={coord:[['dash','Tableau de bord'],['etu','Étudiant(e)s'],['env','Envois aux services'],['hor','Horaires'],['svc','Services & postes SQ'],['ens','Enseignant(e)s'],['fic','Fiches reçues'],['sec','Sécurité & journal'],['par','Paramètres']],
+const NAV={coord:[['dash','Tableau de bord'],['etu','Étudiant(e)s'],['env','Envois aux services'],['hor','Horaires'],['svc','Services de police et postes d’affectation'],['ens','Enseignant(e)s'],['fic','Fiches reçues'],['sec','Sécurité et journal d’activités'],['par','Paramètres']],
  ens:[['dash','Mes stagiaires'],['fic','Fiches reçues']]};
 function side(){
  if(S.role==='pol'||!S.auth[S.role])return '';
@@ -172,7 +172,7 @@ function vDash(){
  const parSvc=SVC.map(v=>{const st=S.stu.filter(s=>s.svc===v.id);return{v,n:st.length,r:st.filter(s=>S.fiches[s.ref]).length}});
  const wk=S.stu.flatMap(s=>s.q.filter(q=>q.d>=TODAY&&q.d<=add(TODAY,6)).map(q=>({s,q}))).sort((a,b)=>a.q.d.localeCompare(b.q.d)).slice(0,6);
  const days=[...Array(14)].map((_,i)=>add(TODAY,i-13));const cnt=days.map(d=>Object.values(S.fiches).filter(f=>f.date===d).length);
- return `<div class="vh fade"><div class="row" style="flex-wrap:nowrap">${logoInst(58)}<div><h1>Bonjour, coordination</h1><p>Session hiver 2027 · ${fdl(TODAY)}</p></div></div><button class="btn au" data-a="nav" data-v="env">Préparer les envois</button></div>
+ return `<div class="vh fade"><div class="row" style="flex-wrap:nowrap">${logoInst(58)}<div><h1>Tableau de bord</h1><p>Session hiver 2027 · ${fdl(TODAY)}</p></div></div><button class="btn au" data-a="nav" data-v="env">Préparer les envois</button></div>
  <div class="bento fade">
   <div class="card kpi hl c3"><span>Fiches reçues</span><b>${rec} / ${tot}</b><div class="bar" style="background:rgb(255 255 255/.12);border:0"><i style="width:${rec/tot*100}%;background:var(--au)"></i></div></div>
   <div class="card kpi c3"><span>Liens en attente</span><b>${env}</b><span>envoyés ou ouverts, pas encore transmis</span></div>
@@ -232,7 +232,7 @@ function vHor(){
  ${S.stu.filter(s=>s.svc).map(s=>`<tr><td class="n"><div class="row" style="flex-wrap:nowrap;gap:8px">${logoSvc(s.svc,24)}${esc(s.nom)}</div></td>${cols.map(d=>{const q=s.q.find(x=>x.d===d);return `<td>${q?`<span class="hc ${q.c} ${chg.includes(s.ref)?'chg':''}" title="${fdl(d)} · ${q.h}–${q.f}">${q.c}</span>`:'<span class="hc"></span>'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div></div>`}
 
 function vSvc(){
- return `<div class="vh fade"><div><h1>Services & postes SQ</h1><p>Les postes de la Sûreté du Québec sont triés par distance de l’institution : le moniteur ne voit que les postes qui ont des stagiaires.</p></div><button class="btn p" data-a="addsvc">+ Ajouter un service de police</button></div>
+ return `<div class="vh fade"><div><h1>Services de police et postes d’affectation</h1><p>Les postes de la Sûreté du Québec sont triés par distance de l’institution : le moniteur ne voit que les postes qui ont des stagiaires.</p></div><button class="btn p" data-a="addsvc">+ Ajouter un service de police</button></div>
  <div class="grid g2 fade"><div class="grid">${SVC.map(v=>{const n=S.stu.filter(s=>s.svc===v.id).length;return `<div class="card"><div class="row" style="flex-wrap:nowrap">${logoSvc(v.id,48)}<h3>${esc(v.nom)}</h3><span class="sp"></span><span class="pill">${n} stagiaires</span></div><div class="row" style="margin-top:10px"><input type="file" accept="image/png" id="lg_${v.id}" data-f="logo" data-k="${v.id}" class="hide"><button class="btn sm" data-a="pick" data-k="${v.id}">Logo : bibliothèque</button><button class="btn sm" data-a="uplogo" data-k="${v.id}">Téléverser un logo</button></div><div class="grid g2" style="margin-top:12px;gap:10px"><label class="f">Nom du service<input class="in" id="sn_${v.id}" data-f="svcn" data-i="${v.id}" value="${esc(v.nom)}"></label><label class="f">Responsable des stages<input class="in" id="sr_${v.id}" data-f="svcr" data-i="${v.id}" value="${esc(v.resp)}"></label><label class="f">Courriel<input class="in" id="sm_${v.id}" data-f="svcm" data-i="${v.id}" value="${esc(v.mail)}"></label></div></div>`}).join('')}</div>
  <div class="card"><h3>Postes de la SQ (12 sur 116 affichés)</h3><div style="display:grid;margin-top:10px">${POSTES.map(p=>{const n=S.stu.filter(s=>s.poste===p[0]).length;return `<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line)"><span>${esc(p[0].replace('Poste de la MRC ',''))}</span><span class="sp"></span>${n?`<span class="pill ok">${n}</span>`:''}<span class="mut" style="width:62px;text-align:right">${p[1]} km</span></div>`}).join('')}</div></div></div>`}
 
@@ -252,7 +252,7 @@ function vFic(){
 function vSec(){
  const act=Object.values(S.links).filter(l=>l.st==='env'||l.st==='ouv').length;
  const C=[['Hébergement au Canada','Base de données et fichiers dans la région Canada (Montréal).'],['Accès par rôle verrouillé dans la base','Un cégep ne voit jamais un autre cégep ; un enseignant, ses stagiaires ; un moniteur, un seul stagiaire.'],['Chiffrement','HTTPS partout ; données chiffrées sur les serveurs ; mots de passe jamais lisibles.'],['Données minimales','Aucun numéro de DA, adresse ou téléphone d’étudiant.']];
- return `<div class="vh fade"><div><h1>Sécurité & journal</h1><p>Tout ce qui protège les renseignements personnels, en un coup d’œil, et qui a fait quoi.</p></div></div>
+ return `<div class="vh fade"><div><h1>Sécurité et journal d’activités</h1><p>Tout ce qui protège les renseignements personnels, en un coup d’œil, et qui a fait quoi.</p></div></div>
  <div class="bento fade"><div class="card kpi hl c4"><span>Liens actifs</span><b>${act}</b><span>expirent ${S.params.expire} jours après l’envoi</span></div><div class="card kpi c4"><span>Double authentification</span><b>${S.params.mfa?'Exigée':'Optionnelle'}</b><span>coordination et enseignants</span></div><div class="card kpi c4"><span>Destruction automatique</span><b>${S.params.retention} mois</b><span>après la fin de la session</span></div>
  <div class="card c6"><h3>Protections en place</h3><div style="display:grid;gap:12px;margin-top:12px">${C.map(c=>`<div class="row" style="flex-wrap:nowrap;align-items:flex-start"><span style="color:var(--ok)">${ic('ok',20)}</span><div><b>${c[0]}</b><div class="mut" style="font-size:14px">${c[1]}</div></div></div>`).join('')}</div>
  <div class="row" style="margin-top:16px"><button class="btn" data-a="export">Exporter tout (Excel)</button><span class="mut" style="font-size:13px">Sauvegarde recommandée en fin de session</span></div></div>
@@ -265,7 +265,7 @@ function vPar(){
  <div class="grid g2 fade"><div class="card"><h3>Barème des cotes</h3><p class="mut" style="font-size:13.5px;margin:4px 0 10px">Nom de la cote, sa signification (montrée au policier) et sa valeur en % de la pondération.</p><div style="display:grid;gap:12px">${COTES.map((c,i)=>`<div class="cedit"><div class="row" style="flex-wrap:nowrap"><span class="chip" style="background:${c.c};color:${c.t}">${esc(c.l)}</span><span class="sp"></span>${c.v==null?'<span class="mut" style="font-size:13px">retiré du calcul</span>':`<label class="row" style="gap:6px;font-size:13.5px;flex-wrap:nowrap">Valeur<input class="in" type="number" min="0" max="100" step="1" value="${Math.round(c.v*100)}" data-f="cv" data-i="${i}" aria-label="Valeur de ${esc(c.l)}" style="width:80px;min-height:36px;padding:4px 8px"> %</label>`}</div><div class="grid g2" style="gap:8px;margin-top:8px"><label class="f">Nom<input class="in" value="${esc(c.l)}" data-f="cl" data-i="${i}" id="cl${i}"></label><label class="f">Libellé (signification)<textarea class="in" data-f="cd" data-i="${i}" id="cd${i}" style="min-height:64px">${esc(c.d)}</textarea></label></div></div>`).join('')}</div>
  <h3 style="margin-top:18px">Appréciation globale</h3><table style="margin-top:8px"><tbody>${APPR.slice().reverse().map(a=>`<tr><td>à partir de ${Math.round(a[0]*100)} %</td><td style="text-align:right"><b>${esc(coteOf(a[1]).l)}</b></td></tr>`).join('')}</tbody></table></div>
  <div class="card"><div class="row"><h3>Pondérations</h3><span class="sp"></span><span class="pill ${tot===100?'ok':'bad'}">Total : ${tot} ${tot===100?'✓':''}</span></div>${SECTIONS.map(s=>`<p style="margin:14px 0 4px;font-weight:700">${s.nom} · ${s.c.reduce((a,c)=>a+c.v,0)}</p>${s.c.map(c=>`<div class="row" style="padding:5px 0;border-bottom:1px solid var(--line);font-size:14px;flex-wrap:nowrap"><span>${esc(c.nom)}</span><span class="sp"></span><input class="in" type="number" min="0" max="20" value="${c.v}" data-f="pond" data-c="${c.id}" aria-label="Pondération ${esc(c.nom)}" style="width:76px;min-height:36px;padding:4px 8px"></div>`).join('')}`).join('')}</div>
- <div class="card"><h3>Logos</h3><p class="mut" style="font-size:13.5px;margin:4px 0 12px">Choisissez un logo dans la bibliothèque (15 établissements, 51 services de police) ou téléversez le vôtre en PNG. Ils s’affichent partout : fiches, tableaux de bord, pages des moniteurs et PDF.</p>${[['inst','Établissement',logoInst(44)],...SVC.map(v=>[v.id,v.nom,logoSvc(v.id,44)])].map(([k,l,h])=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap">${h}<span>${esc(l)}</span><span class="sp"></span><input type="file" accept="image/png" id="lg_${k}" data-f="logo" data-k="${k}" class="hide"><button class="btn sm" data-a="pick" data-k="${k}">Bibliothèque</button><button class="btn sm" data-a="uplogo" data-k="${k}">Téléverser</button>${S.logos[k]?`<button class="btn ghost sm" data-a="rmlogo" data-k="${k}">Retirer</button>`:''}</div>`).join('')}</div>
+ <div class="card"><h3>Logos</h3><p class="mut" style="font-size:13.5px;margin:4px 0 12px">Choisissez un logo dans la bibliothèque (15 établissements, 51 services de police) ou téléversez le vôtre en PNG. Ils s’affichent partout : fiches, tableaux de bord, pages des moniteurs et PDF.</p>${[['inst','Établissement',logoInst(44)],...SVC.map(v=>[v.id,v.nom,logoSvc(v.id,44)])].map(([k,l,h])=>`<div class="lgrow">${h}<span class="lgn">${esc(l)}</span><div class="acts"><input type="file" accept="image/png" id="lg_${k}" data-f="logo" data-k="${k}" class="hide"><button class="btn sm" data-a="pick" data-k="${k}">Bibliothèque</button><button class="btn sm" data-a="uplogo" data-k="${k}">Téléverser</button>${S.logos[k]?`<button class="btn ghost sm" data-a="rmlogo" data-k="${k}">Retirer</button>`:''}</div></div>`).join('')}</div>
  <div class="card"><div class="row"><h3>Établissement</h3><span class="sp"></span><button class="btn sm" data-a="resetup">Changer d’établissement</button></div><div style="display:grid;gap:12px;margin-top:12px"><label class="f">Nom affiché<input class="in" id="pinst" value="${esc(S.params.inst)}" data-f="inst"></label><label class="f">Préfixe des références<input class="in" value="${esc(S.params.prefix)}" maxlength="4"></label><label class="f">Expiration des liens (jours)<input class="in" type="number" value="${S.params.expire}" data-f="expire"></label></div></div></div>`}
 
 // ───────── Logos ─────────
@@ -305,7 +305,7 @@ function rose(cot,nums){const N=CRIT.length,cx=170,cy=170,r0=34,R=124;let out=''
   const P=(rr,a)=>(cx+rr*Math.cos(a)).toFixed(1)+' '+(cy+rr*Math.sin(a)).toFixed(1);const se=c.id.slice(0,2);
   out+=`<path d="M${P(r0,a0)} L${P(r,a0)} A${r} ${r} 0 0 1 ${P(r,a1)} L${P(r0,a1)} A${r0} ${r0} 0 0 0 ${P(r0,a0)}Z" fill="${co&&v!=null?co.c:'none'}" stroke="${co&&v!=null?'var(--pane)':'var(--line)'}" stroke-dasharray="${v==null?'3 3':'0'}" stroke-width="1.2"><title>${i+1}) ${esc(c.nom)} : ${co?co.l:'non coté'}${nums&&v!=null?' · '+Math.round(v*100)+' %':''}</title></path>`;
   const am=(a0+a1)/2;out+=`<path d="M${P(R+8,a0-.02)} A${R+8} ${R+8} 0 0 1 ${P(R+8,a1+.02)}" stroke="${SECCOL[se]}" stroke-width="5" fill="none"/><text x="${(cx+(R+24)*Math.cos(am)).toFixed(1)}" y="${(cy+(R+24)*Math.sin(am)+4).toFixed(1)}" text-anchor="middle" class="rl">${i+1}</text>`});
- return `<svg viewBox="0 0 340 340" class="rose" role="img" aria-label="Profil des 23 critères">${out}<circle cx="${cx}" cy="${cy}" r="${r0-4}" fill="var(--pane2)"/><text x="${cx}" y="${cy+5}" text-anchor="middle" class="rc">23</text></svg>`}
+ return `<svg viewBox="0 0 340 340" class="rose" role="img" aria-label="Profil des ${CRIT.length} critères">${out}<circle cx="${cx}" cy="${cy}" r="${r0-4}" fill="var(--pane2)"/><text x="${cx}" y="${cy+5}" text-anchor="middle" class="rc">23</text></svg>`}
 function donut(cot){const cnt=COTES.map(c=>({c,n:CRIT.filter(x=>cot[x.id]===c.k).length})).filter(x=>x.n);const tot=cnt.reduce((a,b)=>a+b.n,0)||1;let a=-Math.PI/2,out='';
  cnt.forEach(({c,n})=>{const a1=a+n/tot*2*Math.PI-.03,R=62,r=40,P=(rr,an)=>(80+rr*Math.cos(an)).toFixed(1)+' '+(80+rr*Math.sin(an)).toFixed(1),lg=a1-a>Math.PI?1:0;
   out+=`<path d="M${P(R,a)} A${R} ${R} 0 ${lg} 1 ${P(R,a1)} L${P(r,a1)} A${r} ${r} 0 ${lg} 0 ${P(r,a)}Z" fill="${c.c}"><title>${c.l} : ${n}</title></path>`;a=a1+.03});
@@ -316,7 +316,7 @@ function perf(f,nums,bar=true){
  return `<div class="perf">${bar?lgbar(s.svc):''}
  <div class="bento" style="margin-top:${bar?16:0}px">
   <div class="card c5 gcard"><h3>Résultat global</h3>${gauge(r.p,nums)}<p class="mut" style="margin:0;text-align:center;font-size:13.5px">${r.k} / ${CRIT.length} critères répondus · N/E retirés du calcul</p></div>
-  <div class="card c7"><div class="row"><h3>Profil des 23 critères</h3><span class="sp"></span>${SECTIONS.map(se=>`<span class="row" style="gap:6px;font-size:13px"><span class="sw" style="background:${SECCOL[se.id]}"></span>${se.nom}</span>`).join('')}</div><div class="row" style="flex-wrap:nowrap;align-items:center;gap:14px">${rose(f.cot,nums)}</div><p class="mut" style="font-size:12.5px;margin:0">Plus une pointe est longue, meilleure est la cote. Cercles : 60, 75, 90 et 100 %.</p></div>
+  <div class="card c7"><div class="row"><h3>Profil des ${CRIT.length} critères</h3><span class="sp"></span>${SECTIONS.map(se=>`<span class="row" style="gap:6px;font-size:13px"><span class="sw" style="background:${SECCOL[se.id]}"></span>${se.nom}</span>`).join('')}</div><div class="row" style="flex-wrap:nowrap;align-items:center;gap:14px">${rose(f.cot,nums)}</div><p class="mut" style="font-size:12.5px;margin:0">Plus une pointe est longue, meilleure est la cote. Cercles : 60, 75, 90 et 100 %.</p></div>
   ${SECTIONS.map((se,i)=>{const x=r.sec[i],k=apprK(x.p);return `<div class="card c4 seccard" style="--sc:${SECCOL[se.id]}"><div class="sch"><b>${se.nom}</b><span class="pill" style="background:${k?coteOf(k).c:'var(--pane2)'};color:${k?coteOf(k).t:'inherit'};border:0">${nums?pct(x.p)+' · ':''}${esc(appr(x.p))}</span></div>
    <div style="display:grid;gap:9px;margin-top:12px">${se.c.map(c=>{const co=coteOf(f.cot[c.id]);return `<div><div class="row" style="font-size:13.5px;gap:6px;flex-wrap:nowrap"><span>${num(c)}) ${esc(c.nom)}</span><span class="sp"></span>${nums&&co&&co.v!=null?`<b style="white-space:nowrap">${(c.v*co.v).toLocaleString('fr-CA',{maximumFractionDigits:1})} / ${c.v}</b>`:''}</div><div class="cbar"><i style="width:${co?(co.v??0)*100:0}%;background:${co?co.c:'transparent'}"></i><em>${co?co.l:'—'}</em></div></div>`}).join('')}</div></div>`}).join('')}
   <div class="card c6"><h3 style="color:var(--ok)">Points forts</h3><p class="mut" style="font-size:13px;margin:2px 0 8px">Supérieur ou Exceptionnel</p>${fo.length?`<div class="tags">${fo.map(c=>`<span>${num(c)}) ${esc(c.nom)}</span>`).join('')}</div>`:'<p class="mut">—</p>'}</div>
@@ -617,6 +617,9 @@ const sb = supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: tru
 const DB = { etab: null, me: null, svc: {}, svcLoc: {}, poste: {}, posteNom: {}, uid: [], uid2i: {}, ref: {}, id2ref: {}, liens: [], inv: [], cfg: {} };
 const COTES_BASE = JSON.parse(JSON.stringify(COTES));
 const POND_BASE = Object.fromEntries(CRIT.map(c => [c.id, c.v]));
+const GRILLE_BASE = JSON.parse(JSON.stringify(SECTIONS.map(s => ({ id: s.id, items: s.c }))));
+function applyGrille(g) { g = Array.isArray(g) && g.length ? g : GRILLE_BASE; SECTIONS.forEach(sec => { const gs = g.find(x => x.id === sec.id); if (gs) sec.c.splice(0, sec.c.length, ...gs.items.map(i => ({ id: i.id, nom: i.nom, ind: i.ind || '', v: +i.v || 0 }))) }); CRIT.splice(0, CRIT.length, ...SECTIONS.flatMap(s => s.c)) }
+function saveGrille() { return saveCfg({ grille: SECTIONS.map(s => ({ id: s.id, items: s.c.map(({ id, nom, ind, v }) => ({ id, nom, ind, v })) })) }) }
 const CAT_GEO = window.RELEVE_GEO || { svc: [], postes: [], inst: [] };
 const HRS = { J: ['07:00', '19:00'], S: ['15:00', '00:00'], N: ['19:00', '04:00'], CGA: ['19:00', '22:00'] };
 const uuid = () => crypto.randomUUID();
@@ -677,7 +680,7 @@ async function afterLogin() {
   try {
     let me = await Q(sb.rpc('moi'));
     if (!me.membre && S.lv.code) { const ok = await Q(sb.rpc('accepter_invitation', { p_code: S.lv.code })); S.lv.code = ''; if (ok) me = await Q(sb.rpc('moi')); else S.lv.msg = 'Code d’invitation invalide ou expiré pour ce courriel. Vérifiez-le, ou demandez-en un nouveau à la coordination.' }
-    if (!me.membre) { S.lv.scr = 'nomember'; return render() }
+    if (!me.membre) { S.role = 'coord'; S.auth = { coord: true, ens: true }; S.setup = false; S.lv.scr = 'app'; S.lv.creating = true; ui.sel = ui.sel ?? null; return render() }
     if (!me.actif) { S.lv.scr = 'inactive'; return render() }
     DB.me = me;
     { const { data: { user } } = await sb.auth.getUser(); DB.uidMe = user && user.id }
@@ -726,7 +729,8 @@ async function loadAll() {
   // barème et pondérations
   const cot = (e.cotes || []).map(c => { const b = COTES_BASE.find(x => x.k === c.k) || COTES_BASE[0]; return { ...b, l: c.l ?? b.l, v: c.v === undefined ? b.v : c.v, d: c.d || b.d } });
   if (cot.length) COTES.splice(0, COTES.length, ...cot); S.cotes = COTES;
-  CRIT.forEach(c => c.v = (DB.cfg.pond && DB.cfg.pond[c.id] != null) ? DB.cfg.pond[c.id] : POND_BASE[c.id]);
+  applyGrille(DB.cfg.grille);
+  if (!DB.cfg.grille) CRIT.forEach(c => c.v = (DB.cfg.pond && DB.cfg.pond[c.id] != null) ? DB.cfg.pond[c.id] : POND_BASE[c.id]);
   // services
   DB.svc = {}; DB.svcLoc = {};
   SVC.splice(0, SVC.length, ...sv.map(v => { const id = v.est_sq ? 'SQ' : v.id; DB.svc[id] = v.id; DB.svcLoc[v.id] = id; const x = { id, nom: v.nom, court: v.court || courtOf(v.nom), resp: v.responsable || '', mail: v.courriel || '', lg: '' }; if (v.logo && v.logo.startsWith('data:')) S.logos[id] = v.logo; else x.lg = v.logo || ''; return x }));
@@ -945,7 +949,7 @@ document.addEventListener('input', e => {
   const t = e.target, f = t.dataset.f;
   if (['svcn', 'svcr', 'svcm'].includes(f)) { const v = svcOf(t.dataset.i); later('svc' + v.id, () => Q(sb.from('services').update({ nom: v.nom, court: v.court, responsable: v.resp, courriel: v.mail }).eq('id', DB.svc[v.id])).then(() => toast('Service enregistré'))) }
   if (['cl', 'cd', 'cv'].includes(f)) later('cotes', () => Q(sb.from('etablissements').update({ cotes: COTES.map(c => ({ k: c.k, l: c.l, v: c.v, d: c.d })) }).eq('id', DB.etab.id)).then(() => toast('Barème enregistré')));
-  if (f === 'pond') later('pond', () => saveCfg({ pond: Object.fromEntries(CRIT.map(c => [c.id, c.v])) }).then(() => toast('Pondérations enregistrées')));
+  if (f === 'pond') later('pond', () => saveGrille().then(() => toast('Pondérations enregistrées')));
   if (f === 'expire') later('exp', () => { const v = Math.max(1, Math.min(200, +t.value || 60)); S.params.expire = v; saveCfg({ expire: v }).then(() => toast('Durée des liens enregistrée')) });
   if (f === 'inst') later('inst', () => Q(sb.from('etablissements').update({ nom: S.params.inst.trim() }).eq('id', DB.etab.id)).then(() => toast('Nom enregistré')));
 }, false);
@@ -1012,7 +1016,7 @@ vHor = function () {
   for (let d = a; d <= z && cols.length < 140; d = add(d, 1)) { const w = dt(d).getDay(); if (all || w === 5 || w === 6 || w === 0) cols.push(d) }
   const coord = S.role === 'coord';
   return `<div class="vh fade"><div><h1>Horaires</h1><p>Jour 7 h–19 h · Soir 15 h–0 h · Nuit 19 h–4 h · CGA (jamais proposé au moniteur). ${coord ? 'Touchez une case pour passer de vide → Jour → Soir → Nuit → CGA → vide.' : ''}</p></div></div>
- ${coord ? `<div class="card fade" style="margin-bottom:16px"><div class="row"><label class="f" style="width:170px">Du<input class="in" type="date" id="hdeb" value="${a}"></label><label class="f" style="width:170px">Au<input class="in" type="date" id="hfin" value="${z}"></label><button class="btn sm" data-a="hrange" style="align-self:flex-end">Appliquer</button><span class="sp"></span><button class="btn sm" data-a="hall" style="align-self:flex-end">${all ? 'Fins de semaine seulement' : 'Afficher tous les jours'}</button></div><p class="mut" style="font-size:13px;margin:10px 0 0">Import d’un horaire Excel de service : prochaine version.</p></div>` : ''}
+ ${coord ? `<div class="card fade" style="margin-bottom:16px"><div class="row"><label class="f" style="width:170px">Du<input class="in" type="date" id="hdeb" value="${a}"></label><label class="f" style="width:170px">Au<input class="in" type="date" id="hfin" value="${z}"></label><button class="btn sm" data-a="hrange" style="align-self:flex-end">Appliquer</button><span class="sp"></span><button class="btn sm" data-a="hall" style="align-self:flex-end">${all ? 'Fins de semaine seulement' : 'Afficher tous les jours'}</button></div><p class="mut" style="font-size:13px;margin:10px 0 0">Les horaires se remplissent seuls avec « ✨ Importer » dans Étudiant(e)s.</p></div>` : ''}
  <div class="card fade"><div class="scroll"><table class="hg"><thead><tr><th></th>${cols.map(d => `<th>${dt(d).getDate()} ${M[dt(d).getMonth()].slice(0, 3)}<br><span class="mut">${J[dt(d).getDay()].slice(0, 3)}</span></th>`).join('')}</tr></thead><tbody>
  ${S.stu.filter(s => s.svc).map(s => `<tr><td class="n"><div class="row" style="flex-wrap:nowrap;gap:8px">${logoSvc(s.svc, 24)}${esc(s.nom)}</div></td>${cols.map(d => { const q = s.q.find(x => x.d === d); const cell = q ? `<span class="hc ${q.c}" title="${fdl(d)} · ${q.h}–${q.f}">${q.c}</span>` : '<span class="hc"></span>'; return `<td>${coord ? `<button class="hbtn" data-a="hcell" data-r="${s.ref}" data-d="${d}" aria-label="${esc(s.nom)}, ${fdl(d)}">${cell}</button>` : cell}</td>` }).join('')}</tr>`).join('') || `<tr><td class="mut" style="padding:20px">Assignez d’abord un service aux étudiant(e)s.</td></tr>`}</tbody></table></div></div>`
 };
@@ -1020,7 +1024,7 @@ vHor = function () {
 vSec = function () {
   const act = DB.liens.filter(l => !l.revoque_le && Date.parse(l.expire_le) > Date.now()).length;
   const C = [['Hébergement au Canada', 'Base de données Supabase, région Canada (Montréal). Site sur Cloudflare : il ne contient aucune donnée personnelle.'], ['Accès verrouillé dans la base', 'Un cégep ne voit jamais un autre cégep ; un(e) enseignant(e), ses stagiaires ; un poste, ses stagiaires complets.'], ['Double authentification', 'Exigée pour tous ; suspension temporaire de 4 h au maximum, enseignant(e)s seulement.'], ['Liens des postes', 'Jeton secret de 256 bits, jamais conservé en clair ; révocable ; expiration automatique.'], ['Données minimales', 'Aucun numéro de DA, adresse ou téléphone d’étudiant(e).']];
-  return `<div class="vh fade"><div><h1>Sécurité & journal</h1><p>Ce qui protège les renseignements personnels, et qui a fait quoi.</p></div></div>
+  return `<div class="vh fade"><div><h1>Sécurité et journal d’activités</h1><p>Ce qui protège les renseignements personnels, et qui a fait quoi.</p></div></div>
  <div class="bento fade"><div class="card kpi hl c4"><span>Liens actifs</span><b>${act}</b><span>expirent ${S.params.expire} jours après leur création</span></div><div class="card kpi c4"><span>Double authentification</span><b>Exigée</b><span>coordination et enseignant(e)s</span></div><div class="card kpi c4"><span>Comptes</span><b>${S.ens.filter(e => e.actif).length}</b><span>actifs · ${DB.inv.length} invitation(s) en attente</span></div>
  <div class="card c6"><h3>Protections en place</h3><div style="display:grid;gap:12px;margin-top:12px">${C.map(c => `<div class="row" style="flex-wrap:nowrap;align-items:flex-start"><span style="color:var(--ok)">${ic('ok', 20)}</span><div><b>${c[0]}</b><div class="mut" style="font-size:14px">${c[1]}</div></div></div>`).join('')}</div>
  <div class="row" style="margin-top:16px"><button class="btn" data-a="export">Exporter la liste et les résultats (CSV)</button><span class="mut" style="font-size:13px">Sauvegarde recommandée en fin de session</span></div></div>
@@ -1074,6 +1078,7 @@ async function polLoad(quiet) {
   const sups = [...new Set(D.stagiaires.map(x => x.superviseur || '—'))];
   S.ens = sups.map((n, i) => ({ id: i, nom: n, mail: '', actif: true }));
   const fiches = await Promise.all(D.stagiaires.map(x => sb.rpc('pol_fiche', { p_jeton: S.lv.tok, p_stag: x.id, p_session: polSid() }).then(r => r.data)));
+  applyGrille(fiches.find(Boolean)?.grille);
   const c0 = fiches.find(Boolean)?.cotes; if (c0) COTES.splice(0, COTES.length, ...c0.map(c => { const b = COTES_BASE.find(x => x.k === c.k) || COTES_BASE[0]; return { ...b, l: c.l || b.l, d: c.d || b.d } }));
   S.stu = D.stagiaires.map((x, i) => { const F = fiches[i] || {}; return { ref: x.reference, id: x.id, nom: x.prenom + ' ' + x.nom, sup: sups.indexOf(x.superviseur || '—'), svc: sid, poste: D.poste || '', etat: x.etat, par: x.par, F: F.fiche, q: (F.quarts || []).map(q => ({ id: q.id, d: q.jour, c: q.type, h: (q.debut || '').slice(0, 5), f: (q.fin || '').slice(0, 5) })) } });
   S.polLocks = {}; S.fiches = {};
@@ -1170,15 +1175,14 @@ function lib(k) {
 async function lireFichier(f, prog) {
   const n = f.name.toLowerCase(), buf = () => f.arrayBuffer();
   if (/\.(xlsx|xlsm|xls|ods|csv)$/.test(n)) {
-    const X = await lib('xlsx'); const wb = X.read(await buf(), { type: 'array' });
-    return wb.SheetNames.flatMap(sn => X.utils.sheet_to_json(wb.Sheets[sn], { header: 1, blankrows: false, defval: '', raw: false }).map(r => r.map(c => String(c ?? '').trim())));
+    const X = await lib('xlsx'); const wb = X.read(await buf(), { type: 'array', cellDates: true });
+    return wb.SheetNames.flatMap(sn => X.utils.sheet_to_json(wb.Sheets[sn], { header: 1, blankrows: false, defval: '', raw: false, dateNF: 'yyyy-mm-dd' }).map(r => r.map(c => String(c ?? '').trim())));
   }
   if (/\.docx$/.test(n)) {
     const m = await lib('mammoth'); const html = (await m.convertToHtml({ arrayBuffer: await buf() })).value;
     const d = new DOMParser().parseFromString(html, 'text/html'), rows = [];
-    d.body.querySelectorAll('tr').forEach(tr => rows.push([...tr.children].map(td => td.textContent.trim())));
-    d.body.querySelectorAll('tr').forEach(tr => tr.remove());
-    d.body.querySelectorAll('p,li,h1,h2,h3,h4').forEach(p => { const t = p.textContent.trim(); if (t) rows.push(cut(t)) });
+    const walk = el => [...el.children].forEach(c => { if (c.tagName === 'TABLE') c.querySelectorAll(':scope > tbody > tr, :scope > tr, :scope > thead > tr').forEach(tr => rows.push([...tr.children].map(td => td.textContent.replace(/\s+/g, ' ').trim()))); else if (/^(P|LI|H\d)$/.test(c.tagName)) { const x = c.textContent.replace(/\s+/g, ' ').trim(); if (x) rows.push(cut(x)) } else walk(c) });
+    walk(d.body);
     return rows;
   }
   if (/\.pdf$/.test(n)) {
@@ -1247,44 +1251,116 @@ function decouperNom(s) {
   if (s.includes(',')) { const [n, p] = s.split(',').map(x => x.trim()); return { prenom: p, nom: n } }
   const w = s.split(' '), up = w.filter(x => x.length > 1 && x === x.toUpperCase());
   if (up.length && up.length < w.length) { return { prenom: w.filter(x => !up.includes(x)).join(' '), nom: up.map(x => x[0] + x.slice(1).toLowerCase().replace(/([-' ])(\p{L})/gu, (m, a, b) => a + b.toUpperCase())).join(' ') } }
-  return { prenom: w.slice(0, -1).join(' '), nom: w.slice(-1)[0] };
+  return { prenom: w[0], nom: w.slice(1).join(' ') };
 }
 
-// ── Analyse : lignes → propositions de placement ──
-function analyser(rows) {
-  const D = dico(), out = [], vus = new Set();
-  let ctxSvc = null, ctxPoste = null, H = null;
+// ── Dates, heures et quarts ──
+const MOIS = { janvier: 1, fevrier: 2, mars: 3, avril: 4, mai: 5, juin: 6, juillet: 7, aout: 8, septembre: 9, octobre: 10, novembre: 11, decembre: 12, janv: 1, fevr: 2, avr: 4, juil: 7, sept: 9, oct: 10, nov: 11, dec: 12 };
+const p2 = n => String(n).padStart(2, '0');
+function lireDate(s) {
+  const t = norm(s);
+  let m = t.match(/(20\d\d)[-/.](\d{1,2})[-/.](\d{1,2})/); if (m) return m[1] + '-' + p2(m[2]) + '-' + p2(m[3]);
+  m = t.match(/(\d{1,2})(?:er)?\s+(janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|janv|fevr|avr|juil|sept|oct|nov|dec)\.?\s+(20\d\d)/); if (m) return m[3] + '-' + p2(MOIS[m[2]]) + '-' + p2(m[1]);
+  m = t.match(/\b(\d{1,2})[/.](\d{1,2})[/.](20\d\d)\b/); if (m) return m[3] + '-' + p2(m[2]) + '-' + p2(m[1]);
+  return null;
+}
+function lireHeures(s) {
+  const t = norm(s).replace(/minuit/g, '0h');
+  const hs = [...t.matchAll(/(\d{1,2})\s*h\s*(\d{2})?/g)].map(m => [+m[1], m[2] ? +m[2] : 0]).filter(x => x[0] <= 24);
+  if (hs.length < 2) return null;
+  const f = x => p2(x[0] % 24) + ':' + p2(x[1]);
+  return [f(hs[0]), f(hs[1]), hs[0][0]];
+}
+function typeQuart(txt, h0) {
+  const t = norm(txt);
+  if (/\bcga\b/.test(t)) return 'CGA';
+  if (/\bnuit\b/.test(t)) return 'N'; if (/\bsoir\b/.test(t)) return 'S'; if (/\bjour\b/.test(t)) return 'J';
+  if (h0 == null) return null;
+  return h0 >= 5 && h0 <= 10 ? 'J' : h0 >= 11 && h0 <= 17 ? 'S' : 'N';
+}
+function lireQuart(cells) {
+  const all = cells.join(' | '); const d = cells.map(lireDate).find(Boolean); if (!d) return null;
+  const hc = cells.find(c => c.length < 45 && lireHeures(c)); const h = hc ? lireHeures(hc) : null;
+  const qc = cells.find(c => /\b(jour|nuit|soir)\b/i.test(norm(c)) && !lireDate(c));
+  const c = typeQuart((/cga/i.test(all) ? 'cga ' : '') + (qc || ''), h ? h[2] : null);
+  if (!c) return null;
+  const hr = h ? [h[0], h[1]] : HR[c];
+  return { d, c, h: hr[0], f: hr[1] };
+}
+
+// ── Analyse d'un fichier : étiquettes, blocs (équipes / stagiaires), quarts ──
+const LBL_NOM = /^(nom (du|de la|de l) (stagiaire|etudiant|etudiante)|stagiaire|etudiant e?|etudiante|nom de l etudiant e?)$/;
+function nomDuFichier(fn) {
+  let b = fn.replace(/\.[a-z0-9]+$/i, '').replace(/^[0-9a-f]{8}-/i, '');
+  let m = b.match(/^\d+_([A-ZÀ-ÖØ-Ý' -]+?)__([^_]+?)(?:_|$)/); if (m) return decouperNom(m[2].replace(/-/g, '-') + ' ' + m[1]);
+  m = b.match(/^([A-ZÀ-ÖØ-Ý][a-zà-ÿ'-]+)[_ ]([A-ZÀ-ÖØ-Ý][a-zà-ÿ'-]+)$/); if (m && estNom(m[1] + ' ' + m[2])) return { prenom: m[1], nom: m[2] };
+  return null;
+}
+function analyserFichier(rows, fn, D) {
+  const ctx = { svc: null, poste: null }, blocs = []; let cur = null, H = null, labelNom = false;
+  const nouveau = () => { cur = { noms: [], q: [] }; blocs.push(cur) };
   rows.forEach(r => {
-    const cells = r.map(c => String(c || '').trim().replace(/(\s+(J|S|N|CGA|X|O|[0-9:hH./-]+))+\s*$/, '')).filter((c, i, a) => c || a.length < 12);
-    if (!cells.some(Boolean)) return;
-    const low = cells.map(sig);
-    // ligne d'en-têtes ?
-    const hi = { p: low.findIndex(c => /^prenom/.test(c)), n: low.findIndex(c => /^(nom|nom de famille|etudiant e?s?|stagiaires?|nom complet)$/.test(c)), s: low.findIndex(c => /(service|corps de police|milieu de stage)/.test(c)), o: low.findIndex(c => /^(poste|mrc|poste sq)/.test(c)), e: low.findIndex(c => /(superviseur|enseignant)/.test(c) && !/(polic|monit|agent)/.test(c)), g: low.findIndex(c => /^groupe/.test(c)), x: low.map((c, i) => /(polic|moniteur|monitrice|agent|patrouill|parrain|officier|enqueteur|responsable|sergent|sgt|capitaine|lieutenant|superviseur polic|superviseur terrain|accompagnateur)/.test(c) ? i : -1).filter(i => i >= 0) };
-    if ((hi.n >= 0 || hi.p >= 0) && cells.filter(estNom).length === 0) { H = hi; return }
-    const tout = sig(cells.join(' '));
+    const cells = r.map(c => String(c || '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+    if (!cells.length) return;
+    const low = cells.map(sig), tout = sig(cells.join(' '));
+    // étiquette « Libellé : valeur »
+    let lab = null, val = '';
+    if (/:\s*$/.test(cells[0]) && cells.length <= 3) { lab = sig(cells[0]); val = cells.slice(1).join(' ') }
+    else if (cells.length === 1 && /^[^:]{3,45}\s?:\s*\S/.test(cells[0])) { const i = cells[0].indexOf(':'); lab = sig(cells[0].slice(0, i)); val = cells[0].slice(i + 1).trim() }
+    else if (cells.length === 1 && /:\s*$/.test(cells[0])) { lab = sig(cells[0]) }
+    if (lab != null) {
+      if (LBL_NOM.test(lab)) { labelNom = true; nouveau(); const v = val.replace(/\s+/g, ' ').trim(); if (v && estNom(v)) cur.noms.push(decouperNom(v)); return }
+      if (/^poste$|^poste (sq|d affectation|attitre)/.test(lab)) { const p = trouverPoste(sig(val), D); if (p) { ctx.poste = p; ctx.svc = 'Sûreté du Québec' } return }
+      if (/^(service|service de police|corps de police|milieu de stage|organisation)$/.test(lab)) { const s = trouverSvc(sig(val), D); if (s) ctx.svc = s; return }
+      return; // tout autre libellé (coordonnateur, responsable, adresse…) : jamais un stagiaire
+    }
+    // début d'équipe
+    if (/^(equipe|groupe|releve)\s*\d+\b/.test(low[0]) && !lireDate(cells.join(' '))) { nouveau(); H = null; return }
+    // ligne d'en-têtes (indices sur la ligne brute)
+    const R = r.map(x => sig(String(x || '')));
+    const estH = c => /^(date|dates|heures?|horaire|quart|quarts|jour|moniteur|monitrice|releve|parrainage|parrain|policier|etudiant e?|etudiant e?s?|etudiante|stagiaires?|nom|prenom|service|poste|superviseur|groupe|activite)$/.test(c);
+    if (R.filter(estH).length >= 2) {
+      const ix = re => R.findIndex(c => re.test(c));
+      H = { p: ix(/^prenom/), n: ix(/^(nom|nom de famille|etudiant e?s?|etudiante|stagiaires?|nom complet|nom du stagiaire)$/), s: ix(/^(service|corps de police)/), o: ix(/^poste/) };
+      if (!cur) nouveau(); return;
+    }
+    // service / poste dans un titre
+    if (cells.length <= 2 && !cells.some(estNom) && !lireDate(cells.join(' ')) && !/\b(cegep|college|techniques? policieres?|coordonnat|ecole nationale|enpq)\b/.test(tout)) { const p = trouverPoste(tout, D), s = trouverSvc(tout, D); if (p) { ctx.poste = p; ctx.svc = 'Sûreté du Québec' } else if (s) ctx.svc = s }
+    // quart
+    const q = lireQuart(cells);
     // nom
-    let nm = null;
-    if (H && H.p >= 0 && H.n >= 0 && cells[H.p] && cells[H.n]) nm = { prenom: cells[H.p], nom: cells[H.n] };
-    else if (H && H.n >= 0 && estNom(cells[H.n] || '')) nm = decouperNom(cells[H.n]);
-    else { const c = cells.find((c, i) => !(H && H.x.includes(i)) && estNom(c)); if (c) nm = decouperNom(c) }
-    const svc = (H && H.s >= 0 && cells[H.s] ? trouverSvc(sig(cells[H.s]), D) : null) || trouverSvc(tout, D);
-    let poste = (H && H.o >= 0 && cells[H.o] ? trouverPoste(sig(cells[H.o]), D) : null) || trouverPoste(tout, D);
-    const ens = H && H.e >= 0 && cells[H.e] ? trouverEns(sig(cells[H.e]), D) : trouverEns(tout, D);
-    const grp = H && H.g >= 0 ? cells[H.g] : (cells.find(c => /^TP-?\d+/i.test(c)) || '');
-    if (!nm) { if (svc || poste) { ctxSvc = poste ? 'Sûreté du Québec' : svc; ctxPoste = poste || (svc === 'Sûreté du Québec' ? ctxPoste : null) } return }
-    const k = sig(nm.prenom + ' ' + nm.nom); if (!k || vus.has(k)) return; vus.add(k);
-    let s = svc || (poste ? 'Sûreté du Québec' : null) || ctxSvc, p = poste || (s === 'Sûreté du Québec' ? ctxPoste : null);
-    if (p) s = 'Sûreté du Québec';
-    out.push({ prenom: nm.prenom, nom: nm.nom, svc: s, poste: p, sup: ens, groupe: grp, sur: (svc || poste) ? 'ok' : (ctxSvc ? 'ctx' : 'non') });
+    let nm = null; const v = r.map(x => String(x || '').replace(/\s+/g, ' ').trim());
+    if (H) { if (H.p >= 0 && H.n >= 0 && v[H.p] && v[H.n]) nm = { prenom: v[H.p], nom: v[H.n] }; else if (H.n >= 0 && v[H.n] && estNom(v[H.n])) nm = decouperNom(v[H.n]) }
+    else if (!labelNom && !q && cells.length <= 4) { const c = cells.find(estNom); if (c) nm = decouperNom(c) }
+    if (!cur) nouveau();
+    if (nm) { const k = sig(nm.prenom + ' ' + nm.nom); if (!cur.noms.some(x => sig(x.prenom + ' ' + x.nom) === k)) cur.noms.push(nm) }
+    if (q) cur.q.push(q);
   });
-  // correspondance avec les étudiant(e)s déjà inscrits
+  // stagiaire inscrit dans le nom du fichier (« 7210_BERNARD__Mathias_… », « Olivier_Fortin »)
+  const fnom = nomDuFichier(fn || '');
+  if (fnom) { const vides = blocs.filter(b => !b.noms.length && b.q.length); if (vides.length) vides.forEach(b => b.noms.push(fnom)); else if (!blocs.some(b => b.noms.length)) { nouveau(); cur.noms.push(fnom) } }
+  const out = [];
+  blocs.forEach(b => b.noms.forEach(nm => {
+    const qs = {}; b.q.forEach(q => { qs[q.d + q.c] = q }); 
+    out.push({ ...nm, svc: ctx.poste ? 'Sûreté du Québec' : ctx.svc, poste: ctx.poste, sup: null, groupe: '', quarts: Object.values(qs).sort((a, z) => a.d.localeCompare(z.d)), sur: ctx.svc || ctx.poste ? 'ok' : 'non', src: fn || '' });
+  }));
+  return out;
+}
+
+function analyser(rows, fichiers) {
+  const D = dico(), liste = fichiers || [{ nom: '', rows }];
+  const brut = liste.flatMap(f => analyserFichier(f.rows, f.nom, D));
+  // fusion des doublons (même personne dans plusieurs fichiers)
+  const par = new Map();
+  brut.forEach(x => { const k = sig(x.prenom + ' ' + x.nom); const o = par.get(k); if (!o) par.set(k, x); else { o.svc = o.svc || x.svc; o.poste = o.poste || x.poste; const qs = {}; [...o.quarts, ...x.quarts].forEach(q => qs[q.d + q.c] = q); o.quarts = Object.values(qs).sort((a, z) => a.d.localeCompare(z.d)); o.src += ', ' + x.src } });
+  const out = [...par.values()];
   const lev = (a, b) => { if (Math.abs(a.length - b.length) > 2) return 9; const d = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const q = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q } } return d[b.length] };
   const deja = S.stu.length > 0;
   out.forEach(x => {
     const k = sig(x.prenom + ' ' + x.nom), k2 = sig(x.nom + ' ' + x.prenom);
-    let s = S.stu.find(s => sig(s.nom) === k || sig(s.nom) === k2);
-    if (!s) { const c = S.stu.map(s => ({ s, d: Math.min(lev(sig(s.nom), k), lev(sig(s.nom), k2)) })).filter(z => z.d <= 2 && sig(z.s.nom)[0] === k[0] || z.d <= 2 && sig(z.s.nom)[0] === k2[0]).sort((a, b) => a.d - b.d); if (c.length && c[0].d <= 2 && k.length > 6) { s = c[0].s; x.proche = s.nom } }
-    x.ref = s ? s.ref : null; x.on = !!s || !deja;
+    let s = S.stu.find(s => sig(s.nom) === k || sig(s.nom) === k2 || sig(s.nomf + ' ' + s.prenom) === k);
+    if (!s && k.length > 6) { const c = S.stu.map(s => ({ s, d: Math.min(lev(sig(s.nom), k), lev(sig(s.nom), k2)) })).filter(z => z.d <= 2).sort((a, b) => a.d - b.d); if (c.length) { s = c[0].s; x.proche = s.nom } }
+    x.ref = s ? s.ref : null; x.on = true;
   });
   return out;
 }
@@ -1302,21 +1378,22 @@ function impModal() {
   const ensOpts = v => `<option value="">— superviseur —</option>` + S.ens.filter(e => e.actif).map(e => `<option value="${e.id}" ${e.id === v ? 'selected' : ''}>${esc(e.nom)}</option>`).join('');
   const nb = R.filter(x => x.on).length, nv = R.filter(x => x.on && !x.ref).length;
   return `<div class="mod wide" style="width:min(1100px,100%)"><header><div><h2>${R.length} étudiant(e)${R.length > 1 ? 's' : ''} trouvé(e)${R.length > 1 ? 's' : ''}</h2><p class="mut" style="margin:4px 0 0">Vérifiez et corrigez au besoin, puis touchez « Tout placer ». <span class="pill ok">sûr</span> lu sur la ligne · <span class="pill au">déduit</span> du titre de la section · <span class="pill warn">à compléter</span></p></div><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header>
-  <div class="bd"><div class="scroll"><table class="stack"><thead><tr><th></th><th>Prénom</th><th>Nom</th><th>Service</th><th>Poste SQ</th><th>Superviseur(e)</th><th>État</th></tr></thead><tbody>
+  <div class="bd"><div class="scroll"><table class="stack"><thead><tr><th></th><th>Prénom</th><th>Nom</th><th>Service</th><th>Poste SQ</th><th>Superviseur(e)</th><th>Horaire lu</th><th>État</th></tr></thead><tbody>
   ${R.map((x, i) => `<tr style="${x.on ? '' : 'opacity:.45'}"><td><input type="checkbox" data-imp="on" data-i="${i}" ${x.on ? 'checked' : ''} style="width:20px;height:20px" aria-label="Inclure"></td><td><input class="in" data-imp="prenom" data-i="${i}" value="${esc(x.prenom)}" style="min-height:36px;padding:4px 8px;min-width:110px"></td><td><input class="in" data-imp="nom" data-i="${i}" value="${esc(x.nom)}" style="min-height:36px;padding:4px 8px;min-width:110px"></td>
    <td><select class="sm" data-imp="svc" data-i="${i}">${svcOpts(x.svc)}</select></td><td>${x.svc === 'Sûreté du Québec' ? `<select class="sm" data-imp="poste" data-i="${i}">${posOpts(x.poste)}</select>` : '<span class="mut">—</span>'}</td><td><select class="sm" data-imp="sup" data-i="${i}">${ensOpts(x.sup)}</select></td>
+   <td style="min-width:150px">${(x.quarts || []).length ? `<div style="display:flex;flex-wrap:wrap;gap:3px">${x.quarts.map(q => `<span class="hc ${q.c}" style="width:auto;padding:0 5px;font-size:11.5px" title="${q.c} · ${q.h} – ${q.f}">${+q.d.slice(8)}/${+q.d.slice(5, 7)} ${q.c}</span>`).join('')}</div>` : '<span class="mut">—</span>'}</td>
    <td>${x.ref ? (x.proche ? `<span class="pill" title="Nom lu : ${esc(x.prenom + ' ' + x.nom)}">= ${esc(x.proche)}</span>` : '<span class="pill">mise à jour</span>') : '<span class="pill au">nouveau</span>'} ${!x.svc || (x.svc === 'Sûreté du Québec' && !x.poste) ? '<span class="pill warn">à compléter</span>' : x.sur === 'ok' ? '<span class="pill ok">sûr</span>' : '<span class="pill au">déduit</span>'}</td></tr>`).join('')}</tbody></table></div>
-  ${R.some(x => !x.ref) && S.stu.length ? `<p class="pill warn" style="white-space:normal;padding:8px 12px;margin:10px 0 0;line-height:1.4">${R.filter(x => !x.ref).length} nom(s) absent(s) de votre liste ne sont <b>pas cochés</b> : souvent des policiers, superviseurs ou titres. Cochez seulement ceux qui sont de vrais étudiant(e)s.</p>` : ''}
+  ${R.some(x => x.quarts && x.quarts.length) ? `<p class="pill ok" style="white-space:normal;padding:8px 12px;margin:10px 0 0;line-height:1.4">Horaire : ${R.reduce((n, x) => n + (x.on ? (x.quarts || []).length : 0), 0)} quart(s) seront inscrits avec leurs dates et heures réelles. Un quart déjà inscrit le même jour est mis à jour, jamais dédoublé.</p>` : ''}
   <p class="mut" style="font-size:13px;margin:10px 0 0">Un service qui n’est pas encore dans votre liste sera ajouté automatiquement (la SQ avec ses 116 postes). Les champs laissés vides ne remplacent pas ce qui est déjà inscrit.</p></div>
   <footer><button class="btn" data-a="impreset">Recommencer</button><span class="sp"></span><button class="btn p" data-a="impgo" ${nb ? '' : 'disabled'}>Tout placer (${nb}${nv ? ' · ' + nv + ' nouveau' + (nv > 1 ? 'x' : '') : ''})</button></footer></div>`;
 }
 async function impFichiers(files) {
-  IMP.rows = []; const errs = [];
+  IMP.fichiers = []; const errs = [];
   for (const f of files) {
-    try { IMP.busy = 'Lecture de « ' + f.name + ' »…'; ui.modal = impModal(); render(); IMP.rows.push(...await lireFichier(f, p => { IMP.busy = 'Lecture de la photo « ' + f.name + ' » : ' + p + ' %'; const b = document.querySelector('.mod .spin + b'); if (b) b.textContent = IMP.busy })) }
+    try { IMP.busy = 'Lecture de « ' + f.name + ' »…'; ui.modal = impModal(); render(); IMP.fichiers.push({ nom: f.name, rows: await lireFichier(f, p => { IMP.busy = 'Lecture de la photo « ' + f.name + ' » : ' + p + ' %'; const b = document.querySelector('.mod .spin + b'); if (b) b.textContent = IMP.busy }) }) }
     catch (e) { console.error(e); errs.push(f.name + ' : ' + e.message) }
   }
-  IMP.busy = ''; IMP.res = analyser(IMP.rows);
+  IMP.busy = ''; IMP.res = analyser(null, IMP.fichiers);
   if (!IMP.res.length) { IMP.res = null; toast(errs[0] || 'Aucun nom d’étudiant reconnu dans ce fichier.'); }
   else if (errs.length) toast(errs.join(' · '));
   ui.modal = impModal(); render();
@@ -1345,8 +1422,22 @@ async function impAppliquer() {
         if (Object.keys(up).length) { await Q(sb.from('stagiaires').update(up).eq('id', s.id)); mj++ }
       } else { rows.push({ etab_id: DB.etab.id, prenom: x.prenom, nom: x.nom, groupe: x.groupe || '', session: DB.etab.session, service_id: sid, poste_id: pid, enseignant_id: uid }); nv++ }
     }
-    for (let i = 0; i < rows.length; i += 100) await Q(sb.from('stagiaires').insert(rows.slice(i, i + 100)));
-    IMP.res = null; ui.modal = null; toast(`${nv} ajouté(s) · ${mj} mis à jour · placement terminé`); await reload();
+    const ids = new Map();
+    for (let i = 0; i < rows.length; i += 100) { const ins = await Q(sb.from('stagiaires').insert(rows.slice(i, i + 100)).select('id,prenom,nom')); (ins || []).forEach(r => ids.set(sig(r.prenom + ' ' + r.nom), { id: r.id, q: [] })) }
+    // horaire : quarts lus dans les fichiers
+    let nq = 0; const add = [];
+    for (const x of R) {
+      if (!(x.quarts && x.quarts.length)) continue;
+      const s = x.ref ? stuOf(x.ref) : ids.get(sig(x.prenom + ' ' + x.nom)); if (!s || !s.id) continue;
+      const ex = s.q || [], cles = new Set(x.quarts.map(q => q.d + q.c)), pris = new Set();
+      for (const q of x.quarts) {
+        let e = ex.find(e => e.d === q.d && e.c === q.c && !pris.has(e)) || ex.find(e => e.d === q.d && !cles.has(e.d + e.c) && !pris.has(e));
+        if (e) { pris.add(e); if (e.c !== q.c || e.h !== q.h || e.f !== q.f) { await Q(sb.from('quarts').update({ type: q.c, debut: q.h, fin: q.f }).eq('id', e.id)); nq++ } }
+        else { add.push({ stagiaire_id: s.id, jour: q.d, type: q.c, debut: q.h, fin: q.f }); nq++ }
+      }
+    }
+    for (let i = 0; i < add.length; i += 200) await Q(sb.from('quarts').insert(add.slice(i, i + 200)));
+    IMP.res = null; ui.modal = null; toast(`${nv} ajouté(s) · ${mj} mis à jour · ${nq} quart(s) inscrit(s)`); await reload();
   } catch (e) { console.error(e); render() }
 }
 Object.assign(LIVE, {
@@ -1410,6 +1501,105 @@ Object.assign(LIVE, {
     SEL.clear(); ui.modal = null; toast(ids.length + ' étudiant(e)(s) retiré(e)(s)'); await reload();
   }
 });
-Object.defineProperty(window, 'RVI', { get: () => ({ analyser, estNom, decouperNom, IMP, lib, lireFichier }) });
+Object.defineProperty(window, 'RVI', { get: () => ({ analyser, estNom, decouperNom, IMP, lib, lireFichier, montrer: F => { IMP.res = analyser(null, F); ui.modal = impModal(); render() } }) });
+
+// ═════════════════════════════════════════════════════════════════════
+//  RELÈVE — Choix du cégep, invitations multiples, grille modifiable
+// ═════════════════════════════════════════════════════════════════════
+
+// ── Première connexion : choisir son cégep dans la liste ──
+const vSetup1 = vSetup;
+vSetup = function () {
+  let h = vSetup1();
+  if (!S.lv.creating) return h;
+  h = h.replace('<h1 style="margin-top:12px;position:relative">Choisissez votre établissement</h1>', '<h1 style="margin-top:12px;position:relative">Choisissez votre cégep</h1>')
+    .replace('Créer mon établissement', 'C’est mon cégep : continuer');
+  const msg = S.lv.msg ? `<p class="pill warn" style="white-space:normal;padding:8px 12px;line-height:1.4;margin:0">${esc(S.lv.msg)}</p>` : '';
+  const code = `<form class="card" data-form="lv-code" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px;border-color:color-mix(in srgb,var(--au) 45%,var(--line))"><div style="flex:1;min-width:240px"><b>Vous avez reçu un code d’invitation ?</b><div class="mut" style="font-size:13.5px">Enseignant(e) ou membre de la coordination : entrez-le ici, sans choisir de cégep.</div></div><input class="in" id="lcode" autocomplete="off" placeholder="Ex. : K7QD-28MX" style="width:180px;font:700 18px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase"><button class="btn p">Valider</button><button type="button" class="btn ghost sm" data-a="lvout">Se déconnecter</button>${msg ? '<div style="flex-basis:100%">' + msg + '</div>' : ''}</form>`;
+  return h.replace('<div class="instg">', code + '<div class="instg">');
+};
+
+// ── Invitations multiples ──
+invModal = function () {
+  return `<div class="mod wide"><header><div><h2>Inviter des enseignant(e)s</h2><p class="mut" style="margin:4px 0 0">Une personne par ligne. Vous pouvez coller une liste copiée d’Excel ou d’Outlook.</p></div><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header>
+  <div class="bd" style="display:grid;gap:12px"><label class="f">Nom et courriel, ou courriel seulement<textarea class="in" id="invlist" style="min-height:190px;font-size:15px" placeholder="Marie-Ève Gagnon, megagnon@cegepba.qc.ca&#10;Paul Roy <proy@cegepba.qc.ca>&#10;jtremblay@cegepba.qc.ca"></textarea></label>
+  <label class="f">Rôle<select class="in" id="invrole"><option value="ens">Enseignant(e) : voit ses stagiaires et leurs fiches</option><option value="coord">Coordination : accès complet</option></select></label>
+  <p class="mut" style="font-size:13px;margin:0">Relève crée un code d’invitation pour chaque personne. Vous les envoyez ensuite depuis votre messagerie, en un clic chacun.</p></div>
+  <footer><button class="btn" data-a="close">Annuler</button><button class="btn p" data-a="invok">Créer les invitations</button></footer></div>`;
+};
+function lireInvites(txt) {
+  const out = [], vus = new Set();
+  txt.split(/\n|;(?=[^@]*@)/).forEach(l => {
+    const m = l.match(/[^\s<>,;:"'()]+@[^\s<>,;:"'()]+\.[a-z]{2,}/i); if (!m) return;
+    const mail = m[0].toLowerCase(); if (vus.has(mail)) return; vus.add(mail);
+    let nom = l.replace(m[0], '').replace(/[<>"(),;:\t]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!nom) nom = mail.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\p{L}/gu, c => c.toUpperCase());
+    out.push({ nom, mail });
+  });
+  return out;
+}
+const INV = { res: [] };
+function invResModal() {
+  const ok = INV.res.filter(x => x.code), ko = INV.res.filter(x => !x.code);
+  const tous = ok.map(x => `${x.nom} <${x.mail}> : ${x.code}`).join('\n');
+  return `<div class="mod wide"><header><div><h2>${ok.length} invitation${ok.length > 1 ? 's' : ''} créée${ok.length > 1 ? 's' : ''}</h2><p class="mut" style="margin:4px 0 0">Les codes ne sont affichés <b>qu’une fois</b>. Touchez « Courriel » pour chaque personne : le message est déjà rédigé dans Outlook.</p></div></header>
+  <div class="bd">${ok.map((x, i) => `<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap"><span class="av">${ini(x.nom)}</span><div style="flex:1;min-width:0"><b>${esc(x.nom)}</b><div class="mut" style="font-size:13px">${esc(x.mail)}</div></div><code class="key" style="font-size:15px">${esc(x.code)}</code><button class="btn sm" data-a="copytxt" data-t="${esc(x.code)}">Copier</button><button class="btn p sm" data-a="invmail" data-i="${i}">${x.envoye ? '✓ Ouvert' : 'Courriel'}</button></div>`).join('')}
+  ${ko.length ? `<div class="card" style="box-shadow:none;margin-top:14px;border-color:color-mix(in srgb,var(--warn) 45%,var(--line))"><b style="color:var(--warn)">${ko.length} non créée(s)</b><ul style="margin:6px 0 0;padding-left:18px">${ko.map(x => `<li>${esc(x.mail)} : ${esc(x.err)}</li>`).join('')}</ul></div>` : ''}</div>
+  <footer><button class="btn" data-a="copytxt" data-t="${esc(tous)}">Copier toute la liste</button><span class="sp"></span><button class="btn p" data-a="close">Terminé</button></footer></div>`;
+}
+Object.assign(LIVE, {
+  invok: async () => {
+    const L = lireInvites($('#invlist')?.value || ''), role = $('#invrole')?.value || 'ens';
+    if (!L.length) return toast('Aucun courriel reconnu');
+    const btn = document.querySelector('[data-a="invok"]'); if (btn) { btn.disabled = true; btn.textContent = 'Création…' }
+    INV.res = [];
+    for (const x of L) { const { data, error } = await sb.rpc('creer_invitation', { p_courriel: x.mail, p_nom: x.nom, p_role: role }); INV.res.push(error ? { ...x, err: frErr(error.message) } : { ...x, code: data }) }
+    ui.modal = invResModal(); render(); reload();
+  },
+  invmail: b => {
+    const x = INV.res.filter(r => r.code)[+b.dataset.i]; const h = codeModal('inv', x.nom, x.mail, x.code);
+    const a = new DOMParser().parseFromString(h, 'text/html').querySelector('a.btn.p'); if (a) location.href = a.getAttribute('href');
+    x.envoye = true; ui.modal = invResModal(); render();
+  },
+  invnew: async b => { const i = DB.inv.find(x => x.id === b.dataset.i); const { data, error } = await sb.rpc('creer_invitation', { p_courriel: i.courriel, p_nom: i.nom, p_role: i.role }); if (error) return toast(frErr(error.message)); INV.res = [{ nom: i.nom, mail: i.courriel, code: data }]; ui.modal = invResModal(); render(); reload() }
+});
+
+// ── Grille : ajouter, modifier, retirer des critères ──
+function critModal(sid, cid) {
+  const se = SECTIONS.find(s => s.id === sid), c = cid ? se.c.find(x => x.id === cid) : { nom: '', ind: '', v: 3 };
+  return `<div class="mod"><header><div><h2>${cid ? 'Modifier le critère' : 'Nouveau critère'}</h2><p class="mut" style="margin:4px 0 0">${esc(se.nom)}</p></div><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header>
+  <div class="bd" style="display:grid;gap:12px"><label class="f">Nom du critère<input class="in" id="cnom" value="${esc(c.nom)}" maxlength="80" placeholder="Ex. : Communication"></label>
+  <label class="f">Description (montrée au policier)<textarea class="in" id="cind" style="min-height:110px" maxlength="400" placeholder="Ce qui est observé chez le stagiaire">${esc(c.ind)}</textarea></label>
+  <label class="f" style="max-width:200px">Pondération<input class="in" id="cv" type="number" min="0" max="30" step="1" value="${c.v}"></label></div>
+  <footer><button class="btn" data-a="close">Annuler</button><button class="btn p" data-a="critok" data-s="${sid}" data-c="${cid || ''}">Enregistrer</button></footer></div>`;
+}
+Object.assign(LIVE, {
+  critadd: b => { ui.modal = critModal(b.dataset.s); render(); setTimeout(() => $('#cnom')?.focus(), 50) },
+  critedit: b => { const se = SECTIONS.find(s => s.c.some(c => c.id === b.dataset.c)); ui.modal = critModal(se.id, b.dataset.c); render() },
+  critok: async b => {
+    const se = SECTIONS.find(s => s.id === b.dataset.s), nom = ($('#cnom').value || '').trim(), ind = ($('#cind').value || '').trim(), v = Math.max(0, Math.min(30, Math.round(+$('#cv').value || 0)));
+    if (!nom) return toast('Inscrivez le nom du critère');
+    if (b.dataset.c) Object.assign(se.c.find(c => c.id === b.dataset.c), { nom, ind, v });
+    else { let id; do { id = se.id + 'x' + Math.random().toString(36).slice(2, 6) } while (CRIT.some(c => c.id === id)); se.c.push({ id, nom, ind, v }) }
+    CRIT.splice(0, CRIT.length, ...SECTIONS.flatMap(s => s.c));
+    await saveGrille(); ui.modal = null; toast(b.dataset.c ? 'Critère modifié' : 'Critère ajouté'); render();
+  },
+  critdel: b => { const c = CRIT.find(x => x.id === b.dataset.c); ui.modal = `<div class="mod"><header><h2>Retirer « ${esc(c.nom)} » ?</h2></header><div class="bd"><p>Le critère disparaîtra de la grille des policiers. Les fiches déjà reçues gardent leurs cotes, mais ce critère ne sera plus affiché ni compté.</p></div><footer><button class="btn" data-a="close">Annuler</button><button class="btn p" data-a="critdelok" data-c="${c.id}">Retirer</button></footer></div>`; render() },
+  critdelok: async b => { const se = SECTIONS.find(s => s.c.some(c => c.id === b.dataset.c)); if (se.c.length <= 1) return toast('Chaque bloc doit garder au moins un critère'); se.c.splice(se.c.findIndex(c => c.id === b.dataset.c), 1); CRIT.splice(0, CRIT.length, ...SECTIONS.flatMap(s => s.c)); await saveGrille(); ui.modal = null; toast('Critère retiré'); render() },
+  critreset: async () => { applyGrille(null); await saveCfg({ grille: null }); toast('Grille d’origine rétablie (23 critères)'); render() }
+});
+const vPar1 = vPar;
+vPar = function () {
+  let h = vPar1();
+  const a = h.indexOf('<div class="card"><div class="row"><h3>Pondérations</h3>'), z = h.indexOf('<div class="card"><h3>Logos</h3>');
+  if (a < 0 || z < 0) return h;
+  const tot = CRIT.reduce((s, c) => s + c.v, 0);
+  const card = `<div class="card"><div class="row"><h3>Critères et pondérations</h3><span class="sp"></span><span class="pill ${tot === 100 ? 'ok' : 'bad'}">Total : ${tot}${tot === 100 ? ' ✓' : ' (doit donner 100)'}</span></div>
+  <p class="mut" style="font-size:13.5px;margin:4px 0 6px">Ajoutez, modifiez ou retirez les critères de chaque bloc. Le policier voit le nom et la description, jamais la pondération.</p>
+  ${SECTIONS.map(s => `<div class="pblk"><div class="row" style="flex-wrap:nowrap"><b style="font-size:15px">${esc(s.nom)}</b><span class="pill">${s.c.length} critère${s.c.length > 1 ? 's' : ''} · ${s.c.reduce((x, c) => x + c.v, 0)}</span><span class="sp"></span><button class="btn sm" data-a="critadd" data-s="${s.id}">+ Ajouter</button></div>
+   ${s.c.map((c, i) => `<div class="crow"><div class="ct"><b>${esc(c.nom)}</b><span>${esc(c.ind)}</span></div><input class="in" type="number" min="0" max="30" value="${c.v}" data-f="pond" data-c="${c.id}" aria-label="Pondération ${esc(c.nom)}"><button class="btn ghost sm ico" data-a="critedit" data-c="${c.id}" title="Modifier" aria-label="Modifier ${esc(c.nom)}">✎</button><button class="btn ghost sm ico" data-a="critdel" data-c="${c.id}" title="Retirer" aria-label="Retirer ${esc(c.nom)}">✕</button></div>`).join('')}</div>`).join('')}
+  ${DB.cfg.grille ? '<button class="btn ghost sm" data-a="critreset" style="margin-top:10px;padding-left:0;color:var(--g2)">Rétablir la grille d’origine (23 critères)</button>' : ''}</div>`;
+  return h.slice(0, a) + card + h.slice(z);
+};
 
 }
