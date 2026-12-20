@@ -749,7 +749,7 @@ async function loadAll() {
   DB.inv = inv;
   // stagiaires et quarts
   DB.ref = {}; DB.id2ref = {};
-  const qBy = {}; qu.forEach(q => (qBy[q.stagiaire_id] ||= []).push({ id: q.id, d: q.jour, c: q.type, h: (q.debut || '').slice(0, 5), f: (q.fin || '').slice(0, 5) }));
+  const qBy = {}; qu.forEach(q => (qBy[q.stagiaire_id] ||= []).push({ id: q.id, d: q.jour, c: q.type, h: (q.debut || '').slice(0, 5), f: (q.fin || '').slice(0, 5), m: q.modif || '' }));
   S.stu = st.map(s => { DB.ref[s.reference] = s.id; DB.id2ref[s.id] = s.reference; return { ref: s.reference, id: s.id, nom: (s.prenom + ' ' + s.nom).trim(), prenom: s.prenom, nomf: s.nom, groupe: s.groupe || '', sup: s.enseignant_id != null && DB.uid2i[s.enseignant_id] != null ? DB.uid2i[s.enseignant_id] : null, svc: s.service_id ? (DB.svcLoc[s.service_id] || '') : '', poste: s.poste_id ? (DB.posteNom[s.poste_id] || '') : '', q: qBy[s.id] || [] } });
   // fiches et état des liens
   S.fiches = {}; S.links = {};
@@ -910,7 +910,7 @@ const LIVE = {
   hcell: async b => {
     const s = stuOf(b.dataset.r), d = b.dataset.d, cur = s.q.find(q => q.d === d), seq = ['', 'J', 'S', 'N', 'CGA'], nx = seq[(seq.indexOf(cur ? cur.c : '') + 1) % seq.length];
     if (cur && !nx) { await Q(sb.from('quarts').delete().eq('id', cur.id)); s.q = s.q.filter(q => q !== cur) }
-    else if (cur) { await Q(sb.from('quarts').update({ type: nx, debut: HRS[nx][0], fin: HRS[nx][1] }).eq('id', cur.id)); Object.assign(cur, { c: nx, h: HRS[nx][0], f: HRS[nx][1] }) }
+    else if (cur) { await Q(sb.from('quarts').update({ type: nx, debut: HRS[nx][0], fin: HRS[nx][1], modif: null }).eq('id', cur.id)); Object.assign(cur, { c: nx, h: HRS[nx][0], f: HRS[nx][1], m: '' }) }
     else { const r = await Q(sb.from('quarts').insert({ stagiaire_id: s.id, jour: d, type: nx, debut: HRS[nx][0], fin: HRS[nx][1] }).select().single()); s.q.push({ id: r.id, d, c: nx, h: HRS[nx][0], f: HRS[nx][1] }); s.q.sort((a, b) => a.d.localeCompare(b.d)) }
     render();
   },
@@ -1018,7 +1018,7 @@ vHor = function () {
   return `<div class="vh fade"><div><h1>Horaires</h1><p>Jour 7 h–19 h · Soir 15 h–0 h · Nuit 19 h–4 h · CGA (jamais proposé au moniteur). ${coord ? 'Touchez une case pour passer de vide → Jour → Soir → Nuit → CGA → vide.' : ''}</p></div></div>
  ${coord ? `<div class="card fade" style="margin-bottom:16px"><div class="row"><label class="f" style="width:170px">Du<input class="in" type="date" id="hdeb" value="${a}"></label><label class="f" style="width:170px">Au<input class="in" type="date" id="hfin" value="${z}"></label><button class="btn sm" data-a="hrange" style="align-self:flex-end">Appliquer</button><span class="sp"></span><button class="btn sm" data-a="hall" style="align-self:flex-end">${all ? 'Fins de semaine seulement' : 'Afficher tous les jours'}</button></div><p class="mut" style="font-size:13px;margin:10px 0 0">Les horaires se remplissent seuls avec « ✨ Importer » dans Étudiant(e)s.</p></div>` : ''}
  <div class="card fade"><div class="scroll"><table class="hg"><thead><tr><th></th>${cols.map(d => `<th>${dt(d).getDate()} ${M[dt(d).getMonth()].slice(0, 3)}<br><span class="mut">${J[dt(d).getDay()].slice(0, 3)}</span></th>`).join('')}</tr></thead><tbody>
- ${S.stu.filter(s => s.svc).map(s => `<tr><td class="n"><div class="row" style="flex-wrap:nowrap;gap:8px">${logoSvc(s.svc, 24)}${esc(s.nom)}</div></td>${cols.map(d => { const q = s.q.find(x => x.d === d); const cell = q ? `<span class="hc ${q.c}" title="${fdl(d)} · ${q.h}–${q.f}">${q.c}</span>` : '<span class="hc"></span>'; return `<td>${coord ? `<button class="hbtn" data-a="hcell" data-r="${s.ref}" data-d="${d}" aria-label="${esc(s.nom)}, ${fdl(d)}">${cell}</button>` : cell}</td>` }).join('')}</tr>`).join('') || `<tr><td class="mut" style="padding:20px">Assignez d’abord un service aux étudiant(e)s.</td></tr>`}</tbody></table></div></div>`
+ ${S.stu.filter(s => s.svc).map(s => `<tr><td class="n"><div class="row" style="flex-wrap:nowrap;gap:8px">${logoSvc(s.svc, 24)}${esc(s.nom)}</div></td>${cols.map(d => { const q = s.q.find(x => x.d === d); const cell = q ? `<span class="hc ${q.c}${q.m ? ' qmod' : ''}" title="${fdl(d)} · ${q.h}–${q.f}${q.m ? ' · modifié par ' + esc(q.m) : ''}">${q.c}</span>` : '<span class="hc"></span>'; return `<td>${coord ? `<button class="hbtn" data-a="hcell" data-r="${s.ref}" data-d="${d}" aria-label="${esc(s.nom)}, ${fdl(d)}">${cell}</button>` : cell}</td>` }).join('')}</tr>`).join('') || `<tr><td class="mut" style="padding:20px">Assignez d’abord un service aux étudiant(e)s.</td></tr>`}</tbody></table></div></div>`
 };
 
 vSec = function () {
@@ -1102,7 +1102,7 @@ vPol = function () {
   if (!S.lv.pol) return '<div class="pw"><p class="mut" style="padding:40px;text-align:center">Chargement sécurisé…</p></div>';
   let h = vPol0();
   if (S.polCur && S.pol.sent) h = h.replace(/<button class="btn" data-a="polreset">[^<]*<\/button>/, '').replace(/<p class="mut" style="font-size:13px;margin-top:14px">Passez à[^<]*<\/p>/, '');
-  if (S.polCur && S.pol.step === 1) h = h.replace(/<p class="mut" style="font-size:13.5px;margin-top:14px">Quart déplacé ou ajouté \?[\s\S]*?<\/p>/, '<p class="mut" style="font-size:13.5px;margin-top:14px">Un quart manque ? Écrivez-le dans vos commentaires : la coordination corrigera l’horaire.</p>');
+  if (S.polCur && S.pol.step === 1) h = h.replace(/<p class="mut" style="font-size:13.5px;margin-top:14px">Quart déplacé ou ajouté \?[\s\S]*?<\/p>/, `<div class="row" style="margin-top:14px;gap:8px;flex-wrap:wrap;align-items:center"><span class="mut" style="font-size:13.5px">Horaire changé à la dernière minute ?</span><button class="btn sm" data-a="polqadd">+ Ajouter un quart</button>${polStu().q.some(q => q.c !== 'CGA') ? '<button class="btn sm" data-a="polqedit">✎ Modifier un quart</button>' : ''}</div>`);
   return h;
 };
 function polPick(ref) {
@@ -1604,5 +1604,49 @@ vPar = function () {
   ${DB.cfg.grille ? '<button class="btn ghost sm" data-a="critreset" style="margin-top:10px;padding-left:0;color:var(--g2)">Rétablir la grille d’origine (23 critères)</button>' : ''}</div>`;
   return h.slice(0, a) + card + h.slice(z);
 };
+
+// ── Policier : ajouter ou modifier un quart (changement de dernière minute) ──
+const PQ = { id: null };
+function polqModal(id) {
+  const s = polStu(), P = S.pol, qs = s.q.filter(q => q.c !== 'CGA'), q = id ? qs.find(x => x.id === id) : null;
+  const d = q ? q.d : TODAY, c = q ? q.c : 'J', h = q ? q.h : HR.J[0], f = q ? q.f : HR.J[1];
+  const typ = { J: 'Jour', S: 'Soir', N: 'Nuit' };
+  return `<div class="mod"><header><div><h2>${id ? 'Modifier un quart' : 'Ajouter un quart'}</h2><p class="mut" style="margin:4px 0 0">${esc(s.nom)} · la coordination verra le changement et votre nom</p></div><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header>
+  <div class="bd" style="display:grid;gap:12px">
+  ${id !== null && PQ.edit ? `<label class="f">Quart à modifier<select class="in" id="pqsel">${qs.map(x => `<option value="${x.id}" ${x.id === id ? 'selected' : ''}>${fdl(x.d)} · ${typ[x.c] || x.c} · ${x.h}–${x.f}</option>`).join('')}</select></label>` : ''}
+  <div class="row" style="gap:12px;flex-wrap:wrap"><label class="f" style="flex:1 1 170px">Date<input class="in" type="date" id="pqd" value="${d}"></label>
+  <label class="f" style="flex:1 1 140px">Quart<select class="in" id="pqt">${Object.entries(typ).map(([k, l]) => `<option value="${k}" ${k === c ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
+  <div class="row" style="gap:12px;flex-wrap:wrap"><label class="f" style="flex:1 1 120px">Début<input class="in" type="time" id="pqh" value="${h}"></label><label class="f" style="flex:1 1 120px">Fin<input class="in" type="time" id="pqf" value="${f}"></label></div>
+  <label class="f">Votre nom (policier)<input class="in" id="pqn" maxlength="120" value="${esc(P.nom || '')}" placeholder="Ex. : Sgt Audrey Lachance"></label>
+  <p class="mut" style="font-size:13px;margin:0">Le quart ${id ? 'modifié' : 'ajouté'} est coché automatiquement comme fait avec l’étudiant(e). Les quarts CGA ne se modifient pas ici.</p></div>
+  <footer><button class="btn" data-a="close">Annuler</button><button class="btn p" data-a="polqok">Enregistrer</button></footer></div>`;
+}
+Object.assign(LIVE, {
+  polqadd: () => { PQ.id = null; PQ.edit = false; ui.modal = polqModal(null); render() },
+  polqedit: () => { const qs = polStu().q.filter(q => q.c !== 'CGA'); if (!qs.length) return; PQ.edit = true; PQ.id = qs[0].id; ui.modal = polqModal(PQ.id); render() },
+  polqok: async () => {
+    const s = polStu(), P = S.pol, v = id => (document.getElementById(id)?.value || '').trim();
+    const d = v('pqd'), c = v('pqt'), h = v('pqh'), f = v('pqf'), n = v('pqn');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return toast('Choisissez la date');
+    if (!h || !f) return toast('Inscrivez les heures de début et de fin');
+    if (n.length < 2) return toast('Inscrivez votre nom');
+    const btn = document.querySelector('[data-a="polqok"]'); if (btn) { btn.disabled = true; btn.textContent = 'Enregistrement…' }
+    const { data, error } = await sb.rpc('pol_quart', { p_jeton: S.lv.tok, p_stag: s.id, p_session: polSid(), p_id: PQ.edit ? PQ.id : null, p_jour: d, p_type: c, p_debut: h, p_fin: f, p_nom: n });
+    if (error) { toast('Quart non enregistré : ' + frErr(error.message)); if (btn) { btn.disabled = false; btn.textContent = 'Enregistrer' } return }
+    const nq = { id: data.id, d: data.jour, c: data.type, h: String(data.debut).slice(0, 5), f: String(data.fin).slice(0, 5) };
+    if (PQ.edit) { const old = s.q.find(q => q.id === PQ.id); if (old) { P.quarts = P.quarts.filter(x => x !== old.d); Object.assign(old, nq) } }
+    else s.q.push(nq);
+    s.q.sort((a, b) => a.d.localeCompare(b.d));
+    if (!P.quarts.includes(nq.d)) P.quarts.push(nq.d);
+    if (!P.nom) P.nom = n;
+    ui.modal = null; S.lv.dirty = true; await polSave(true); render();
+    toast(PQ.edit ? 'Quart modifié : la coordination est avisée' : 'Quart ajouté : la coordination est avisée');
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'pqsel') { PQ.id = t.value; ui.modal = polqModal(PQ.id); render() }
+  else if (t.id === 'pqt') { const r = HR[t.value]; if (r) { const a = document.getElementById('pqh'), b = document.getElementById('pqf'); if (a) a.value = r[0]; if (b) b.value = r[1] } }
+});
 
 }
