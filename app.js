@@ -171,7 +171,7 @@ function vDash(){
  const res=Object.values(S.fiches).map(f=>score(f.cot).p).filter(x=>x!=null);const moy=res.length?res.reduce((a,b)=>a+b,0)/res.length:null;
  const parSvc=SVC.map(v=>{const st=S.stu.filter(s=>s.svc===v.id);return{v,n:st.length,r:st.filter(s=>S.fiches[s.ref]).length}});
  const wk=S.stu.flatMap(s=>s.q.filter(q=>q.d>=TODAY&&q.d<=add(TODAY,6)).map(q=>({s,q}))).sort((a,b)=>a.q.d.localeCompare(b.q.d)).slice(0,6);
- const days=[...Array(14)].map((_,i)=>add(TODAY,i-13));const cnt=days.map(d=>Object.values(S.fiches).filter(f=>f.date===d).length);
+ const days=[...Array(14)].map((_,i)=>add(TODAY,i-13));const cnt=days.map(d=>Object.values(S.fiches).flatMap(f=>f.parts||[f]).filter(f=>f.date===d).length);
  return `<div class="vh fade"><div class="row" style="flex-wrap:nowrap">${logoInst(58)}<div><h1>Tableau de bord</h1><p>Session hiver 2027 · ${fdl(TODAY)}</p></div></div><button class="btn au" data-a="nav" data-v="env">Préparer les envois</button></div>
  <div class="bento fade">
   <div class="card kpi hl c3"><span>Fiches reçues</span><b>${rec} / ${tot}</b><div class="bar" style="background:rgb(255 255 255/.12);border:0"><i style="width:${rec/tot*100}%;background:var(--au)"></i></div></div>
@@ -760,17 +760,18 @@ async function loadAll() {
     const l = li.find(l => l.service_id === sid && (l.poste_id || null) === (pid || null));
     if (l) S.links[s.ref] = { st: actif(l) ? 'env' : 'rev', t: l.cree_le.slice(0, 10), lid: l.id };
   });
+  const dLoc = ts => { const d = new Date(ts); return isNaN(d) ? String(ts).slice(0, 10) : d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') };
   const parStag = {};
   fi.forEach(f => { const ref = DB.id2ref[f.stagiaire_id]; if (ref) (parStag[ref] ||= []).push(f) });
   Object.entries(parStag).forEach(([ref, L]) => {
     const s = stuOf(ref), tx = L.filter(f => f.statut === 'transmise').sort((a, b) => String(a.transmise_le).localeCompare(String(b.transmise_le)));
     if (tx.length) {
-      const parts = tx.map(f => ({ id: f.id, ref, cot: f.cotes || {}, pol: { nom: f.policier_nom, mat: f.policier_matricule }, comm: normComm(f.commentaires), quarts: (f.quarts_confirmes || []).map(id => s.q.find(q => q.id === id)?.d).filter(Boolean).sort(), nq: (f.quarts_confirmes || []).length, date: (f.transmise_le || f.maj_le).slice(0, 10), sig: f.signature }));
+      const parts = tx.map(f => ({ id: f.id, ref, cot: f.cotes || {}, pol: { nom: f.policier_nom, mat: f.policier_matricule }, comm: normComm(f.commentaires), quarts: (f.quarts_confirmes || []).map(id => s.q.find(q => q.id === id)?.d).filter(Boolean).sort(), nq: (f.quarts_confirmes || []).length, date: dLoc(f.transmise_le || f.maj_le), sig: f.signature }));
       S.fiches[ref] = combinerFiches(ref, parts, lus.has(ref));
       S.links[ref] = { st: 'soum', t: parts[parts.length - 1].date };
-    } else S.links[ref] = { st: 'ouv', t: L[0].maj_le.slice(0, 10) };
+    } else S.links[ref] = { st: 'ouv', t: dLoc(L[0].maj_le) };
   });
-  S.audit = jo.map(j => [j.le.slice(0, 16).replace('T', ' '), j.qui, j.action + (j.detail ? ' — ' + j.detail : '')]);
+  S.audit = jo.map(j => [(d => isNaN(d) ? j.le.slice(0, 16).replace('T', ' ') : dLoc(j.le) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'))(new Date(j.le)), j.qui, j.action + (j.detail ? ' — ' + j.detail : '')]);
   // coordonnées de l'établissement (tri des postes par distance)
   if (coord && DB.cfg.lat == null) { const g = CAT_GEO.inst.find(x => norm(x.nom).replace(' - ', ' ') === norm(e.nom).replace(' — ', ' ').replace(' - ', ' ')) || CAT_GEO.inst.find(x => norm(e.nom).startsWith(norm(x.nom.split(' - ')[0]))); if (g) { DB.cfg = { ...DB.cfg, lat: g.lat, lng: g.lng }; sb.from('etablissements').update({ config: DB.cfg }).eq('id', e.id).then(() => { }) } }
   S.view = keep.view && (NAV[S.role] || []).some(n => n[0] === keep.view) ? keep.view : 'dash';
