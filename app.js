@@ -1678,9 +1678,9 @@ function wowChart(f, nums, ovr) {
   const C = 160, W = 19, gap = 7, R0 = 138;
   const uid = 'w' + Math.random().toString(36).slice(2, 7);
   const rings = ord.map(([k, , p], i) => {
-    const rr = R0 - i * (W + gap), L = 2 * Math.PI * rr, v = p == null ? 0 : Math.max(0, Math.min(1, p));
+    const rr = R0 - i * (W + gap), v = p == null ? 0 : Math.max(0, Math.min(1, p));
     return `<circle cx="${C}" cy="${C}" r="${rr}" class="wtrk" stroke-width="${W}"/>
-     <circle cx="${C}" cy="${C}" r="${rr}" class="wring" stroke="url(#${uid}${k})" stroke-width="${W}" stroke-dasharray="${L.toFixed(1)}" style="stroke-dashoffset:${L.toFixed(1)};--to:${(L * (1 - v)).toFixed(1)};animation-delay:${.15 + i * .18}s" filter="url(#${uid}glow)"/>`;
+     ${v > 0 ? `<circle cx="${C}" cy="${C}" r="${rr}" class="wring" pathLength="100" stroke="url(#${uid}${k})" stroke-width="${W}" stroke-dasharray="100 100" stroke-dashoffset="${(100 * (1 - v)).toFixed(2)}" style="stroke-dashoffset:${(100 * (1 - v)).toFixed(2)}px;animation-delay:${.15 + i * .18}s" filter="url(#${uid}glow)"/>` : ''}`;
   }).join('');
   const seuils = [[.6, 'À améliorer'], [.75, 'Bon'], [.85, 'Supérieur'], [.95, 'Exc.']];
   const ticks = seuils.map(([s, l]) => {
@@ -1694,7 +1694,7 @@ function wowChart(f, nums, ovr) {
     : `<g transform="translate(${C - 22} ${C - 26})" class="wshield"><path d="M22 2 4 9v12c0 11 7.7 21 18 24 10.3-3 18-13 18-24V9z" fill="none" stroke-width="2.4"/><path d="m14 24 6 6 11-12" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   const leg = ord.map(([k, nom, p], i) => {
     const kk = apprK(p), co = kk ? coteOf(kk) : null;
-    return `<div class="wleg" style="animation-delay:${.3 + i * .12}s"><span class="wdot" style="background:linear-gradient(135deg,${WCOL[k][0]},${WCOL[k][1]})"></span><div class="wln"><b>${nom}</b>${nums ? `<span>${p == null ? 'Aucune cote' : esc(appr(p))}</span>` : ''}</div>${nums ? `<span class="wv">${p == null ? '—' : Math.round(p * 100) + '<small> %</small>'}</span>` : `<span class="wbar"><i style="--w:${p == null ? 0 : Math.round(p * 100)}%;background:linear-gradient(90deg,${WCOL[k][1]},${WCOL[k][0]})"></i></span>`}</div>`;
+    return `<div class="wleg" style="animation-delay:${.3 + i * .12}s"><span class="wdot" style="background:linear-gradient(135deg,${WCOL[k][0]},${WCOL[k][1]})"></span><div class="wln"><b>${nom}</b>${nums ? `<span>${p == null ? 'Aucune cote' : esc(appr(p))}</span>` : ''}</div>${nums ? `<span class="wv">${p == null ? '—' : Math.round(p * 100) + '<small> %</small>'}</span>` : `<span class="wbar"><i style="width:${p == null ? 0 : Math.round(p * 100)}%;background:linear-gradient(90deg,${WCOL[k][1]},${WCOL[k][0]})"></i></span>`}</div>`;
   }).join('');
   return `<div class="card wow"><div class="wowin"><div class="wowsvg"><svg viewBox="-14 -14 348 348" role="img" aria-label="Résultats : global, savoir, savoir-faire, savoir-être"><defs>${grads}<filter id="${uid}glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g transform="rotate(-90 ${C} ${C})">${rings}</g>${ticks}${centre}</svg></div>
    <div class="wside"><span class="wkick">${ovr ? ovr.kick : nums ? 'Résultats de la fiche' : 'Portrait de l’étudiant(e)'}</span><h3>${ovr ? ovr.title : nums ? 'Résultat global et par savoir' : 'Global, savoir, savoir-faire et savoir-être'}</h3>${leg}${ovr && ovr.extra ? ovr.extra : ''}<p class="wnote">${ovr ? ovr.note : nums ? 'Traits sur les anneaux : seuils À améliorer 60 %, Bon 75 %, Supérieur 85 % et Exceptionnel 95 %. Les N/E sont retirés du calcul.' : 'Plus un anneau est rempli, plus le résultat est élevé. Les traits marquent les seuils de la grille.'}</p></div></div></div>`;
