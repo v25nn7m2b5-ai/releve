@@ -2897,7 +2897,7 @@ const phModal = () => {
   return `<div class="mod wide"><header><div><h2>📷 Photos des étudiant(e)s</h2><p class="mut" style="margin:4px 0 0">Déposez plusieurs photos d’un coup : chaque fichier est associé à l’étudiant(e) dont le nom figure dans le nom du fichier (ex. « Léa Tremblay.jpg »).</p></div><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header><div class="bd">
    <label class="drop" style="display:grid;place-items:center;gap:6px;min-height:120px;cursor:pointer;text-align:center"><input type="file" id="phfile" multiple accept="image/*" class="hide"><b>Déposez les photos ici</b><span class="mut">ou touchez pour les choisir · JPG, PNG, HEIC (iPhone)</span></label>
    ${PH.busy ? `<div class="row" style="margin-top:12px"><span class="spin" style="width:20px;height:20px"></span><b>${esc(PH.busy)}</b></div>` : ''}
-   ${PH.items.length ? `<div class="phg">${PH.items.map((it, i) => `<div class="phc ${it.ref ? 'ok' : 'warn'}">${it.img ? `<img src="${it.img}" alt="">` : '<span class="phx">?</span>'}<div class="phi"><span class="mut" style="font-size:11.5px">${esc(it.nom)}</span><select class="in sm" data-ph="${i}" aria-label="Étudiant(e)">${opts(it.ref)}</select>${it.err ? `<em class="req">${esc(it.err)}</em>` : it.ref ? '<em class="okt">✓ associé automatiquement</em>' : '<em class="req">Choisissez l’étudiant(e)</em>'}</div></div>`).join('')}</div>` : ''}
+   ${PH.items.length ? `<div class="phg">${PH.items.map((it, i) => `<div class="phc ${it.ref ? 'ok' : 'warn'}">${it.img ? `<img src="${it.img}" alt="">` : '<span class="phx">?</span>'}<div class="phi"><span class="mut" style="font-size:11.5px">${esc(it.nom)}</span><select class="in sm" data-ph="${i}" aria-label="Étudiant(e)">${opts(it.ref)}</select>${it.err ? `<em class="req">${esc(it.err)}</em>` : it.ref ? '<em class="okt">✓ associé automatiquement</em>' : (it.dup ? `<em class="req">${esc(it.dup)} a déjà une autre photo ici : choisissez</em>` : '<em class="req">Choisissez l’étudiant(e)</em>')}</div></div>`).join('')}</div>` : ''}
    ${avec.length ? `<details class="impver" style="margin-top:12px"><summary>${avec.length} étudiant(e)(s) ont déjà une photo</summary><div class="phg">${avec.map(s => `<div class="phc ok"><img src="${V3.photos[s.id]}" alt=""><div class="phi"><b style="font-size:13px">${esc(s.nom)}</b><button class="btn ghost sm" data-a="phdel" data-r="${s.ref}" style="color:var(--bad);padding-left:0">Retirer la photo</button></div></div>`).join('')}</div><button class="btn danger-o sm" data-a="phdelall" style="margin-top:10px">Retirer toutes les photos</button></details>` : ''}
    <div class="sec" style="margin-top:12px">${ic('lock')}<span><b>Loi 25 :</b> photos réduites (360 × 360, environ 25 Ko) et compressées dans votre navigateur ; visibles seulement par la coordination, l’enseignant(e) de l’étudiant(e) et le policier de son poste. Elles sont supprimées avec l’étudiant(e). Obtenez le consentement des étudiant(e)s avant de les ajouter.</span></div></div>
    <footer><button class="btn" data-a="close">Fermer</button><span class="sp"></span><button class="btn p" data-a="phsave" ${nOk ? '' : 'disabled'}>Enregistrer ${nOk} photo${nOk > 1 ? 's' : ''}</button></footer></div>`;
@@ -2906,7 +2906,7 @@ document.addEventListener('change', async e => {
   const t = e.target;
   if (t.id === 'phfile' && t.files?.length) {
     const L = [...t.files]; PH.busy = 'Compression des photos…'; ui.modal = phModal(); render();
-    for (const f of L) { const it = { nom: f.name }; try { it.img = await compresser(f) } catch (er) { it.err = 'Format non lu (convertissez en JPG)' } const s = associer(f.name); if (s && !PH.items.some(x => x.ref === s.ref)) it.ref = s.ref; PH.items.push(it) }
+    for (const f of L) { const it = { nom: f.name }; try { it.img = await compresser(f) } catch (er) { it.err = 'Format non lu (convertissez en JPG)' } const s = associer(f.name); if (s && !PH.items.some(x => x.ref === s.ref)) it.ref = s.ref; else if (s) it.dup = s.nom; PH.items.push(it) }
     PH.busy = ''; ui.modal = phModal(); render();
   }
   if (t.dataset.ph != null) { PH.items[+t.dataset.ph].ref = t.value; ui.modal = phModal(); render() }
@@ -3694,5 +3694,26 @@ analyser = function (rows, fichiers) {
   });
   return R;
 };
+
+// ── Photos : association tolérante (« TP_Zakary Zicat_19-03-2026.jpg », « Zicat, Zackary (1).heic », « IMG_Zicat.jpg »…) ──
+const BRUIT_PH = new Set(['img', 'image', 'photo', 'photos', 'jpg', 'jpeg', 'png', 'heic', 'heif', 'webp', 'portrait', 'scan', 'tp', 'tps', 'cba', 'cegep', 'etudiant', 'etudiante', 'stagiaire', 'copie', 'copy', 'final', 'pm', 'am', 'dsc', 'dscn', 'pxl', 'screenshot', 'capture', 'h', 'a', 'e', 'hiver', 'ete', 'automne', 'session', 'groupe']);
+associer = function (fn) {
+  const t = sigN(String(fn).replace(/\.[a-z0-9]{2,5}$/i, '')).split(' ').filter(w => w.length > 1 && !BRUIT_PH.has(w));
+  if (!t.length) return null;
+  const proche = (a, b) => a === b || (a.length >= 4 && b.length >= 4 && levN(a, b) <= (Math.min(a.length, b.length) >= 7 ? 2 : 1));
+  const C = S.stu.map(s => {
+    const P = sigN(s.prenom).split(' ').filter(Boolean), N = sigN(s.nomf || '').split(' ').filter(Boolean);
+    const okN = N.length && N.every(w => t.some(x => proche(x, w))), exN = N.length && N.every(w => t.includes(w));
+    const okP = P.length && P.every(w => t.some(x => proche(x, w))), exP = P.length && P.every(w => t.includes(w));
+    const sc = (okN ? 2 : 0) + (exN ? 1 : 0) + (okP ? 2 : 0) + (exP ? 1 : 0);
+    return { s, sc, okN, okP };
+  }).filter(c => c.okN && (c.okP || c.sc >= 3)).sort((a, b) => b.sc - a.sc);
+  if (!C.length) return null;
+  if (C.length > 1 && C[1].sc === C[0].sc) { // même nom de famille : il faut le prénom
+    const D = C.filter(c => c.okP && c.okN); return D.length === 1 ? D[0].s : null }
+  if (!C[0].okP) { const memeNom = S.stu.filter(s => sigN(s.nomf || '') === sigN(C[0].s.nomf || '')); if (memeNom.length > 1) return null }
+  return C[0].s;
+};
+Object.defineProperty(window, 'RVPH', { get: () => ({ associer: fn => associer(fn) }) });
 
 }
