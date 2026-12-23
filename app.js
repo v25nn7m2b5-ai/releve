@@ -613,7 +613,7 @@ addEventListener('claude:export',e=>e.detail.setRows('#main',S.stu.map(s=>({Réf
 //  base de données. Il réutilise toutes les vues de la maquette.
 // ═════════════════════════════════════════════════════════════════════
 const CFG = window.RELEVE_CFG;
-const sb = supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+const sb = supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, experimental: { passkey: true } } });
 const DB = { etab: null, me: null, svc: {}, svcLoc: {}, poste: {}, posteNom: {}, uid: [], uid2i: {}, ref: {}, id2ref: {}, liens: [], inv: [], cfg: {} };
 const COTES_BASE = JSON.parse(JSON.stringify(COTES));
 const POND_BASE = Object.fromEntries(CRIT.map(c => [c.id, c.v]));
@@ -3783,5 +3783,63 @@ render = function () {
 
 // ── Photos non reconnues : encadrées en rouge, avec « Ignorer cet étudiant » qui retire la photo de la liste ──
 LIVE.phign = b => { const i = +b.dataset.i; if (PH.items[i]) PH.items.splice(i, 1); ui.modal = phModal(); render() };
+
+// ══════════ Face ID par passkey : un seul geste remplace le mot de passe ET le code à 6 chiffres ══════════
+// Supabase n'accepte pas encore Face ID comme 2e facteur (MFA WebAuthn) sur ce projet. On utilise donc la connexion
+// par passkey (aal1, amr « passkey »). Le serveur (app.passkey_ok) ne l'accepte que si chaque passkey du compte a été
+// approuvée pendant une session complète (mot de passe + code). Le code à 6 chiffres reste toujours valide.
+const PK = { cle: () => 'rv_pk_' + (DB.uidMe || ''), appareil: 'rv_pk_appareil' };
+const pkMarque = () => { try { return localStorage.getItem(PK.appareil) === '1' } catch (e) { return false } };
+const pkErr = e => { const m = String(e?.message || e || ''); return /abort|cancel|NotAllowed|timed out/i.test(m) ? 'Opération annulée.' : /not supported|does not support/i.test(m) ? 'Cet appareil ou ce navigateur ne permet pas Face ID ici. Utilisez Safari sur iPhone.' : m };
+// Activation (après une connexion complète)
+LIVE.waon = () => {
+  ui.modal = confirmBox('Activer ' + esc(waNomBio()) + ' ?', `Votre appareil va vous demander ${esc(waNomBio())}. Ensuite, à l’écran de connexion, touchez <b>« Se connecter avec ${esc(waNomBio())} »</b> : un seul geste remplace le mot de passe <b>et</b> le code à 6 chiffres.<br><br>• Votre visage ou votre empreinte <b>ne quittent jamais l’appareil</b> : Relève ne reçoit qu’une clé chiffrée.<br>• Le mot de passe et le code restent valides en tout temps.`, 'data-a="waonok"', 'Continuer');
+  render();
+};
+LIVE.waonok = async () => {
+  ui.modal = null; render();
+  try {
+    const { error } = await sb.auth.registerPasskey();
+    if (error) throw error;
+    const n = await Q(sb.rpc('approuver_passkeys'));
+    if (!n) throw new Error('Face ID n’a pas pu être approuvé. Reconnectez-vous avec le code à 6 chiffres puis réessayez.');
+    try { localStorage.setItem(waCle(), 'oui'); localStorage.setItem(PK.appareil, '1') } catch (e) { }
+    toast('✓ ' + waNomBio() + ' activé : à la prochaine connexion, touchez « Se connecter avec ' + waNomBio() + ' »'); render();
+  } catch (e) { console.warn(e); pkErrModal(e) }
+};
+function pkErrModal(e) {
+  const brut = [e?.name, e?.code, e?.status, e?.message].filter(Boolean).join(' · ') || String(e);
+  ui.modal = `<div class="mod"><header><h2>${esc(waNomBio())} n’a pas pu être activé</h2></header><div class="bd"><p>${esc(pkErr(e))}</p>
+  <p class="mut" style="font-size:13px;margin-top:12px">Détail technique (à transmettre au besoin) :</p><pre id="waerr" style="white-space:pre-wrap;word-break:break-word;background:#f6f3ea;border-radius:10px;padding:10px;font-size:12.5px">${esc(brut)}</pre></div>
+  <footer><button class="btn" data-a="wacopie">Copier le détail</button><span class="sp"></span><button class="btn p" data-a="close">Fermer</button></footer></div>`; render();
+}
+// Bandeau d'activation : seulement dans une session complète (pas déjà connecté par Face ID)
+const waBandeau19 = waBandeau;
+waBandeau = function () {
+  try { const t = JSON.parse(atob((sbJeton19 || '').split('.')[1] || 'e30=')); if (t.aal !== 'aal2') return '' } catch (e) { }
+  return waBandeau19();
+};
+let sbJeton19 = '';
+sb.auth.onAuthStateChange((ev, s) => { sbJeton19 = s?.access_token || '' });
+sb.auth.getSession().then(r => { sbJeton19 = r?.data?.session?.access_token || '' });
+// Écran de connexion : bouton Face ID (sur l'appareil où Face ID a été activé)
+const render19pk = render;
+render = function () {
+  render19pk();
+  if (S.lv?.scr !== 'login' || !waNavig()) return;
+  const f = document.querySelector('form[data-form="lv-login"]');
+  if (f && !f.querySelector('.pkb')) f.querySelector('h2')?.insertAdjacentHTML('afterend', `<button type="button" class="wab pkb" data-a="pklogin"><span class="wai">${waIcone()}</span><span><b>Se connecter avec ${esc(waNomBio())}</b><small>${pkMarque() ? 'Un seul geste, sans mot de passe ni code' : 'Si vous l’avez activé sur cet appareil'}</small></span></button><div class="wasep"><span>ou avec votre courriel</span></div>`);
+};
+LIVE.pklogin = async () => {
+  const b = document.querySelector('.pkb'); if (b) b.classList.add('busy');
+  try {
+    const { error } = await sb.auth.signInWithPasskey();
+    if (error) throw error;
+    try { localStorage.setItem(PK.appareil, '1') } catch (e) { }
+    return afterLogin();
+  } catch (e) { console.warn(e); toast(pkErr(e) === 'Opération annulée.' ? 'Opération annulée.' : 'Connexion Face ID impossible : ' + pkErr(e)) }
+  finally { if (b) b.classList.remove('busy') }
+};
+['waonok', 'pklogin'].forEach(k => { const f = LIVE[k]; const g = function () { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r }; g.__verrou = true; LIVE[k] = g });
 
 }
