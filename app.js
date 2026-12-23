@@ -3046,4 +3046,61 @@ document.addEventListener('keydown', e => { const o = document.getElementById('h
 
 ['hsave', 'photos', 'phsave', 'phdel', 'phdelall', 'phdelallok', 'demmdp', 'conservok', 'conservgo', 'mdpcodeok'].forEach(k => { const f = LIVE[k]; if (!f || f.__v13) return; const g = function () { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r }; g.__verrou = true; g.__v13 = true; LIVE[k] = g });
 
+// ══════════ Vague 4 : Face ID / Touch ID / Windows Hello à la place du code à 6 chiffres ══════════
+// Deuxième facteur WebAuthn (gratuit, sans application ni SMS). Le code à 6 chiffres reste en secours.
+const WA = { pris: false, facteur: null, dispo: null };
+const waNavig = () => !!(window.PublicKeyCredential && navigator.credentials);
+const waAppareil = () => { const u = navigator.userAgent; return /iPhone/.test(u) ? 'iPhone (Face ID)' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac (Touch ID)' : /Windows/.test(u) ? 'Windows Hello' : 'Cet appareil' };
+const waNomBio = () => { const u = navigator.userAgent; return /iPhone|iPad/.test(u) ? 'Face ID' : /Mac/.test(u) ? 'Touch ID' : /Windows/.test(u) ? 'Windows Hello' : /Android/.test(u) ? 'l’empreinte ou le visage' : 'votre clé d’accès' };
+async function waFacteurs() {
+  try { const { data } = await sb.auth.mfa.listFactors(); const L = [...(data?.webauthn || []), ...(data?.all || []).filter(f => f.factor_type === 'webauthn')]; WA.facteur = L.find(f => f.status === 'verified') || null } catch (e) { WA.facteur = null }
+  return WA.facteur;
+}
+if (waNavig() && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(v => WA.dispo = v, () => WA.dispo = false);
+const waErr = e => { const m = String(e?.message || e || ''); return /abort|cancel|NotAllowed/i.test(m) ? 'Opération annulée.' : /disabled|not enabled|webauthn.*(off|disabled)|mfa_webauthn/i.test(m) ? 'Face ID n’est pas encore activé sur le serveur de Relève. Utilisez le code à 6 chiffres.' : /exists/i.test(m) ? 'Cet appareil est déjà enregistré.' : frErr(m) };
+
+// ── Écran de vérification : bouton Face ID au-dessus du code ──
+const render14 = render;
+render = function () {
+  render14();
+  if (S.lv?.scr === 'otp') {
+    if (!WA.pris) { WA.pris = true; waFacteurs().then(() => render()) }
+    const f = document.querySelector('form[data-form="lv-otp"]');
+    if (f && WA.facteur && waNavig() && !f.querySelector('.wab')) f.querySelector('h2')?.insertAdjacentHTML('afterend', `<button type="button" class="wab" data-a="wauth"><span class="wai">${waIcone()}</span><span><b>Déverrouiller avec ${esc(waNomBio())}</b><small>Un seul geste, sans code</small></span></button><div class="wasep"><span>ou entrez le code à 6 chiffres</span></div>`);
+  } else WA.pris = false;
+};
+function waIcone() { return `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9v1.5M15 9v1.5M12 9v4h-1M9.5 16a3.5 3.5 0 0 0 5 0"/></svg>` }
+LIVE.wauth = async () => {
+  const f = WA.facteur || await waFacteurs(); if (!f) return toast('Aucun appareil Face ID enregistré : utilisez le code');
+  const b = document.querySelector('.wab'); if (b) b.classList.add('busy');
+  try { const { error } = await sb.auth.mfa.webauthn.authenticate({ factorId: f.id }); if (error) throw error; toast('Vérifié avec ' + waNomBio()); return afterLogin() }
+  catch (e) { console.warn(e); toast(waErr(e)) } finally { if (b) b.classList.remove('busy') }
+};
+
+// ── Proposition d'activation après une connexion avec le code ──
+const waCle = () => 'rv_wa_' + (DB.uidMe || '');
+function waBandeau() {
+  if (!(DB.cfg && DB.cfg.webauthn) || !waNavig() || WA.dispo === false || !DB.uidMe || !['coord', 'ens'].includes(S.role)) return '';
+  let st = ''; try { st = localStorage.getItem(waCle()) || '' } catch (e) { }
+  if (st === 'oui' || (st && st.startsWith('plustard:') && Date.now() < +st.slice(9))) return '';
+  return `<div class="wabar"><span class="wai">${waIcone()}</span><span><b>Fini le code à 6 chiffres :</b> activez ${esc(waNomBio())} sur cet appareil. La connexion se fera d’un seul geste, avec la même sécurité (double authentification). Gratuit, rien à installer.</span><button class="btn p sm" data-a="waon">Activer ${esc(waNomBio())}</button><button class="btn ghost sm" data-a="walater">Plus tard</button></div>`;
+}
+const vDash14 = vDash; vDash = function () { return waBandeau() + vDash14() };
+const vMes14 = vMes; vMes = function () { return waBandeau() + vMes14() };
+LIVE.walater = () => { try { localStorage.setItem(waCle(), 'plustard:' + (Date.now() + 14 * 864e5)) } catch (e) { } render() };
+LIVE.waon = () => {
+  ui.modal = confirmBox('Activer ' + esc(waNomBio()) + ' ?', `Votre appareil va vous demander ${esc(waNomBio())}. Ensuite, à chaque connexion, un seul geste remplacera le code à 6 chiffres.<br><br>• Votre visage ou votre empreinte <b>ne quittent jamais l’appareil</b> : Relève ne reçoit qu’une clé chiffrée.<br>• Le code de votre application d’authentification reste valide en secours.<br>• Par sécurité, vos autres sessions ouvertes (autres appareils) seront déconnectées.`, 'data-a="waonok"', 'Continuer');
+  render();
+};
+LIVE.waonok = async () => {
+  ui.modal = null; render();
+  try {
+    const { error } = await sb.auth.mfa.webauthn.register({ friendlyName: waAppareil() + ' · ' + new Date().toLocaleDateString('fr-CA') });
+    if (error) throw error;
+    try { localStorage.setItem(waCle(), 'oui') } catch (e) { }
+    toast('✓ ' + waNomBio() + ' activé : à la prochaine connexion, un seul geste suffira'); render();
+  } catch (e) { console.warn(e); toast(waErr(e)) }
+};
+['wauth', 'waon', 'waonok', 'walater'].forEach(k => { const f = LIVE[k]; const g = function () { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r }; g.__verrou = true; LIVE[k] = g });
+
 }
