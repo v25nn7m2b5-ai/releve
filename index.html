@@ -754,7 +754,18 @@ body:has(.auth) .auth{min-height:calc(100dvh - var(--toph,50px))!important}
 .secok{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ok,#1f9d6b);color:#fff;display:grid;place-items:center}.secok svg{width:14px;height:14px}
 .secul{margin:0;padding:0 0 0 18px;display:grid;gap:4px;font-size:13.5px;line-height:1.45;color:var(--ink2,inherit)}
 .secul li::marker{color:var(--ok,#1f9d6b)}
+/* Gyrophares : plus de trait horizontal ; c'est le visage et l'uniforme entier qui reflètent la lumière */
+.pic .fl::after{display:none!important}
+.pic .fl{width:9%!important}
+.pic .ref{-webkit-mask:none!important;mask:none!important;filter:blur(6px)}
+.pic .pp{width:17%;height:72%;opacity:0;border-radius:50%}
+.pic .pp.h{width:18%;height:76%}
+.pic .pp.B{background:radial-gradient(closest-side,rgb(70 130 255/.62),rgb(50 110 255/.32) 55%,transparent)}
+.pic .pp.R{background:radial-gradient(closest-side,rgb(255 70 60/.55),rgb(255 45 45/.28) 55%,transparent)}
+.pic .pp.g0{animation:strobePP 1.3s infinite}.pic .pp.g1{animation:strobePP 1.3s infinite .65s}
+@keyframes strobePP{0%,6%{opacity:.9}9%,11%{opacity:.35}13%,19%{opacity:.8}30%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.pic .pp{animation:none!important;opacity:0!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
-<script src="app.js?v=41b1496c2a"></script>
+<script src="app.js?v=42f9485de8"></script>
 </body></html>

@@ -441,7 +441,7 @@ function buildScene(){let sd=11;const R=()=>(sd=(sd*16807)%2147483647)/214748364
 function scenes(){if(!SCENE)buildScene();document.querySelectorAll('.hero,.auth .art').forEach(el=>{if(!el.querySelector('.scene'))el.insertAdjacentHTML('afterbegin',SCENE)})}
 // ───────── Fond photo animé ─────────
 const LIGHTS=[['B',20.2,41.9,0],['R',31,41.9,1],['B',77.4,43.8,1],['R',86.2,43.8,0]];
-const PHOTO='<div class="ph" aria-hidden="true"><div class="kb"><div class="pic">'+LIGHTS.map(([c,x,y,g])=>`<i class="base ${c}" style="left:${x}%;top:${y}%"></i><i class="wash ${c} g${g}" style="left:${x}%;top:${y+4}%"></i><i class="fl ${c} g${g}" style="left:${x}%;top:${y}%"></i><i class="ref ${c} g${g}" style="left:${x+(x<50?-4:2)}%;top:88%"></i>`).join('')+'</div></div><i class="vl"></i><i class="sw"></i></div>';
+const PHOTO='<div class="ph" aria-hidden="true"><div class="kb"><div class="pic">'+LIGHTS.map(([c,x,y,g])=>`<i class="base ${c}" style="left:${x}%;top:${y}%"></i><i class="wash ${c} g${g}" style="left:${x}%;top:${y+4}%"></i><i class="fl ${c} g${g}" style="left:${x}%;top:${y}%"></i><i class="ref ${c} g${g}" style="left:${x+(x<50?-4:2)}%;top:88%"></i>`).join('')+[['B',45.5,58,0,'f'],['R',49.5,58,1,'f'],['R',60.5,56,0,'h'],['B',64.5,56,1,'h']].map(([c,x,y,g,p])=>`<i class="pp ${c} g${g} ${p}" style="left:${x}%;top:${y}%"></i>`).join('')+'</div></div><i class="vl"></i><i class="sw"></i></div>';
 function photos(){document.querySelectorAll('.hero,.auth .art').forEach(el=>{if(!el.querySelector('.ph'))el.insertAdjacentHTML('afterbegin',PHOTO)})}
 // ───────── Rendu ─────────
 function render(){
