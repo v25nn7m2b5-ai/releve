@@ -4286,4 +4286,12 @@ document.addEventListener('keyup', e => { if ((e.key || '').toLowerCase() === 'p
 SEC_SIMPLE.push(['Photos des étudiant(e)s protégées', 'Visibles seulement par la coordination et l’enseignant(e) (le policier ne voit que ses stagiaires). Clic droit, glisser-déposer, copie et enregistrement bloqués ; photos floutées dès qu’un outil de capture d’écran ou une autre fenêtre prend le dessus ; filigrane quasi invisible (nom de la personne connectée, date et heure, révélable au besoin) et résolution réduite sur toute photo agrandie ; photos jamais imprimées depuis les écrans et remplacées par une silhouette dans la fiche envoyée au responsable de stage.']);
 SEC_TI.push(['Protection des photos (anti-copie)', 'Accès : RLS (coordination et enseignant(e)s de l’établissement ; policier limité aux stagiaires de son lien, via fonction SECURITY DEFINER). Client : contextmenu, dragstart, copy et selectstart interceptés sur les images ; -webkit-user-drag, user-select et -webkit-touch-callout désactivés ; floutage CSS (blur + grayscale) sur window blur et visibilitychange (outils de capture Windows/macOS, changement d’onglet) ; touche Impr. écran : floutage 2,5 s et remplacement du presse-papiers ; Ctrl+Maj+S bloqué. Agrandissement rendu en background-image (pas de « Enregistrer l’image »), réduit à 500 px maximum (canvas, WebP) et couvert d’un filigrane quasi invisible (texte à ~4 % d’opacité : courriel de l’utilisateur, horodatage, « confidentiel »), révélable en augmentant fortement le contraste d’une capture, pour la traçabilité des fuites. @media print : photos masquées hors des PDF autorisés. Copie du policier : images remplacées par une silhouette SVG avant génération du PDF. Limite connue : une photo de l’écran prise avec un autre appareil ne peut pas être bloquée par un navigateur.']);
 
+// ── Page d'ouverture : copyright dans la bande du haut (plus de bande en bas, image entière) ──
+{ const r20c = render; render = function () {
+  const x = r20c.apply(this, arguments);
+  try { const h = document.querySelector('header.top'); if (h && !h.querySelector('.topcopy')) h.insertAdjacentHTML('beforeend', `<span class="topcopy">© ${new Date().getFullYear()} Stéphane Lessard · Tous droits réservés</span>`); if (h) document.documentElement.style.setProperty('--toph', h.offsetHeight + 'px') } catch (e) { }
+  return x;
+} }
+addEventListener('resize', () => { const h = document.querySelector('header.top'); if (h) document.documentElement.style.setProperty('--toph', h.offsetHeight + 'px') });
+
 }

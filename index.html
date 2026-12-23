@@ -728,7 +728,14 @@ html.phmask img.avph,html.phmask img.phbig,html.phmask .phc img,html.phmask .phg
 .auth form .row .btn.ghost{background:none!important;border:0!important;padding-left:0!important;padding-right:0!important;color:#fff!important;text-decoration:underline!important;text-underline-offset:4px;font-weight:700}
 .auth .art .brandx{display:flex!important;align-items:center;gap:12px;animation:none}.auth .art .brandx .bxs{width:46px!important}.auth .art .brandx .bxt b{font-size:42px!important;line-height:1}.auth .art .brandx .bxt span{font-size:10.5px!important;letter-spacing:.22em}
 }
+/* Page d'ouverture : copyright en haut, image pleine hauteur sans défilement */
+.topcopy{display:none;margin-left:auto;font-size:12px;color:rgb(255 255 255/.75);white-space:nowrap;letter-spacing:.01em}
+body:has(.auth) .topcopy{display:block}
+body:has(.auth) main>.copy{display:none!important}
+body:has(.auth) main{padding-bottom:0!important;margin-bottom:0!important}
+body:has(.auth) .auth{min-height:calc(100dvh - var(--toph,50px))!important}
+@media(max-width:600px){.topcopy{font-size:10.5px}body:has(.auth) .topcopy{white-space:normal;text-align:right;line-height:1.25;max-width:46vw}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
-<script src="app.js?v=2bb5cbad47"></script>
+<script src="app.js?v=62101a4d3e"></script>
 </body></html>
