@@ -602,6 +602,38 @@ input.in:focus,select.in:focus,textarea.in:focus,.in:focus{border-color:var(--au
 .main .card h3{letter-spacing:-.01em}
 td>[data-a="open"]+[data-a="ficdl"],td>[data-a="ficdl"]{margin-left:8px}
 .nav button.flash{animation:navflash 1.2s ease 3}@keyframes navflash{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 4px rgb(242 199 68/.55);background:rgb(242 199 68/.18)}}
+@media print{
+ #printzone .pdfdoc{font-size:10.5px!important;line-height:1.35}
+ #printzone .pd-h{padding-bottom:8px!important;gap:12px!important}#printzone .pd-h h1{font-size:22px!important;margin:2px 0!important}#printzone .pd-m{font-size:11px!important}
+ #printzone .pd-h .lg,#printzone .pd-h img{max-height:48px!important;width:auto!important}
+ #printzone .pd-s{margin-top:10px!important}#printzone .pd-t{font-size:14px!important;margin-bottom:6px!important}
+ #printzone .perf .lgbar{display:none!important}
+ #printzone .bento{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:8px!important;margin-top:0!important}
+ #printzone .bento>.c3{grid-column:span 3!important}#printzone .bento>.c4{grid-column:span 4!important}#printzone .bento>.c5{grid-column:span 5!important}#printzone .bento>.c6{grid-column:span 6!important}#printzone .bento>.c7{grid-column:span 7!important}#printzone .bento>.c8{grid-column:span 8!important}
+ #printzone .bento>.wow{grid-column:1/-1!important}
+ #printzone .card{padding:9px 11px!important;box-shadow:none!important;border:1px solid #e2e8f0!important;border-radius:10px!important;break-inside:avoid}
+ #printzone .card h3{font-size:12.5px!important}
+ #printzone .wowin{grid-template-columns:190px minmax(0,1fr)!important;padding:10px 16px!important;gap:16px!important}
+ #printzone .wowsvg{max-width:190px!important}#printzone .wside h3{font-size:15px!important}#printzone .wleg{padding:4px 0!important;gap:8px!important}
+ #printzone .wln b{font-size:11.5px!important}#printzone .wln span{font-size:10px!important}#printzone .wv{font-size:17px!important}#printzone .wnote{font-size:9.5px!important;margin:4px 0 0!important}
+ #printzone .gcard svg{max-height:120px!important;width:auto!important;display:block;margin:0 auto}
+ #printzone .bento>.c7 svg{max-height:200px!important;width:auto!important;display:block;margin:0 auto}
+ #printzone .bento>.c6 svg{max-height:90px!important;width:auto!important}
+ #printzone .bento [style*="font-size:13"],#printzone .bento [style*="font-size:14"]{font-size:10px!important}
+ #printzone .seccard [style*="gap:9px"]{gap:3px!important;margin-top:6px!important}
+ #printzone .seccard .bar,#printzone .seccard [class*="bar"]{height:6px!important}
+ #printzone .tags span{font-size:9.5px!important;padding:2px 6px!important}
+ #printzone .sheet{padding:0!important;font-size:10.5px!important;max-width:none!important}
+ #printzone .sheet h2{font-size:15px!important}#printzone .sheet .meta{gap:2px 14px!important;margin-bottom:8px!important}#printzone .sheet .meta span{font-size:9.5px!important}
+ #printzone .sheet table td,#printzone .sheet table th{padding:3px 6px!important}
+ #printzone .sheet .sh{margin:10px 0 4px!important;padding:5px 8px!important;font-size:11.5px!important}
+ #printzone .sheet .big{padding:8px 12px!important;margin-top:10px!important}#printzone .sheet .big b{font-size:24px!important}
+ #printzone .chip{font-size:9.5px!important;padding:1px 7px!important}
+ #printzone .sheet table,#printzone .sheet .sh{break-inside:avoid}
+ #printzone .pd-c{margin-top:10px!important}
+}
+@media print{#printzone .pd-f{break-before:auto!important}#printzone .sheet .hd{break-after:avoid}#printzone .sheet .big,#printzone .sheet .big+p{break-before:avoid;break-inside:avoid}#printzone .sheet table tr{break-inside:avoid}}
+@media print{#printzone .sheet .sh{break-after:avoid!important;page-break-after:avoid!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script src="app.js?v=8e8a30abe6"></script>
