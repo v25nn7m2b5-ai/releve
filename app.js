@@ -3245,6 +3245,16 @@ const G_COORD = [
     'Remettez chaque carte <b>en main propre</b> en classe : l’étudiant(e) scanne son code avec son cellulaire, se cote sur chaque critère et touche « Transmettre ». Détruisez les cartes non remises.',
     '<b>Carte perdue ?</b> Touchez le pictogramme Autoévaluation de l’étudiant(e), puis « Créer un nouveau lien ». <b>Demande à annuler ?</b> « Annuler la demande » au même endroit.',
     'Les pastilles du pictogramme se mettent à jour d’elles-mêmes : orange tant que l’autoévaluation est en attente, verte ✓ dès qu’elle est transmise.'] },
+  { id: 'g-calib', t: 'Calibration des évaluateurs', img: '28_calib', s: [
+    'Au bas de l’onglet <b>Services de police</b>, la carte <b>« Calibration des évaluateurs »</b> compare la moyenne des fiches de chaque service à celle de la cohorte. Un service qui cote <b>8 points ou plus</b> au-dessus ou au-dessous est signalé « nettement plus généreux » ou « nettement plus sévère » (à partir de 3 fiches).',
+    'À interpréter avec prudence : un écart peut aussi refléter de vraies différences entre stagiaires. Aucun policier n’est nommé.',
+    '<b>Exercice de calibration (facultatif) :</b> sur la page de leur lien, les policiers voient une petite carte « Exercice de calibration ». S’ils le souhaitent, ils cotent un stagiaire fictif (6 critères, 2 minutes), puis voient le consensus de l’équipe enseignante, avec une explication pour chaque critère. Rien n’est obligatoire ni bloquant.',
+    'Les résultats sont anonymes. La carte indique le taux de cotes identiques ou proches du consensus, et les critères où les moniteurs cotent systématiquement plus haut ou plus bas : un bon point de départ pour une rencontre avec les services partenaires.',
+    'Le <b>rapport de fin de session</b> reprend ces constats dans une section « Calibration des évaluateurs ».'] },
+  { id: 'g-retro', t: 'Rencontre de rétroaction clé en main', img: '29_retro', s: [
+    'Ouvrez une fiche reçue, puis touchez <b>« Préparer la rencontre (PDF) »</b>.',
+    'Relève produit un document d’une page : <b>forces</b> reconnues par le policier, <b>points à travailler</b>, <b>écarts de perception</b> avec l’autoévaluation (si elle est transmise), <b>commentaires</b> du policier, <b>questions d’amorce</b> personnalisées, <b>deux objectifs</b> pour le prochain stage et les <b>signatures</b>.',
+    'Imprimez-le ou enregistrez-le en PDF, puis utilisez-le pour une rencontre de 15 minutes avec l’étudiant(e). Conservez-le dans son dossier de stage.'] },
   { id: 'g-finses', t: 'Fin de session : rapport, revue des accès, dossier loi 25', img: '25_fin', s: [
     '<b>« Rapport de fin de session (PDF) »</b> (Tableau de bord, en haut à droite) : synthèse <b>anonymisée</b> pour le département ou la direction : taux de réponse, résultats par savoir et évolution depuis la session précédente, critères prioritaires, résultats par service (à partir de 3 fiches), qualité des fiches et avis des policiers.',
     '<b>Revue des accès :</b> en fin de session, un bandeau vous invite à la faire. Dans <b>Enseignant(e)s</b>, désactivez les comptes qui ne doivent plus avoir accès, puis touchez <b>« Je confirme la revue »</b> : la date est conservée et la confirmation inscrite au journal.',
@@ -3261,6 +3271,7 @@ const G_ENS = [
     'Mot de passe oublié ? Sur l’écran de connexion, touchez « Mot de passe oublié », puis « Envoyer une demande à la coordination ». Vous recevrez un code par courriel.',
     'Après une connexion complète, activez <b>Face ID</b> (ou Touch ID, Windows Hello) avec le bandeau proposé : les connexions suivantes sur cet appareil se font d’un seul geste.',
     'Dans l’Horaire, touchez un nom ou une date pour garder la ligne ou la colonne en surbrillance ; les pastilles donnent le nombre de quarts.',
+    '<b>Rencontre de rétroaction :</b> dans une fiche reçue, « Préparer la rencontre (PDF) » produit le document d’une page pour votre rencontre avec l’étudiant(e).',
     '<b>Autoévaluation :</b> dans une fiche reçue, touchez « Autoévaluation » pour créer le lien personnel de l’étudiant(e), puis comparez ses cotes à celles du policier. Pour tout votre groupe d’un coup, imprimez les <b>cartes QR</b> (Liste des étudiant(e)s › « Autoévaluations (cartes QR) ») et remettez-les en classe.',
     'Exportez l’horaire de vos stagiaires vers votre calendrier (Horaire › « Exporter vers mon calendrier (.ics) ») et activez les notifications dans Paramètres.'] }
 ];
@@ -3279,6 +3290,7 @@ const G_POL = [
     'La fiche envoyée au responsable ne contient <b>aucun résultat chiffré</b> (seulement les cotes, les commentaires et la signature) et la photo de l’étudiant(e) est remplacée par une silhouette. Seuls l’enseignant(e) et la coordination voient les résultats chiffrés et la photo.',
     'Tant que la fiche n’est pas envoyée au responsable, Relève empêche de revenir à la liste des stagiaires sans répondre « Envoyer maintenant » ou « Je l’ai déjà envoyée ».',
     '<b>Pas de réseau ?</b> Le policier peut continuer : la fiche est conservée sur son appareil et <b>transmise automatiquement</b> dès le retour du signal (un bandeau l’indique ; il suffit de garder la page ouverte). La copie locale est effacée dès l’envoi.',
+    'Sur la page du lien, une carte propose un <b>exercice de calibration facultatif</b> (stagiaire fictif, 2 minutes, anonyme) ; le policier peut l’ignorer.',
     'Après l’envoi, un <b>sondage anonyme</b> de 3 questions (30 secondes) lui est proposé ; il peut le refuser. La copie PDF qu’il envoie porte aussi le code QR de vérification.'] }
 ];
 function gSection(x, i) {
@@ -4789,7 +4801,7 @@ const carteAvis21 = () => {
 // ══════════ (F) Rapport de fin de session (anonymisé) ══════════
 async function rapport21() {
   toast('Préparation du rapport…');
-  await Promise.all([lireSondages21(), bilans21()]);
+  await Promise.all([lireSondages21(), bilans21(), lireCal21()]);
   const D = cohorte(), n = S.stu.length, nf = D.L.length, P = bilPrec21(), d = P ? P.donnees || {} : {};
   const g = cMoy(D.g), reussite = D.g.filter(x => x >= .75).length;
   const barre = (lib, v, av) => `<div class="rpb21"><span>${esc(lib)}</span><div><i style="width:${v == null ? 0 : Math.round(v * 100)}%;background:${v != null && v < .75 ? '#e8962e' : '#1f9d6b'}"></i></div><b>${pct21(v)}</b><em>${av != null && v != null ? ecart21(av, v) : ''}</em></div>`;
@@ -4809,6 +4821,7 @@ async function rapport21() {
     <div class="rpd21">${COTES.filter(c => dist[c.k]).map(c => `<span style="flex:${dist[c.k]};background:${c.c};color:${c.t}" title="${esc(c.l)}">${Math.round(dist[c.k] / totC * 100)} %</span>`).join('')}</div><div class="rpdl21">${COTES.filter(c => dist[c.k]).map(c => `<span><i style="background:${c.c}"></i>${esc(c.l)}</span>`).join('')}</div></section>
    <section class="pd-s"><h2 class="pd-t">Critères à travailler en priorité</h2><table class="tbl"><thead><tr><th>Critère</th><th>Savoir</th><th>Moyenne</th>${P ? '<th>Évolution</th>' : ''}</tr></thead><tbody>${faibles.map(x => `<tr><td>${esc(x.c.nom)}</td><td>${esc((SECTIONS.find(s => s.id === x.sid) || {}).nom || '')}</td><td><b>${pct21(x.m)}</b></td>${P ? `<td>${d.crit && d.crit[x.c.id] != null ? ecart21(d.crit[x.c.id], x.m) : '—'}</td>` : ''}</tr>`).join('')}</tbody></table></section>
    <section class="pd-s"><h2 class="pd-t">Par service de police</h2><table class="tbl"><thead><tr><th>Service</th><th>Fiches</th><th>Moyenne</th></tr></thead><tbody>${Object.entries(parSvc).sort((a, b) => b[1].length - a[1].length).map(([k, v]) => { const sv = svcOf(k) || {}; return `<tr><td>${esc(sv.nom || sv.court || k)}</td><td>${v.length}</td><td>${v.length >= 3 ? pct21(cMoy(v)) : '<span class="mut">moins de 3 fiches</span>'}</td></tr>` }).join('')}</tbody></table><p class="rpn21">La moyenne n’est affichée qu’à partir de 3 fiches, pour éviter d’identifier un(e) stagiaire.</p></section>
+   ${(() => { const T = tendances21(), fl = T.L.filter(x => x.n >= 3 && Math.abs(x.m - T.g) >= .08); const r = CAL21.res; return `<section class="pd-s"><h2 class="pd-t">Calibration des évaluateurs</h2><p>${fl.length ? fl.map(x => { const sv = svcOf(x.k) || {}; return `${esc(sv.court || sv.nom || x.k)} cote nettement ${x.m < T.g ? 'plus bas' : 'plus haut'} que la cohorte (${Math.round((x.m - T.g) * 100)} points, ${x.n} fiches)` }).join(' ; ') + '.' : 'Aucun service ne s’écarte nettement de la moyenne de la cohorte (seuil : 8 points, à partir de 3 fiches).'}</p>${r && r.n ? `<p>Exercice de calibration des moniteurs : ${r.n} réponse${r.n > 1 ? 's' : ''} anonyme${r.n > 1 ? 's' : ''}, ${Math.round((+r.concord) * 100)} % des cotes identiques ou proches du consensus.</p>` : ''}</section>` })()}
    <section class="pd-s"><h2 class="pd-t">Qualité des fiches</h2><p>${R.length ? `${R.length} fiche${R.length > 1 ? 's' : ''} signalée${R.length > 1 ? 's' : ''} à vérifier : ${motifs.uni} avec toutes les cotes identiques, ${motifs.icom} avec « Insuffisant » sans commentaire, ${motifs.vite} remplie${motifs.vite > 1 ? 's' : ''} en moins de 4 minutes.` : 'Aucune fiche signalée par le repérage automatique.'}</p>
     ${ae.length ? `<p>Autoévaluations comparées aux fiches : ${coh} critère${coh > 1 ? 's' : ''} cohérent${coh > 1 ? 's' : ''}, ${sur} surestimé${sur > 1 ? 's' : ''} et ${sous} sous-estimé${sous > 1 ? 's' : ''} par les étudiant(e)s (écart de 15 points ou plus).</p>` : ''}</section>
    <section class="pd-s"><h2 class="pd-t">Avis des policiers moniteurs</h2>${so && so.n ? `<p>${so.n} réponse${so.n > 1 ? 's' : ''} anonyme${so.n > 1 ? 's' : ''} · clarté moyenne de la fiche : <b>${(+so.clarte).toFixed(1).replace('.', ',')} / 5</b> · temps médian : <b>${so.minutes_med != null ? Math.round(so.minutes_med) + ' minutes' : '—'}</b></p>${(so.suggestions || []).length ? `<ul>${so.suggestions.slice(0, 10).map(s => `<li>${esc(s.t)}</li>`).join('')}</ul>` : ''}` : '<p class="mut">Aucune réponse au sondage pour l’instant.</p>'}</section>
@@ -5042,5 +5055,102 @@ addEventListener('change', e => { const a = e.target.dataset && e.target.dataset
   const btn = `<button class="btn" data-a="cartes21"><span class="aev21m" aria-hidden="true">${PICTO_AE21}</span>Autoévaluations (cartes QR)</button>`;
   return h.includes('>Photos</button>') ? h.replace('>Photos</button>', '>Photos</button>' + btn) : apresVh21(h, `<div class="row" style="justify-content:flex-end;margin:-6px 0 12px">${btn}</div>`);
 } }
+
+// ══════════ (4) Calibration des évaluateurs ══════════
+const NIV21 = ['I', 'A', 'B', 'S', 'E'];
+const CAS21 = {
+  titre: 'Cas fictif : Alex, 3 quarts d’observation',
+  texte: ['Alex arrive chaque fois 20 minutes avant le début du quart, prêt à partir.', 'Sa tenue est propre et conforme, mais il a oublié sa carte d’identification du cégep au 2<sup>e</sup> quart.', 'Quand vous lui faites remarquer qu’il s’est placé trop près d’un véhicule intercepté, il vous remercie et corrige sa position dès l’intervention suivante.', 'Il échange aisément avec vous dans l’auto-patrouille, mais devant un citoyen, il parle très bas et cherche ses mots.', 'Il écoute attentivement vos consignes et les reformule pour s’assurer de bien les comprendre.', 'Lors d’un appel pour une chicane de voisins, il est sorti du véhicule et s’est avancé vers un individu agité sans attendre votre signal.'],
+  crit: [['se1', 'S', 'Toujours en avance et prêt : il répond constamment aux attentes, sans les dépasser de façon exceptionnelle.'], ['se4', 'B', 'Tenue conforme, mais un oubli de la carte d’identification : il répond partiellement aux attentes.'], ['se7', 'S', 'Il accepte la remarque et corrige immédiatement : niveau élevé et constant.'], ['sf0', 'A', 'À l’aise avec le policier, mais en nette difficulté devant le citoyen : des correctifs sont nécessaires.'], ['sf1', 'S', 'Il écoute et reformule les consignes : niveau élevé.'], ['sf8', 'I', 'S’avancer seul vers un individu agité sans signal est un manquement important à la sécurité.']]
+};
+const casCrit21 = () => CAS21.crit.filter(([id]) => CRIT.some(c => c.id === id));
+const CAL21 = { r: {}, fait: false, res: null };
+function calModal21() {
+  const L = casCrit21(), fini = CAL21.fait;
+  const ligne = ([id, cons, pq]) => { const c = CRIT.find(x => x.id === id), v = CAL21.r[id]; const d = v && v !== 'NE' ? NIV21.indexOf(v) - NIV21.indexOf(cons) : null;
+    return `<div class="cl21q"><b>${esc(c.nom)}</b><div class="ae21b" role="radiogroup" aria-label="${esc(c.nom)}">${COTES.map(k => `<button type="button" role="radio" aria-checked="${v === k.k}" class="${v === k.k ? 'on' : ''}" style="--cc:${k.c};--ct:${k.t}" data-a="calc21" data-c="${id}" data-k="${k.k}" ${fini ? 'disabled' : ''}>${esc(k.l)}</button>`).join('')}</div>
+      ${fini ? `<div class="cl21r ${d === null ? 'ne' : Math.abs(d) <= 1 ? (d === 0 ? 'ok' : 'pr') : 'ko'}"><span>${d === 0 ? '✓ Identique au consensus' : d !== null && Math.abs(d) === 1 ? '≈ Proche du consensus' : d === null ? 'Non évalué' : d > 0 ? '▲ Plus généreux que le consensus' : '▼ Plus sévère que le consensus'} : <b>${esc(coteL21(cons))}</b></span><small>${pq}</small></div>` : ''}</div>` };
+  const ok = L.filter(([id]) => CAL21.r[id]).length === L.length;
+  const conc = L.filter(([id, cons]) => { const v = CAL21.r[id]; return v && v !== 'NE' && Math.abs(NIV21.indexOf(v) - NIV21.indexOf(cons)) <= 1 }).length;
+  return `<div class="mod wide"><header><div><h2>Exercice de calibration (2 minutes, facultatif)</h2><p class="mut" style="margin:4px 0 0">Cotez ce stagiaire fictif comme vous le feriez sur la fiche, puis comparez avec le consensus de l’équipe enseignante. Vos réponses sont <b>anonymes</b>.</p></div><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header>
+   <div class="bd" style="display:grid;gap:12px"><div class="cl21c"><b>${CAS21.titre}</b>${CAS21.texte.map(t => `<p>${t}</p>`).join('')}</div>
+   ${fini ? `<div class="cl21s" role="status"><b>${conc} / ${L.length}</b> cotes identiques ou proches du consensus (un niveau d’écart).${conc === L.length ? ' Excellente calibration, merci !' : ' Les explications ci-dessous aident à harmoniser les évaluations entre moniteurs.'}</div>` : ''}
+   ${L.map(ligne).join('')}</div>
+   <footer>${fini ? '<button class="btn p" data-a="close">Fermer</button>' : `<button class="btn" data-a="close">Plus tard</button><button class="btn p" data-a="calgo21" ${ok ? '' : 'disabled'}>Comparer avec le consensus</button>`}</footer></div>`;
+}
+Object.assign(LIVE, {
+  cal21: () => { CAL21.r = {}; CAL21.fait = false; ui.modal = calModal21(); render() },
+  calc21: b => { CAL21.r[b.dataset.c] = b.dataset.k; const m = document.querySelector('#ovl .bd'), y = m ? m.scrollTop : 0; ui.modal = calModal21(); render(); const m2 = document.querySelector('#ovl .bd'); if (m2) m2.scrollTop = y },
+  calgo21: async () => {
+    const L = casCrit21(), det = {}; let conc = 0;
+    L.forEach(([id, cons]) => { const v = CAL21.r[id]; if (!v || v === 'NE') return; const d = NIV21.indexOf(v) - NIV21.indexOf(cons); det[id] = d; if (Math.abs(d) <= 1) conc++ });
+    CAL21.fait = true; ui.modal = calModal21(); render();
+    try { localStorage.setItem('rv_cal21', '1') } catch (e) { }
+    if (S.lv && S.lv.tok) sb.rpc('pol_calibration', { p_jeton: S.lv.tok, p_concord: conc, p_n: L.length, p_details: det }).then(() => { }, () => { });
+  }
+});
+{ const vpo21c = vPol; vPol = function () {
+  const h = vpo21c.apply(this, arguments); if (S.role !== 'pol' || S.polCur || !casCrit21().length) return h;
+  let deja = false; try { deja = localStorage.getItem('rv_cal21') === '1' } catch (e) { }
+  return h + `<div class="pw"><div class="card cl21b"><div><b>Exercice de calibration${deja ? ' · déjà fait, merci !' : ''}</b><p class="mut" style="margin:2px 0 0;font-size:13.5px">Facultatif, 2 minutes, anonyme : cotez un stagiaire fictif et comparez votre jugement au consensus de l’équipe enseignante.</p></div><button class="btn sm" data-a="cal21">${deja ? 'Refaire' : 'Essayer'}</button></div></div>`;
+} }
+async function lireCal21() { try { const { data } = await sb.rpc('lire_calibrations'); CAL21.res = data } catch (e) { } return CAL21.res }
+function tendances21() {
+  const D = cohorte(), g = cMoy(D.g), par = {};
+  D.L.forEach(x => { (par[x.s.svc] ||= []).push(x.r.p) });
+  return { g, L: Object.entries(par).map(([k, v]) => ({ k, n: v.length, m: cMoy(v) })).sort((a, b) => b.n - a.n) };
+}
+const carteCalib21 = () => {
+  const T = tendances21(), r = CAL21.res;
+  const lignes = T.L.map(x => { const sv = svcOf(x.k) || {}; if (x.n < 3) return `<tr><td>${esc(sv.court || sv.nom || x.k)}</td><td>${x.n}</td><td colspan="2" class="mut">moins de 3 fiches</td></tr>`;
+    const d = Math.round((x.m - T.g) * 100); return `<tr><td>${esc(sv.court || sv.nom || x.k)}</td><td>${x.n}</td><td>${pct21(x.m)} ${ecart21(T.g, x.m)}</td><td>${d <= -8 ? '<span class="pill warn">nettement plus sévère</span>' : d >= 8 ? '<span class="pill warn">nettement plus généreux</span>' : '<span class="mut">dans la moyenne</span>'}</td></tr>` }).join('');
+  const ex = r && r.n ? `<div class="cl21k"><div><b>${r.n}</b><span>exercice${r.n > 1 ? 's' : ''} réalisé${r.n > 1 ? 's' : ''}</span></div><div><b>${Math.round((+r.concord) * 100)} %</b><span>des cotes identiques ou proches du consensus</span></div></div>
+     ${Object.entries(r.ecarts || {}).filter(([, m]) => Math.abs(+m) >= .5).map(([id, m]) => { const c = CRIT.find(x => x.id === id); return c ? `<p class="cl21e">${+m > 0 ? '▲' : '▼'} <b>${esc(c.nom)}</b> : les moniteurs cotent en moyenne ${Math.abs(+m).toFixed(1).replace('.', ',')} niveau ${+m > 0 ? 'plus haut' : 'plus bas'} que le consensus.</p>` : '' }).join('') || '<p class="mut" style="margin:6px 0 0">Aucun écart systématique : les moniteurs jugent comme l’équipe enseignante.</p>'}`
+    : '<p class="mut" style="margin:6px 0 0">Aucun exercice pour l’instant. Il est proposé (facultatif) aux policiers sur la page de leur lien.</p>';
+  return `<div class="card cl21w"><h3 style="margin:0 0 4px">Calibration des évaluateurs</h3><p class="mut" style="margin:0 0 10px;font-size:13.5px">Les services qui cotent nettement plus haut ou plus bas que la moyenne de la cohorte (écart de 8 points ou plus, à partir de 3 fiches). Un écart peut aussi refléter de vraies différences entre stagiaires : à interpréter avec prudence, sans nommer de policier.</p>
+   ${T.L.length ? `<div class="hscroll"><table class="tbl"><thead><tr><th>Service</th><th>Fiches</th><th>Moyenne (écart à la cohorte, ${pct21(T.g)})</th><th>Tendance</th></tr></thead><tbody>${lignes}</tbody></table></div>` : '<p class="mut">Aucune fiche reçue pour l’instant.</p>'}
+   <h4 style="margin:14px 0 4px">Exercice de calibration des moniteurs (cas fictif, anonyme)</h4>${ex}</div>`;
+};
+{ const vs21c = vSvc; vSvc = function () { const h = vs21c.apply(this, arguments); if (S.role !== 'coord') return h; if (!CAL21.res && !CAL21.ch) { CAL21.ch = 1; lireCal21().then(() => { CAL21.ch = 0; if (S.view === 'svc') render() }) } return h + carteCalib21() } }
+
+// ══════════ (6) Rencontre de rétroaction clé en main ══════════
+function retroHTML21(ref) {
+  const s = stuOf(ref), f = S.fiches[ref]; if (!s || !f) return '';
+  const v = svcOf(s.svc) || {}, a = AUTO21[s.id] && AUTO21[s.id].statut === 'transmise' ? AUTO21[s.id] : null, pc = f.cot || {};
+  const cr = CRIT.map(c => ({ c, k: pc[c.id], v: coteV21(pc[c.id]), ae: a ? a.cotes[c.id] : null, ve: a ? coteV21(a.cotes[c.id]) : null })).filter(x => x.v != null);
+  const forces = cr.filter(x => x.v >= .9).sort((p, q) => q.v - p.v).slice(0, 6);
+  const travail = cr.filter(x => x.v <= .6).sort((p, q) => p.v - q.v);
+  const ecarts = a ? cr.filter(x => x.ve != null && Math.abs(x.ve - x.v) >= .15).sort((p, q) => Math.abs(q.ve - q.v) - Math.abs(p.ve - p.v)).slice(0, 6) : [];
+  const parts = f.parts || [f], comms = [];
+  parts.forEach(p => { const cm = p.comm || {}; SECTIONS.forEach(se => { const t = ((cm[se.id] || [])[0] || '') + ' ' + ((cm[se.id] || [])[1] || ''); if (t.trim()) comms.push([se.nom, t.trim()]) }); if ((cm.gen || '').trim()) comms.push(['Commentaire général', cm.gen.trim()]) });
+  const suj = (travail.length ? travail : cr.slice().sort((p, q) => p.v - q.v)).slice(0, 2);
+  const li = x => `<li><b>${esc(x.c.nom)}</b> ${pastille21(x.k)}${x.ae ? ` <span class="rtae">étudiant(e) : ${pastille21(x.ae)}</span>` : ''}</li>`;
+  return `<div class="pdfdoc rt21">
+   <section class="pd-h">${logoInst(56)}<div class="pd-hi"><div class="pd-k">Rencontre de rétroaction · stage en milieu policier</div><h1>${esc(s.nom)}</h1><div class="pd-m">${s.groupe ? esc(s.groupe) + ' · ' : ''}${esc(v.nom || v.court || '')}${s.svc === 'SQ' && s.poste ? ' · ' + esc(s.poste) : ''} · fiche reçue le ${fd(f.date)}${a ? ' · autoévaluation transmise' : ''}</div><div class="pd-m">Date de la rencontre : ____________________ · Durée suggérée : 15 minutes</div></div></section>
+   <div class="rtg"><section class="pd-s"><h2 class="pd-t">1. Forces reconnues par le policier</h2>${forces.length ? `<ul class="rtl">${forces.map(li).join('')}</ul>` : '<p class="mut">Aucune cote « Supérieur » ou « Exceptionnel ».</p>'}</section>
+   <section class="pd-s"><h2 class="pd-t">2. Points à travailler</h2>${travail.length ? `<ul class="rtl">${travail.map(li).join('')}</ul>` : '<p class="mut">Aucune cote « Insuffisant » ou « À améliorer ».</p>'}</section></div>
+   ${a ? `<section class="pd-s"><h2 class="pd-t">3. Écarts de perception (autoévaluation et policier)</h2>${ecarts.length ? `<ul class="rtl">${ecarts.map(x => `<li><b>${esc(x.c.nom)}</b> : étudiant(e) ${pastille21(x.ae)} · policier ${pastille21(x.k)} <span class="ec21 ${x.ve > x.v ? 'up' : 'dn'}">${x.ve > x.v ? 'se surestime' : 'se sous-estime'}</span></li>`).join('')}</ul>` : '<p>Perceptions cohérentes : aucun écart de 15 points ou plus.</p>'}</section>` : ''}
+   <section class="pd-s"><h2 class="pd-t">${a ? 4 : 3}. Commentaires du policier</h2>${comms.length ? comms.map(([t, c]) => `<p class="rtc"><b>${esc(t)} :</b> ${esc(c.length > 420 ? c.slice(0, 420) + '…' : c)}</p>`).join('') : '<p class="mut">Aucun commentaire écrit.</p>'}</section>
+   <section class="pd-s"><h2 class="pd-t">${a ? 5 : 4}. Questions pour amorcer l’échange</h2><ol class="rtq"><li>Quel moment de ton stage t’a le plus marqué(e), et pourquoi ?</li>${suj[0] ? `<li>Le policier a coté « ${esc(suj[0].c.nom)} » ${esc(coteL21(suj[0].k).toLowerCase())} : comment l’as-tu vécu sur le terrain ?</li>` : ''}${ecarts[0] ? `<li>Tu t’es coté(e) ${esc(coteL21(ecarts[0].ae).toLowerCase())} en « ${esc(ecarts[0].c.nom)} », le policier ${esc(coteL21(ecarts[0].k).toLowerCase())} : qu’est-ce qui explique cette différence ?</li>` : ''}<li>Qu’est-ce que tu ferais autrement lors de ton prochain stage ?</li></ol></section>
+   <section class="pd-s"><h2 class="pd-t">${a ? 6 : 5}. Deux objectifs pour le prochain stage</h2><p class="mut" style="font-size:12px;margin:0 0 8px">Précis, observables et réalisables. Pistes : ${suj.map(x => esc(x.c.nom)).join(' · ') || '—'}.</p>
+    <div class="rto"><div><b>Objectif 1</b><span></span><span></span><small>Comment le policier pourra l’observer :</small><span></span></div><div><b>Objectif 2</b><span></span><span></span><small>Comment le policier pourra l’observer :</small><span></span></div></div></section>
+   <section class="pd-s rts"><div><span></span>Étudiant(e)</div><div><span></span>Enseignant(e)</div><div><span></span>Date</div></section>
+   <div class="pd-c">Relève · Document confidentiel (loi 25) : à conserver dans le dossier de stage de l’étudiant(e).</div></div>`;
+}
+LIVE.retro21 = b => { const h = retroHTML21(b.dataset.r); if (!h) return toast('Aucune fiche reçue pour cet(te) étudiant(e)'); ui.modal = null; render(); imprimer21(h) };
+{ const fm21c = ficheModal; ficheModal = function (ref) {
+  const h = fm21c.apply(this, arguments); if (!['coord', 'ens'].includes(S.role) || !S.fiches[ref]) return h;
+  const bloc = `<div class="rt21b"><div><b>Rencontre de rétroaction</b><span class="mut">Un document d’une page : forces, points à travailler${AUTO21[stuOf(ref)?.id] ? ', écarts avec l’autoévaluation' : ''}, commentaires du policier, questions d’amorce, deux objectifs et signatures.</span></div><button class="btn p sm" data-a="retro21" data-r="${ref}">Préparer la rencontre (PDF)</button></div>`;
+  const i = h.lastIndexOf('<footer>'); if (i < 0) return h; const j = h.lastIndexOf('</div>', i); return j > 0 ? h.slice(0, j) + bloc + h.slice(j) : h;
+} }
+
+SEC_SIMPLE.push(
+  ['Calibration des évaluateurs sans nommer personne', 'Les tendances de cotation sont présentées par service (à partir de 3 fiches), jamais par policier. L’exercice de calibration est facultatif : un policier peut coter un stagiaire fictif, et seuls les écarts au consensus sont conservés, sans nom, matricule ni poste.'],
+  ['Rencontre de rétroaction', 'Le document de rencontre est produit dans le navigateur, à partir de la fiche et de l’autoévaluation. Il porte la mention « confidentiel » et rien n’est envoyé ailleurs.']
+);
+SEC_TI.push(
+  ['Calibration', 'Tendances par service calculées côté client (moyenne du service comparée à la moyenne de la cohorte, seuil de 8 points, n ≥ 3). Exercice facultatif : RPC pol_calibration (jeton du lien, clés validées contre criteres_etab, écarts entiers de −4 à 4, au plus 5 par lien et par jour via calib_garde séparée). Table calibrations sans identifiant (etab_id, concordance, n, écarts, jour), purgée après 3 ans. Lecture agrégée par lire_calibrations (coordination).'],
+  ['Rencontre de rétroaction', 'Gabarit généré côté client à partir de la fiche, de l’autoévaluation et des commentaires (420 caractères au plus par commentaire), puis imprimé via #printzone. Aucun stockage ni envoi.']
+);
 
 }
