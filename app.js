@@ -4217,4 +4217,21 @@ function lienActif20(s) {
   }).join('<tr ');
 } }
 
+// ══════════ Guide : le sommaire de gauche suit la lecture (section courante en surbrillance) ══════════
+let gspyT20 = 0;
+function gspy20() {
+  const toc = document.querySelector('.gtoc'); if (!toc) return;
+  const secs = [...document.querySelectorAll('.glist .gsec[id]')]; if (!secs.length) return;
+  const lim = Math.max(140, innerHeight * 0.45); let cur = secs[0];
+  for (const s of secs) { if (s.getBoundingClientRect().top - lim <= 0) cur = s; else break }
+  // tout en bas de la page : dernière section
+  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = secs[secs.length - 1];
+  toc.querySelectorAll('a[data-id]').forEach(a => {
+    const on = a.dataset.id === cur.id;
+    if (on !== a.classList.contains('on')) { a.classList.toggle('on', on); if (on) { a.setAttribute('aria-current', 'true'); const r = a.getBoundingClientRect(), t = toc.getBoundingClientRect(); if (r.top < t.top + 8 || r.bottom > t.bottom - 8) toc.scrollTo({ top: a.offsetTop - toc.clientHeight / 2 + a.offsetHeight / 2, behavior: 'smooth' }) } else a.removeAttribute('aria-current') }
+  });
+}
+addEventListener('scroll', () => { if (gspyT20) return; gspyT20 = requestAnimationFrame(() => { gspyT20 = 0; gspy20() }) }, { passive: true, capture: true });
+{ const r22 = render; render = function () { const o = r22.apply(this, arguments); if (S.view === 'guide') requestAnimationFrame(gspy20); return o } }
+
 }
