@@ -3178,7 +3178,7 @@ const G_COORD = [
     'Après le placement, Relève relit la base et affiche la <b>contre-vérification</b> (ex. « 42 / 42 quarts retrouvés · 0 doublon »). Une erreur ? <b>« Annuler cet import »</b> remet tout comme avant.',
     'Réimporter le même fichier ne crée jamais de doublon. Deux étudiant(e)s du même nom ? Relève vous le demande et ajoute un code distinct, ex. « Léa Roy (2) ».',
     'Pour ajouter une personne à la main, touchez <b>« + Ajouter un(e) étudiant(e) »</b>.',
-    '<b>Colonne « État » :</b> <i>… manquants</i> (orange) = une information manque ; <b>Complet</b> (vert) = tout est rempli, mais aucun lien actif n’a été envoyé au poste ; <b>Lien envoyé · fiche à venir</b> = le policier peut remplir la fiche ; <b>Fiche reçue</b> = la fiche est transmise.'] },
+    '<b>Colonne « État » :</b> les <b>pictogrammes orangés « à compléter »</b> signalent ce qui manque (bouclier = service de police, mortier = superviseur(e), repère = poste SQ) ; touchez-en un pour aller directement au bon menu ; <b>Complet</b> (vert) = tout est rempli, mais aucun lien actif n’a été envoyé au poste ; <b>Lien envoyé · fiche à venir</b> = le policier peut remplir la fiche ; <b>Fiche reçue</b> = la fiche est transmise.'] },
   { id: 'g-photos', t: 'Photos des étudiant(e)s', img: '06_photos', s: [
     'Dans « Liste des étudiant(e)s », touchez <b>« Photos »</b> et déposez toutes les photos d’un coup.',
     'Nommez chaque fichier avec le nom de l’étudiant(e) (ex. « TP_Léa Tremblay.jpg ») : l’association est automatique, même avec une petite faute d’orthographe, un accent manquant ou un préfixe.',
@@ -3233,7 +3233,8 @@ const G_COORD = [
     'Le lien personnel (valide 60 jours) s’affiche <b>une seule fois</b> : copiez-le, préparez un courriel ou faites scanner le code QR. Transmettez-le par MIO, Teams ou courriel.',
     'L’étudiant(e) se cote sur les mêmes critères que le policier, sur cellulaire ou ordinateur, sans compte. Ses réponses s’enregistrent au fur et à mesure ; une fois transmise, l’autoévaluation est verrouillée (« Rouvrir » au besoin).',
     'Dans la fiche reçue, la section <b>« Autoévaluation de l’étudiant(e) comparée à la fiche »</b> présente, critère par critère, la cote de l’étudiant(e), celle du policier et l’écart : <b>se surestime</b>, <b>se sous-estime</b> (15 points ou plus) ou <b>cohérent</b>. Idéal pour la rencontre de rétroaction.',
-    'Sur le pictogramme, une <b>pastille verte ✓</b> indique une autoévaluation transmise et une <b>pastille orange</b> un lien envoyé, en attente.'] },
+    'Sur le pictogramme, une <b>pastille verte ✓</b> indique une autoévaluation transmise et une <b>pastille orange</b> un lien envoyé, en attente.',
+    '<b>Lien perdu ?</b> « Créer un nouveau lien » : l’ancien cesse de fonctionner, les réponses déjà entrées sont conservées. <b>Demande à annuler ?</b> « Annuler la demande » (avec confirmation) : le lien est désactivé et les réponses sont effacées. Pour recommencer à zéro, annulez puis créez un nouveau lien.'] },
   { id: 'g-finses', t: 'Fin de session : rapport, revue des accès, dossier loi 25', img: '25_fin', s: [
     '<b>« Rapport de fin de session (PDF) »</b> (Tableau de bord, en haut à droite) : synthèse <b>anonymisée</b> pour le département ou la direction : taux de réponse, résultats par savoir et évolution depuis la session précédente, critères prioritaires, résultats par service (à partir de 3 fiches), qualité des fiches et avis des policiers.',
     '<b>Revue des accès :</b> en fin de session, un bandeau vous invite à la faire. Dans <b>Enseignant(e)s</b>, désactivez les comptes qui ne doivent plus avoir accès, puis touchez <b>« Je confirme la revue »</b> : la date est conservée et la confirmation inscrite au journal.',
@@ -4578,7 +4579,7 @@ function autoModal21(ref, lien) {
   ${url ? `<div class="ae21l"><p style="margin:0 0 8px"><b>Lien personnel de l’étudiant(e)</b> : affiché une seule fois. Transmettez-le par MIO, Teams ou courriel.</p><div class="row" style="gap:8px;flex-wrap:wrap"><code class="key" style="font-size:12.5px;word-break:break-all">${esc(url)}</code></div><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" data-a="copytxt" data-t="${esc(url)}">Copier le lien</button><a class="btn sm" href="mailto:?subject=${encodeURIComponent('Autoévaluation de stage — Relève')}&body=${encodeURIComponent('Bonjour ' + (s.prenom || '') + ',\n\nVoici ton lien personnel pour faire ton autoévaluation de stage dans Relève :\n' + url + '\n\nCote-toi honnêtement sur chaque critère, puis touche « Transmettre ». Ce lien est personnel : ne le partage pas.\n\nMerci !')}">Préparer un courriel</a><span class="qr21">${qrSvg21(url, 96)}</span></div></div>` : ''}
   ${compAuto21(s)}
   ${a && a.statut === 'brouillon' && Object.keys(a.cotes || {}).length ? '<p class="mut" style="margin:0">L’étudiant(e) a commencé sa réflexion : la comparaison s’affichera dès la transmission.</p>' : ''}</div>
-  <footer>${a && a.statut === 'transmise' ? `<button class="btn" data-a="aevrouv21" data-r="${s.ref}">Rouvrir pour l’étudiant(e)</button>` : ''}<button class="btn ${a ? '' : 'p'}" data-a="aevnew21" data-r="${s.ref}">${a ? 'Créer un nouveau lien' : 'Créer le lien d’autoévaluation'}</button><button class="btn p" data-a="close">Fermer</button></footer></div>`;
+  <footer>${a ? `<button class="btn ghost" data-a="aevannul21" data-r="${s.ref}" style="color:var(--bad);margin-right:auto">Annuler la demande</button>` : ''}${a && a.statut === 'transmise' ? `<button class="btn" data-a="aevrouv21" data-r="${s.ref}">Rouvrir pour l’étudiant(e)</button>` : ''}<button class="btn ${a ? '' : 'p'}" data-a="aevnew21" data-r="${s.ref}">${a ? 'Créer un nouveau lien' : 'Créer le lien d’autoévaluation'}</button><button class="btn p" data-a="close">Fermer</button></footer></div>`;
 }
 Object.assign(LIVE, {
   aev21: b => { ui.modal = autoModal21(b.dataset.r); render() },
@@ -4587,6 +4588,16 @@ Object.assign(LIVE, {
     if (a && a.statut === 'transmise' && !confirm('Un nouveau lien remplace l’ancien. L’autoévaluation déjà transmise est conservée, mais l’étudiant(e) pourra la modifier. Continuer ?')) return;
     const { data, error } = await sb.rpc('creer_autoeval', { p_stag: s.id }); if (error) return toast('Création impossible : ' + frErr(error.message));
     await chargerAuto21(); ui.modal = autoModal21(s.ref, data); render();
+  },
+  aevannul21: b => {
+    const s = stuOf(b.dataset.r), a = AUTO21[s.id], n = a ? Object.keys(a.cotes || {}).length : 0;
+    ui.modal = `<div class="mod"><header><h2>Annuler la demande d’autoévaluation ?</h2></header><div class="bd"><p style="margin:0 0 10px"><b>${esc(s.nom)}</b> : le lien cessera aussitôt de fonctionner${n || (a && a.commentaire) ? ` et ses réponses (${n} critère${n > 1 ? 's' : ''} coté${n > 1 ? 's' : ''}${a && a.commentaire ? ', commentaire' : ''}) seront <b>effacées définitivement</b>` : ''}.</p><p class="mut" style="margin:0;font-size:14px">Pour recommencer à zéro, créez ensuite un nouveau lien. L’annulation est inscrite au journal.</p></div><footer><button class="btn" data-a="aev21" data-r="${s.ref}">Garder la demande</button><button class="btn p" data-a="aevannulgo21" data-r="${s.ref}" style="background:var(--bad);border-color:var(--bad)">Annuler la demande</button></footer></div>`;
+    render();
+  },
+  aevannulgo21: async b => {
+    const s = stuOf(b.dataset.r); b.disabled = true;
+    const { error } = await sb.rpc('annuler_autoeval', { p_stag: s.id }); if (error) { b.disabled = false; return toast('Annulation impossible : ' + frErr(error.message)) }
+    await chargerAuto21(); ui.modal = autoModal21(s.ref); render(); toast('Demande d’autoévaluation annulée : le lien ne fonctionne plus');
   },
   aevrouv21: async b => { const s = stuOf(b.dataset.r); const { error } = await sb.rpc('rouvrir_autoeval', { p_stag: s.id }); if (error) return toast(frErr(error.message)); await chargerAuto21(); ui.modal = autoModal21(s.ref); render(); toast('Autoévaluation rouverte : l’étudiant(e) peut la modifier avec son lien') }
 });
@@ -4922,7 +4933,7 @@ SEC_SIMPLE.push(
   ['PDF vérifiables par code QR', 'Chaque fiche en PDF porte un code QR. Scanné, il confirme si le document est authentique et n’a pas été modifié depuis sa transmission. La page de vérification n’affiche aucun nom ni résultat.'],
   ['Consultations des photos tracées', 'Chaque photo agrandie, par le personnel ou par un policier, est inscrite au journal. Une connexion depuis un nouvel appareil est signalée à l’écran et inscrite au journal.'],
   ['Notifications discrètes', 'Les avis sur l’appareil indiquent seulement le prénom de l’étudiant(e), jamais un résultat. Ils sont activés appareil par appareil, au choix de la personne.'],
-  ['Autoévaluation par lien personnel', 'L’étudiant(e) reçoit un lien secret valide 60 jours, sans compte. La page montre seulement son prénom et la grille ; elle ne montre jamais la fiche du policier. Une fois transmise, l’autoévaluation est verrouillée.'],
+  ['Autoévaluation par lien personnel', 'L’étudiant(e) reçoit un lien secret valide 60 jours, sans compte. La page montre seulement son prénom et la grille ; elle ne montre jamais la fiche du policier. Une fois transmise, l’autoévaluation est verrouillée. La coordination ou l’enseignant(e) peut annuler la demande à tout moment : le lien est alors désactivé et les réponses sont effacées.'],
   ['Comparaison d’une session à l’autre sans nom', 'Seules des moyennes anonymes sont conservées d’une session à l’autre. Aucune donnée individuelle n’est gardée pour cette comparaison.'],
   ['Fiches à vérifier', 'Des règles simples, appliquées dans le navigateur, signalent les fiches inhabituelles (toutes les cotes identiques, « Insuffisant » sans commentaire, fiche remplie très vite). Aucune intelligence artificielle, aucune décision automatique.'],
   ['Calendrier sans renseignement sensible', 'L’export vers un calendrier contient seulement la référence de l’étudiant(e), le service et l’heure (prénom facultatif). Il ne contient aucun résultat, aucune photo et aucun commentaire.'],
@@ -4937,7 +4948,7 @@ SEC_TI.push(
   ['Intégrité des fiches (empreinte et QR)', 'Colonne fiches.empreinte = SHA-256 (pgcrypto) calculée par déclencheur sur id, stagiaire, policier, cotes, commentaires, quarts, date de transmission et md5 de la signature ; remise à null hors statut transmise. Le PDF intègre un QR (encodeur local, ECC M) vers #verif=id.16 premiers caractères hex. RPC verifier_fiche (anon, SECURITY DEFINER, search_path vide) : retourne seulement l’état (authentique, remplacée, retirée, inconnue, invalide), la date et le nom de l’établissement. Copie du policier : pol_code_fiche valide le jeton du lien.'],
   ['Journal des photos et appareils', 'RPC journal_photo (authentifié, contrôle voit_stagiaire, anti-doublon 10 min) et pol_journal_photo (jeton du lien, stagiaire du lien seulement). Table appareils_connus (RLS, aucun accès direct) : identifiant aléatoire par navigateur (localStorage), libellé navigateur · OS ; appareil_vu journalise « connexion depuis un nouvel appareil ».'],
   ['Notifications', 'API Notification du navigateur et navigator.setAppBadge, déclenchées localement après le chargement des données (canal temps réel existant). Contenu limité au prénom. Aucune clé VAPID ni service push tiers : aucun renseignement ne transite par un service de notification externe.'],
-  ['Autoévaluation', 'Table autoevals (RLS : acces_ok et voit_stagiaire ; jeton_hash exclu des droits de colonne). Jeton de 256 bits (gen_random_bytes), stocké haché en SHA-256, valide 60 jours, remplaçable. RPC anon auto_ouvrir (prénom, grille, barème, propres cotes) et auto_sauver (validation des clés de critères, 4 000 caractères au plus, transmission seulement si la grille est complète, verrouillage ensuite). Création et transmission journalisées.'],
+  ['Autoévaluation', 'Table autoevals (RLS : acces_ok et voit_stagiaire ; jeton_hash exclu des droits de colonne). Jeton de 256 bits (gen_random_bytes), stocké haché en SHA-256, valide 60 jours, remplaçable. RPC anon auto_ouvrir (prénom, grille, barème, propres cotes) et auto_sauver (validation des clés de critères, 4 000 caractères au plus, transmission seulement si la grille est complète, verrouillage ensuite). RPC annuler_autoeval (coordination ou enseignant(e) du stagiaire) : suppression de la ligne, donc jeton invalide et réponses effacées. Création, transmission et annulation journalisées.'],
   ['Bilans de session', 'Table bilans_session (etab_id, session, données jsonb de moyennes par critère et par savoir, n). Écriture par enregistrer_bilan (coordination seulement), lecture par lire_bilans (coordination). Aucun identifiant individuel n’est conservé.'],
   ['Repérage des fiches à vérifier', 'Calcul côté client : cotes uniformes (8 critères cotés ou plus), cote I sans commentaire de section ou général, durée transmise_le − commence_le inférieure à 4 min. Colonne fiches.commence_le posée par déclencheur à l’insertion et immuable ensuite.'],
   ['Export calendrier (.ics)', 'Fichier iCalendar (RFC 5545) généré dans le navigateur (Blob), heures flottantes, UID par quart. Par défaut : référence, service et heure ; prénom en option. Aucun envoi réseau.'],
@@ -4947,5 +4958,27 @@ SEC_TI.push(
   ['Dossier loi 25', 'Généré côté client à partir de la configuration et des nombres réels (stagiaires, fiches, photos, comptes, liens, réglage de conservation) : finalités, inventaire, hébergement (AWS ca-central-1, Montréal), mesures, matrice de risques EFVP, conservation, droits et modèle de registre des incidents. Impression ou PDF. Ne constitue pas un avis juridique.'],
   ['Accessibilité (WCAG 2.2 AA)', 'Lien d’évitement, :focus-visible à contraste élevé, scroll-padding (2.4.11 Focus non masqué), fenêtres role=dialog avec aria-modal, aria-labelledby, piège de focus, Échap et retour du focus. Région aria-live pour les messages, libellés aria automatiques pour les boutons-icônes, alt par défaut. prefers-reduced-motion : animations et clignotements des gyrophares désactivés (2.3.1). Cibles d’au moins 24 px (2.5.8).']
 );
+
+// ══════════ Liste des étudiant(e)s : informations manquantes en pictogrammes cliquables ══════════
+const MQ21 = {
+  service: ['svc', 'Service de police manquant', `<path d="M12 3.2 18.6 6v5.2c0 4.3-2.8 7.9-6.6 9.3-3.8-1.4-6.6-5-6.6-9.3V6z"/><path d="m12 8.6 1.05 2.1 2.3.33-1.67 1.62.4 2.3L12 13.86l-2.08 1.09.4-2.3-1.67-1.62 2.3-.33z" fill="currentColor" stroke-width="1"/>`],
+  superviseur: ['sup', 'Superviseur(e) manquant(e)', `<path d="M3.2 8.6 12 5.2l8.8 3.4L12 12z"/><path d="M7 10.6v3.6c0 1.3 2.2 2.6 5 2.6s5-1.3 5-2.6v-3.6"/><path d="M20.8 8.6v4.6"/>`],
+  'poste SQ': ['poste', 'Poste SQ manquant', `<path d="M12 21s-6.2-5.5-6.2-10.3a6.2 6.2 0 0 1 12.4 0C18.2 15.5 12 21 12 21z"/><circle cx="12" cy="10.6" r="2.3"/>`]
+};
+const puces21 = (ref, m) => `<div class="mq21" role="group" aria-label="À compléter : ${esc(m.join(', '))}"><div class="mq21r">${m.map(k => { const d = MQ21[k]; return d ? `<button type="button" class="mq21c" data-a="mqgo21" data-r="${esc(ref)}" data-k="${d[0]}" data-tip="${d[1]} · choisir" aria-label="${d[1]} : choisir"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d[2]}</svg></button>` : '' }).join('')}</div><span class="mq21t">à compléter</span></div>`;
+{ const ve21d = vEtu; vEtu = function () {
+  const h = ve21d.apply(this, arguments); if (S.role !== 'coord') return h;
+  return h.split(/(?=<tr )/).map(row => {
+    const r = (row.match(/data-r="([^"]+)"/) || [])[1]; if (!r) return row;
+    return row.replace(/<td class="st"><span class="pill warn">([^<]+?) manquants?<\/span><\/td>/, (x, liste) => `<td class="st">${puces21(r, liste.split(', '))}</td>`);
+  }).join('');
+} }
+LIVE.mqgo21 = b => {
+  const el = document.querySelector(`select[data-f="${b.dataset.k}"][data-r="${CSS.escape(b.dataset.r)}"]`);
+  if (!el) return toast('Choisissez d’abord le service : la liste des postes SQ apparaîtra ensuite');
+  el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true });
+  el.classList.remove('mqflash21'); void el.offsetWidth; el.classList.add('mqflash21');
+  try { el.showPicker && el.showPicker() } catch (e) { }
+};
 
 }
