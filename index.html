@@ -756,7 +756,6 @@ body:has(.auth) .auth{min-height:calc(100dvh - var(--toph,50px))!important}
 .secul li::marker{color:var(--ok,#1f9d6b)}
 /* Gyrophares : plus de trait horizontal ; c'est le visage et l'uniforme entier qui reflètent la lumière */
 .pic .fl::after{display:none!important}
-.pic .fl{width:9%!important}
 .pic .ref{-webkit-mask:none!important;mask:none!important;filter:blur(6px)}
 .pic .pp{width:17%;height:72%;opacity:0;border-radius:50%}
 .pic .pp.h{width:18%;height:76%}
@@ -765,7 +764,11 @@ body:has(.auth) .auth{min-height:calc(100dvh - var(--toph,50px))!important}
 .pic .pp.g0{animation:strobePP 1.3s infinite}.pic .pp.g1{animation:strobePP 1.3s infinite .65s}
 @keyframes strobePP{0%,6%{opacity:.58}9%,11%{opacity:.22}13%,19%{opacity:.5}30%,100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.pic .pp{animation:none!important;opacity:0!important}}
+.pic .base{aspect-ratio:4.2!important}
+.pic .fl{aspect-ratio:2.8!important}
+.pic .fl.R{background:radial-gradient(closest-side,rgb(255 245 240/.95) 0 8%,rgb(255 120 110/.9) 22%,rgb(255 40 40/.5) 45%,rgb(255 30 30/.15) 70%,transparent)!important}
+.pic .fl.B{background:radial-gradient(closest-side,rgb(240 248 255/.95) 0 8%,rgb(140 190 255/.9) 22%,rgb(40 110 255/.55) 45%,rgb(30 90 255/.18) 70%,transparent)!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
-<script src="app.js?v=42f9485de8"></script>
+<script src="app.js?v=d608bdbeaa"></script>
 </body></html>
