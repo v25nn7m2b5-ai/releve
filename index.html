@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' blob:; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://hzysuwscbcbgapcxubcd.supabase.co wss://hzysuwscbcbgapcxubcd.supabase.co https://cdn.jsdelivr.net data: blob:; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' blob:; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://hzysuwscbcbgapcxubcd.supabase.co wss://hzysuwscbcbgapcxubcd.supabase.co https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com data: blob:; base-uri 'none'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
@@ -419,7 +419,32 @@ h1{letter-spacing:-.02em}
 .impsum.chk{background:#f8fafc;border:1.5px solid #e2e8f0;color:#334155;font-size:13px;line-height:1.5;margin-top:8px}
 .qchip em.ok{background:#d1fae5;color:#065f46;font-style:normal;font-size:11px;padding:1px 6px;border-radius:99px;margin-left:4px}
 .qchip em.md{background:#e0e7ff;color:#3730a3;font-style:normal;font-size:11px;padding:1px 6px;border-radius:99px;margin-left:4px}
+#pdfzone{position:fixed;left:-12000px;top:0;width:1000px;pointer-events:none;z-index:-1}
+.pdfdoc{background:#fff;color:#0f172a;padding:30px 32px;width:1000px;box-sizing:border-box;font-family:Inter,system-ui,Arial,sans-serif}
+.pdfdoc *,.pdfdoc *::before,.pdfdoc *::after{animation:none!important;transition:none!important}
+.pdfdoc .btn,.pdfdoc button[data-a="tab"],.pdfdoc .fade{opacity:1!important}
+.pd-h{display:flex;gap:20px;align-items:center;border-bottom:3px solid #c9a227;padding-bottom:18px;margin-bottom:6px}
+.pd-hi{flex:1;min-width:0}.pd-h h1{margin:4px 0 6px;font-family:Archivo,Inter,sans-serif;font-size:32px;letter-spacing:-.01em;color:#0f172a}
+.pd-k{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#a16207;font-weight:700}.pd-m{color:#475569;font-size:14.5px;line-height:1.5}
+.pd-s{margin-top:26px}.pd-t{font-family:Archivo,Inter,sans-serif;font-size:19px;margin:0 0 12px;padding-left:11px;border-left:5px solid #0f3d2e;color:#0f172a}
+.pd-c{margin-top:26px;padding-top:12px;border-top:1px solid #e2e8f0;color:#94a3b8;font-size:12px;text-align:center}
+#printzone{display:none}
+.pbar{height:8px;border-radius:99px;background:#e2e8f0;overflow:hidden;margin-top:14px}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#0f3d2e,#2fd39a);transition:width .3s}
+.envb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0 10px 42px;border-bottom:1px solid var(--line)}
+.envaide{background:#eff6ff;border:1.5px solid #bfdbfe;color:#1e3a8a;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.5;margin-bottom:12px}
+@media print{
+ body.printing>*:not(#printzone){display:none!important}
+ body.printing #printzone{display:block!important}
+ body.printing{background:#fff!important}
+ #printzone .pdfdoc{width:auto;padding:0}
+ #printzone .pd-f{break-before:page}
+ #printzone .card,#printzone .pd-h,#printzone tr,#printzone .wow,#printzone svg{break-inside:avoid}
+ #printzone *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ @page{size:A4;margin:12mm}
+}
+.pdfdoc .wleg{opacity:1!important}
+.pdfdoc .sheet{max-width:none!important;width:auto!important;margin:0!important;box-shadow:none!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
-<script src="app.js?v=9bfeac5104"></script>
+<script src="app.js?v=40ca913865"></script>
 </body></html>

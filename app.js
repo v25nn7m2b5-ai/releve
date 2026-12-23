@@ -999,18 +999,18 @@ function prepModalLv() {
   const inc = S.stu.filter(s => manque(s).length), D = destList(), nv = D.filter(d => !d.lien);
   return `<div class="mod wide"><header><div><h2>Préparer les envois</h2><p class="mut" style="margin:6px 0 0">Un lien par poste de la SQ et un par service. Seuls les dossiers complets sont inclus. Un stagiaire ajouté plus tard à un poste apparaît automatiquement sur le lien existant.</p></div></header><div class="bd">
  ${inc.length ? `<div class="card" style="border-color:color-mix(in srgb,var(--warn) 45%,var(--line));box-shadow:none;margin-bottom:14px"><b style="color:var(--warn)">${inc.length} dossier(s) incomplet(s) ne seront pas inclus</b><ul style="margin:8px 0 0;padding-left:18px">${inc.map(s => `<li>${esc(s.nom)} : ${manque(s).join(', ')}</li>`).join('')}</ul></div>` : ''}
- ${D.length ? D.map(x => `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap">${logoSvc(x.v.id, 30)}<div style="flex:1"><b>${esc(x.poste ? x.poste.replace('Poste de la MRC ', 'Poste — ') : x.v.court)}</b><div class="mut" style="font-size:12.5px">${esc(x.mail || 'courriel à compléter')}</div></div><span class="pill ok">${x.n.length} stagiaire${x.n.length > 1 ? 's' : ''}</span>${x.lien ? '<span class="pill au">lien actif</span>' : '<span class="pill">nouveau lien</span>'}</div>`).join('') : '<p class="empty">Aucun dossier complet pour l’instant.</p>'}
+ ${D.length ? D.map(x => `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap">${logoSvc(x.v.id, 30)}<div style="flex:1"><b>${esc(x.poste ? x.poste : x.v.court)}</b><div class="mut" style="font-size:12.5px">${esc(x.mail || 'courriel à compléter')}</div></div><span class="pill ok">${x.n.length} stagiaire${x.n.length > 1 ? 's' : ''}</span>${x.lien ? '<span class="pill au">lien actif</span>' : '<span class="pill">nouveau lien</span>'}</div>`).join('') : '<p class="empty">Aucun dossier complet pour l’instant.</p>'}
  </div><footer><button class="btn" data-a="close">Annuler</button>${nv.length ? `<button class="btn p" data-a="mkall">Créer ${nv.length} lien${nv.length > 1 ? 's' : ''}${inc.length ? ' sans les incomplets' : ''}</button>` : ''}</footer></div>`
 }
 function envoisModal(keys) {
   const D = destList().filter(d => keys.includes(d.key));
-  return `<div class="mod wide"><header><div><h2>Liens créés : envoyez-les</h2><p class="mut" style="margin:6px 0 0">Pour la sécurité, chaque lien n’est affiché que <b>maintenant</b>. Touchez « Courriel » pour l’ouvrir dans Outlook, déjà rédigé.</p></div></header><div class="bd">${D.map(x => `<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap">${logoSvc(x.v.id, 30)}<div style="flex:1"><b>${esc(x.poste ? x.poste.replace('Poste de la MRC ', 'Poste — ') : x.v.court)}</b><div class="mut" style="font-size:12.5px">${esc(x.mail || 'courriel à compléter')} · ${x.n.length} stagiaire(s)</div></div><button class="btn sm" data-a="copylien" data-k="${x.key}">Copier</button><button class="btn p sm" data-a="maillien" data-k="${x.key}">Courriel</button></div>`).join('')}</div><footer><button class="btn" data-a="close">Terminé</button></footer></div>`
+  return `<div class="mod wide"><header><div><h2>Liens créés : envoyez-les</h2><p class="mut" style="margin:6px 0 0">Pour la sécurité, chaque lien n’est affiché que <b>maintenant</b>. Touchez « Courriel » pour l’ouvrir dans Outlook, déjà rédigé.</p></div></header><div class="bd">${D.map(x => `<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap">${logoSvc(x.v.id, 30)}<div style="flex:1"><b>${esc(x.poste ? x.poste : x.v.court)}</b><div class="mut" style="font-size:12.5px">${esc(x.mail || 'courriel à compléter')} · ${x.n.length} stagiaire(s)</div></div><button class="btn sm" data-a="copylien" data-k="${x.key}">Copier</button><button class="btn p sm" data-a="maillien" data-k="${x.key}">Courriel</button></div>`).join('')}</div><footer><button class="btn" data-a="close">Terminé</button></footer></div>`
 }
 vEnv = function () {
   const D = destList(), inc = S.stu.filter(s => s.svc && manque(s).length);
   return `<div class="vh fade"><div><h1>Envois aux services de police</h1><p>Chaque poste de la SQ, et chaque autre service, reçoit un seul lien sécurisé. Le policier y touche la carte de son stagiaire. Le lien ne montre que les stagiaires complets de ce poste et expire ${S.params.expire} jours après sa création.</p></div><button class="btn au" data-a="prep">Préparer les envois</button></div>
  ${inc.length ? `<div class="card fade" style="margin-bottom:16px;border-color:color-mix(in srgb,var(--warn) 45%,var(--line))"><b style="color:var(--warn)">${inc.length} dossier(s) incomplet(s), exclus des liens</b><div class="mut" style="font-size:13.5px;margin-top:6px">${inc.map(s => esc(s.nom) + ' (' + manque(s).join(', ') + ')').join(' · ')}</div></div>` : ''}
- <div class="card fade"><div class="row"><h3>Destinataires</h3><span class="sp"></span><span class="mut" style="font-size:13px">un lien par poste SQ · un lien par service</span></div><div style="display:grid;margin-top:8px">${D.map(x => { const t = x.n.filter(z => S.fiches[z.ref]).length, u = S.lv.tok[x.key]; return `<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap">${logoSvc(x.v.id, 32)}<div style="flex:1;min-width:0"><b>${esc(x.poste ? x.poste.replace('Poste de la MRC ', 'Poste — ') : x.v.court)}</b><div class="mut" style="font-size:12.5px">${esc(x.mail || 'courriel à compléter')} · ${x.n.map(z => esc(z.nom)).join(', ')}</div>${x.lien ? `<div class="mut" style="font-size:12px">Lien créé le ${fd(x.lien.cree_le.slice(0, 10))} · expire le ${fd(x.lien.expire_le.slice(0, 10))}</div>` : ''}</div><span class="pill ${t === x.n.length ? 'ok' : t ? 'au' : ''}">${t} / ${x.n.length} transmise${x.n.length > 1 ? 's' : ''}</span>
+ <div class="card fade"><div class="row"><h3>Destinataires</h3><span class="sp"></span><span class="mut" style="font-size:13px">un lien par poste SQ · un lien par service</span></div><div style="display:grid;margin-top:8px">${D.map(x => { const t = x.n.filter(z => S.fiches[z.ref]).length, u = S.lv.tok[x.key]; return `<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap">${logoSvc(x.v.id, 32)}<div style="flex:1;min-width:0"><b>${esc(x.poste ? x.poste : x.v.court)}</b><div class="mut" style="font-size:12.5px">${esc(x.mail || 'courriel à compléter')} · ${x.n.map(z => esc(z.nom)).join(', ')}</div>${x.lien ? `<div class="mut" style="font-size:12px">Lien créé le ${fd(x.lien.cree_le.slice(0, 10))} · expire le ${fd(x.lien.expire_le.slice(0, 10))}</div>` : ''}</div><span class="pill ${t === x.n.length ? 'ok' : t ? 'au' : ''}">${t} / ${x.n.length} transmise${x.n.length > 1 ? 's' : ''}</span>
   ${x.lien ? (u ? `<button class="btn sm" data-a="copylien" data-k="${x.key}">Copier</button><button class="btn p sm" data-a="maillien" data-k="${x.key}">Courriel</button>` : `<button class="btn sm" data-a="mklien" data-k="${x.key}" title="Remplace l’ancien lien">Recréer</button>`) + `<button class="btn ghost sm" data-a="revlien" data-i="${x.lien.id}" data-k="${x.key}">Révoquer</button>` : `<button class="btn p sm" data-a="mklien" data-k="${x.key}">Créer le lien</button>`}</div>` }).join('') || '<p class="empty">Aucun dossier complet pour l’instant : assignez un(e) superviseur(e), un service et, pour la SQ, un poste.</p>'}</div>
  <p class="mut" style="font-size:12.5px;margin:12px 0 0">Pour votre sécurité, un lien n’est visible qu’au moment de sa création. Pour le renvoyer plus tard, touchez « Recréer » : l’ancien cesse de fonctionner et le nouveau garde les brouillons déjà commencés.</p></div>`
 };
@@ -2623,5 +2623,194 @@ LIVE.impundook = async () => {
 
 // verrou anti-double-clic pour les nouvelles actions
 ['impgo', 'impback', 'impgook', 'impundo', 'impundook'].forEach(k => { const f = LIVE[k]; const g = function () { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r }; g.__verrou = true; LIVE[k] = g });
+
+// ══════════ Vague 2 : PDF des fiches, impression, envois fiables, actualisation automatique ══════════
+Object.assign(LIBS, {
+  h2i: ['https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.js', 'sha384-Tha/42qsYmpYmQ07pX+nJzkKumO0BzKJxK/uzVc7xyBQxVCUgQBhQIG8L7vXK+9C', 'htmlToImage'],
+  zip: ['https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js', 'sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG', 'JSZip']
+});
+const PDFX = { font: undefined };
+const sesLabel = () => { const s = String((DB.etab && DB.etab.session) || sessionCourante()).toLowerCase(), an = (s.match(/20\d\d/) || [''])[0]; return (/hiver|^h\s*\d/.test(s) ? 'hiver' : /automne|^a\s*\d/.test(s) ? 'automne' : 'été') + ' ' + an };
+const instCourt = () => String(S.params.inst || 'Établissement').split(/\s+[—–]\s+|\s+-\s+/)[0];
+const propre = s => String(s).replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim();
+const nomDossier = () => propre(instCourt() + ' Session ' + sesLabel());
+const nomFichier = ref => { const s = stuOf(ref), v = svcOf(s.svc) || {}; return propre(s.nom + ' – ' + (v.nom || v.court || 'Service') + (s.svc === 'SQ' && s.poste ? ' (' + s.poste + ')' : '')) + '.pdf' };
+const fichesVisibles = () => { const me = S.role === 'ens' ? S.ens[0]?.id : null; return Object.values(S.fiches).filter(f => me == null || stuOf(f.ref)?.sup === me).sort((a, b) => stuOf(a.ref).nom.localeCompare(stuOf(b.ref).nom)) };
+
+// ── Document complet : en-tête + tableau de bord + fiche(s) ──
+function docHTML(ref) {
+  const f = S.fiches[ref], s = stuOf(ref), v = svcOf(s.svc) || {}, parts = f.parts || [f];
+  const sup = (S.ens.find(e => e.id === s.sup) || {}).nom || '';
+  const nq = parts.reduce((a, p) => a + (p.quarts || []).length, 0);
+  const tete = `<section class="pd-h">${logoInst(70)}<div class="pd-hi"><div class="pd-k">Fiche d’appréciation de stage · Session ${esc(sesLabel())}</div><h1>${esc(s.nom)}</h1>
+   <div class="pd-m">${esc(v.nom || v.court || '')}${s.svc === 'SQ' && s.poste ? ' · ' + esc(s.poste) : ''}</div>
+   <div class="pd-m">${sup ? 'Superviseur(e) : ' + esc(sup) + ' · ' : ''}${parts.length} fiche${parts.length > 1 ? 's' : ''} · ${nq} quart${nq > 1 ? 's' : ''} évalué${nq > 1 ? 's' : ''} · reçue le ${fd(f.date)}${f.enCorrection ? ' · <b>en correction</b>' : ''}</div></div>
+   <div class="pd-hl">${logoSvc(s.svc, 64)}</div></section>`;
+  const dash = `<section class="pd-s"><h2 class="pd-t">Tableau de bord${parts.length > 1 ? ' (résultat combiné, pondéré par le nombre de quarts)' : ''}</h2>${perf(f, true)}</section>`;
+  const fiches = parts.map((p, i) => `<section class="pd-s pd-f"><h2 class="pd-t">Fiche${parts.length > 1 ? ' ' + (i + 1) : ''} · ${esc(p.pol?.nom || 'policier')}${p.pol?.mat ? ' · mat. ' + esc(p.pol.mat) : ''}</h2>${report(ref, p.cot, p.comm, p.pol, p.quarts, p.date)}</section>`).join('');
+  const fixSvg = h => h.replace(/class="wtrk"/g, 'class="wtrk" fill="none" stroke="rgba(255,255,255,.1)"').replace(/class="wring"/g, 'class="wring" fill="none" stroke-linecap="round"').replace(/class="wtick"/g, 'class="wtick" stroke="rgba(255,255,255,.4)" stroke-width="1.5" stroke-dasharray="2 3"').replace(/class="wtl"/g, 'class="wtl" fill="rgba(255,255,255,.65)" font-size="10.5" font-weight="600"').replace(/class="wbig"/g, 'class="wbig" fill="#ffffff" font-size="50" font-weight="800"').replace(/class="wpc"/g, 'class="wpc" fill="#f6dc7d" font-size="22"').replace(/class="wsub"/g, 'class="wsub" fill="#f6dc7d" font-size="14" font-weight="700"');
+  return fixSvg(tete + dash + fiches) + `<div class="pd-c">© Stéphane Lessard · Relève · Tous droits réservés · Document confidentiel (loi 25) : à conserver de façon sécuritaire.</div>`;
+}
+
+// ── Rendu en image fidèle (dans le navigateur, rien n’est envoyé) ──
+async function rendreCanvas(ref) {
+  const H = await lib('h2i');
+  let z = document.getElementById('pdfzone'); if (!z) { z = document.createElement('div'); z.id = 'pdfzone'; z.setAttribute('aria-hidden', 'true'); document.body.appendChild(z) }
+  z.innerHTML = `<div class="pdfdoc">${docHTML(ref)}</div>`; const el = z.firstElementChild;
+  try { await document.fonts.ready } catch (e) { }
+  await Promise.all([...el.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r })));
+  if (PDFX.font === undefined) { try { PDFX.font = await H.getFontEmbedCSS(el) } catch (e) { PDFX.font = '' } }
+  const top0 = el.getBoundingClientRect().top; PDFX.coupes = [...el.querySelectorAll('.pd-f')].map(s => Math.round((s.getBoundingClientRect().top - top0) * 1.6) - 4);
+  try { return await H.toCanvas(el, { pixelRatio: 1.6, backgroundColor: '#ffffff', fontEmbedCSS: PDFX.font || undefined, skipFonts: !PDFX.font }) }
+  finally { z.innerHTML = '' }
+}
+
+// ── Mise en pages A4 : coupe dans les espaces blancs, jamais au milieu d’une ligne ──
+function paginer(c, titre) {
+  const PW = 1240, PH = 1754, M = 58, CW = PW - 2 * M, FOOT = 70, CH = PH - 2 * M - FOOT, k = CW / c.width, hSrc = Math.floor(CH / k);
+  const x = c.getContext('2d', { willReadFrequently: true }), pages = [];
+  const blanc = r => { const d = x.getImageData(0, r, c.width, 1).data; for (let i = 0; i < d.length; i += 12) if (d[i] < 246 || d[i + 1] < 246 || d[i + 2] < 246) return false; return true };
+  const uni = r => { const d = x.getImageData(0, r, c.width, 1).data, a = d[0], b = d[1], e = d[2]; for (let i = 0; i < d.length; i += 12) if (Math.abs(d[i] - a) + Math.abs(d[i + 1] - b) + Math.abs(d[i + 2] - e) > 30) return false; return true };
+  let y = 0;
+  while (y < c.height - 4) {
+    let fin = Math.min(c.height, y + hSrc);
+    const force = (PDFX.coupes || []).find(b => b > y + hSrc * .45 && b < fin);
+    if (force) fin = force; else
+    if (fin < c.height) { let best = -1; for (let r = fin; r > y + hSrc * .55; r -= 2) if (blanc(r)) { best = r; break } if (best < 0) for (let r = fin; r > y + hSrc * .55; r -= 2) if (uni(r)) { best = r; break } if (best > 0) fin = best }
+    const p = document.createElement('canvas'); p.width = PW; p.height = PH; const g = p.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, PW, PH);
+    g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, y, c.width, fin - y, M, M, CW, (fin - y) * k); pages.push(p);
+    y = fin; let n = 0; while (y < c.height && n < 60 && blanc(y)) { y++; n++ }
+  }
+  pages.forEach((p, i) => {
+    const g = p.getContext('2d'); g.strokeStyle = '#e2e8f0'; g.lineWidth = 2; g.beginPath(); g.moveTo(M, PH - M - 30); g.lineTo(PW - M, PH - M - 30); g.stroke();
+    g.fillStyle = '#475569'; g.font = '600 20px Inter, Arial, sans-serif'; g.textAlign = 'left'; g.fillText(titre, M, PH - M);
+    g.textAlign = 'right'; g.fillText('Page ' + (i + 1) + ' / ' + pages.length, PW - M, PH - M);
+    g.fillStyle = '#94a3b8'; g.font = '16px Inter, Arial, sans-serif'; g.textAlign = 'center'; g.fillText('© Stéphane Lessard · Relève · Tous droits réservés', PW / 2, PH - M + 30);
+  });
+  return pages;
+}
+
+// ── Petit générateur PDF (pages JPEG), sans bibliothèque externe ──
+function pdfDe(pages, titre) {
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const push = b => { if (typeof b === 'string') b = enc.encode(b); parts.push(b); len += b.length };
+  const obj = (n, body) => { offs[n] = len; push(n + ' 0 obj\n'); body.forEach(push); push('\nendobj\n') };
+  const u16 = s => '<FEFF' + [...String(s)].map(ch => { const c = ch.charCodeAt(0); return c > 0xffff ? '003F' : c.toString(16).padStart(4, '0').toUpperCase() }).join('') + '>';
+  const bin = b64 => { const s = atob(b64), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a };
+  const W = 595.28, H = 841.89, n = pages.length;
+  push('%PDF-1.4\n'); push(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  obj(1, ['<< /Type /Catalog /Pages 2 0 R >>']);
+  obj(2, ['<< /Type /Pages /Count ' + n + ' /Kids [' + pages.map((_, i) => (4 + 3 * i) + ' 0 R').join(' ') + '] >>']);
+  obj(3, ['<< /Title ' + u16(titre) + ' /Author ' + u16(instCourt()) + ' /Creator (Releve) /Producer (Releve) >>']);
+  pages.forEach((p, i) => {
+    const jpg = bin(p.toDataURL('image/jpeg', .88).split(',')[1]), cs = 'q ' + W + ' 0 0 ' + H + ' 0 0 cm /Im0 Do Q';
+    obj(4 + 3 * i, ['<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources << /XObject << /Im0 ' + (6 + 3 * i) + ' 0 R >> >> /Contents ' + (5 + 3 * i) + ' 0 R >>']);
+    obj(5 + 3 * i, ['<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream']);
+    obj(6 + 3 * i, ['<< /Type /XObject /Subtype /Image /Width ' + p.width + ' /Height ' + p.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>\nstream\n', jpg, '\nendstream']);
+  });
+  const tot = 4 + 3 * n, xr = len; push('xref\n0 ' + tot + '\n0000000000 65535 f \n');
+  for (let k = 1; k < tot; k++) push(String(offs[k]).padStart(10, '0') + ' 00000 n \n');
+  push('trailer\n<< /Size ' + tot + ' /Root 1 0 R /Info 3 0 R >>\nstartxref\n' + xr + '\n%%EOF\n');
+  return new Blob(parts, { type: 'application/pdf' });
+}
+async function pdfFiche(ref) { const s = stuOf(ref), c = await rendreCanvas(ref); return pdfDe(paginer(c, s.nom + ' · Session ' + sesLabel()), 'Fiche d’appréciation de stage – ' + s.nom) }
+const telecharger = (blob, nom) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nom; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 5000) };
+const progres = (t, n, tot) => `<div class="mod"><header><h2>${t}</h2></header><div class="bd"><div class="row" style="gap:12px"><span class="spin" style="width:22px;height:22px"></span><b id="pdfprog">${n} / ${tot}</b></div><div class="pbar"><i id="pdfbar" style="width:${tot ? Math.round(n / tot * 100) : 0}%"></i></div><p class="mut" style="font-size:13px;margin-bottom:0">Les PDF sont créés dans votre navigateur : aucune donnée n’est envoyée ailleurs.</p></div></div>`;
+
+Object.assign(LIVE, {
+  ficdl: async b => {
+    const r = b.dataset.r, t = b.textContent; b.disabled = true; b.textContent = 'Préparation…';
+    try { telecharger(await pdfFiche(r), nomFichier(r)); toast('PDF téléchargé : ' + nomFichier(r)) }
+    catch (e) { console.error(e); toast('PDF impossible : ' + frErr(e.message || String(e))) }
+    finally { b.disabled = false; b.textContent = t }
+  },
+  ficdlall: async () => {
+    const L = fichesVisibles(); if (!L.length) return toast('Aucune fiche à télécharger');
+    const dossier = nomDossier(); let dir = null, zip = null;
+    if (window.showDirectoryPicker) {
+      try { const par = await window.showDirectoryPicker({ id: 'releve-fiches', mode: 'readwrite', startIn: 'documents' }); dir = await par.getDirectoryHandle(dossier, { create: true }) }
+      catch (e) { if (e && e.name === 'AbortError') return; dir = null }
+    }
+    if (!dir) zip = new (await lib('zip'))();
+    ui.modal = progres('Création des PDF…', 0, L.length); render();
+    const err = [];
+    for (let i = 0; i < L.length; i++) {
+      const r = L[i].ref;
+      try { const blob = await pdfFiche(r), nom = nomFichier(r); if (dir) { const fh = await dir.getFileHandle(nom, { create: true }), w = await fh.createWritable(); await w.write(blob); await w.close() } else zip.folder(dossier).file(nom, blob) }
+      catch (e) { console.error(e); err.push(stuOf(r).nom) }
+      const p = document.getElementById('pdfprog'), bar = document.getElementById('pdfbar'); if (p) p.textContent = (i + 1) + ' / ' + L.length + ' · ' + stuOf(r).nom; if (bar) bar.style.width = Math.round((i + 1) / L.length * 100) + '%';
+    }
+    if (zip) telecharger(await zip.generateAsync({ type: 'blob' }), dossier + '.zip');
+    ui.modal = `<div class="mod"><header><h2>${err.length ? '⚠ Téléchargement partiel' : '✓ Fiches téléchargées'}</h2><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header><div class="bd"><p style="margin-top:0"><b>${L.length - err.length} PDF</b> ${dir ? 'enregistrés dans le dossier' : 'réunis dans le fichier compressé'} <b>« ${esc(dossier)}${dir ? '' : '.zip'} »</b>.</p><p class="mut" style="font-size:13.5px">Chaque fichier porte le nom de l’étudiant(e), du service et du poste. Il contient le tableau de bord et la ou les fiches complètes.${dir ? '' : ' Ouvrez le fichier .zip (double-clic) pour retrouver le dossier.'}</p>${err.length ? `<ul class="impc-w">${err.map(n => `<li>⚠ ${esc(n)} : à réessayer avec « Télécharger cette fiche »</li>`).join('')}</ul>` : ''}</div><footer><button class="btn p" data-a="close">Terminé</button></footer></div>`;
+    render();
+  },
+  ficprint: b => {
+    let z = document.getElementById('printzone'); if (!z) { z = document.createElement('div'); z.id = 'printzone'; document.body.appendChild(z) }
+    z.innerHTML = `<div class="pdfdoc">${docHTML(b.dataset.r)}</div>`; document.body.classList.add('printing');
+    const fin = () => { document.body.classList.remove('printing'); z.innerHTML = ''; removeEventListener('afterprint', fin) };
+    addEventListener('afterprint', fin); setTimeout(() => window.print(), 200);
+  }
+});
+
+// ── Boutons dans « Fiches reçues » (coordination et enseignant) ──
+const vFic12 = vFic;
+vFic = function () {
+  let h = vFic12(); const L = fichesVisibles();
+  L.forEach(f => { h = h.replace(`data-a="open" data-r="${f.ref}">Ouvrir</button>`, `data-a="open" data-r="${f.ref}">Ouvrir</button><button class="btn sm outl" data-a="ficdl" data-r="${f.ref}" title="PDF : tableau de bord + fiche">Télécharger cette fiche</button>`) });
+  if (L.length) h = h.replace(/(<h1>Fiches reçues<\/h1>[\s\S]*?<\/p><\/div>)/, `$1<button class="btn p" data-a="ficdlall" title="Un PDF par étudiant(e) dans le dossier « ${esc(nomDossier())} »">${ic('fic')} Télécharger toutes ces fiches (${L.length})</button>`);
+  return h.replace('Elle arrive ici avec son PDF.', 'Téléchargez-la en PDF (tableau de bord + fiche complète), une à la fois ou toutes dans un dossier.');
+};
+const ficheModal12 = ficheModal;
+ficheModal = function (ref) {
+  const h = ficheModal12(ref).replace('<span class="mut" style="font-size:13px;margin-right:auto">Le téléchargement du PDF est actif dans la version réelle.</span>', '<span style="margin-right:auto"></span>'); if (!S.fiches[ref]) return h;
+  const i = h.lastIndexOf('<button class="btn" data-a="close">Fermer</button>'); if (i < 0) return h;
+  return h.slice(0, i) + `<button class="btn" data-a="ficprint" data-r="${ref}">Imprimer</button><button class="btn p" data-a="ficdl" data-r="${ref}">Télécharger le PDF</button>` + h.slice(i);
+};
+
+// ── Envois aux services : plusieurs façons fiables et gratuites d’envoyer ──
+const ENVK = () => 'rv_env_' + (DB.etab?.id || '');
+const envLus = () => { try { return JSON.parse(localStorage.getItem(ENVK()) || '{}') } catch (e) { return {} } };
+const envMarquer = k => { const o = envLus(); o[k] = new Date().toISOString(); try { localStorage.setItem(ENVK(), JSON.stringify(o)) } catch (e) { } };
+const envMsg = k => { const d = destList().find(x => x.key === k), u = S.lv.tok[k]; if (!d || !u) return null; return { d, to: d.mail || '', su: 'Fiches d’appréciation de stage — ' + (d.poste || d.v.nom), body: mailLien(d, u) } };
+const envBoutons = k => `<div class="envb"><button class="btn p sm" data-a="maillien" data-k="${k}" title="Ouvre votre logiciel de courriel (Outlook) avec le message déjà rédigé">Courriel (Outlook)</button><button class="btn sm" data-a="envweb" data-k="${k}" data-w="o" title="Outlook sur le Web (Microsoft 365 du cégep)">Outlook Web</button><button class="btn sm" data-a="envweb" data-k="${k}" data-w="g">Gmail</button><button class="btn sm" data-a="envcopie" data-k="${k}" title="Copie le destinataire, l’objet et le message complet">Copier le message</button>${envLus()[k] ? `<span class="pill ok" title="Marqué comme envoyé sur cet ordinateur">✓ ouvert le ${new Date(envLus()[k]).toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>` : ''}</div>`;
+const AIDE_ENV = `<div class="envaide"><b>Avant d’envoyer : ouvrez Outlook.</b> Le bouton « Courriel (Outlook) » ouvre un message déjà rédigé dans votre logiciel de courriel ; <b>vérifiez qu’il s’ouvre bien, puis touchez « Envoyer » dans Outlook</b>. Si rien ne s’ouvre, utilisez « Outlook Web » (votre compte du cégep) ou « Copier le message » et collez-le dans n’importe quelle messagerie.<div class="row" style="margin-top:8px;gap:8px"><button class="btn sm" data-a="envouvrir" data-w="app">Ouvrir Outlook (application)</button><button class="btn sm" data-a="envouvrir" data-w="web">Ouvrir Outlook sur le Web</button></div></div>`;
+const envoisModal12 = envoisModal;
+envoisModal = function (keys) {
+  let h = envoisModal12(keys);
+  keys.forEach(k => { h = h.replace(`<button class="btn sm" data-a="copylien" data-k="${k}">Copier</button><button class="btn p sm" data-a="maillien" data-k="${k}">Courriel</button>`, `<button class="btn sm" data-a="copylien" data-k="${k}">Copier le lien</button>`).replace(new RegExp(`(data-k="${k}">Copier le lien</button>)</div>`), `$1</div>${envBoutons(k)}`) });
+  return h.replace('<div class="bd">', '<div class="bd">' + AIDE_ENV).replace('Touchez « Courriel » pour l’ouvrir dans Outlook, déjà rédigé.', 'Choisissez comment envoyer chaque lien : tout est déjà rédigé.');
+};
+const vEnv12 = vEnv;
+vEnv = function () {
+  let h = vEnv12();
+  destList().forEach(x => { const k = x.key; h = h.replace(`<button class="btn sm" data-a="copylien" data-k="${k}">Copier</button><button class="btn p sm" data-a="maillien" data-k="${k}">Courriel</button>`, `<button class="btn sm" data-a="copylien" data-k="${k}">Copier le lien</button><button class="btn p sm" data-a="envchoix" data-k="${k}">Envoyer…</button>`) });
+  return h.replace('<div class="card fade"><div class="row"><h3>Destinataires</h3>', AIDE_ENV.replace('class="envaide"', 'class="envaide fade" style="margin-bottom:16px"') + '<div class="card fade"><div class="row"><h3>Destinataires</h3>');
+};
+const maillien0 = LIVE.maillien;
+Object.assign(LIVE, {
+  maillien: b => { const m = envMsg(b.dataset.k); if (!m) return toast('Recréez le lien pour l’envoyer'); envMarquer(b.dataset.k); const url = `mailto:${encodeURIComponent(m.to)}?subject=${encodeURIComponent(m.su)}&body=${encodeURIComponent(m.body)}`; location.href = url; toast('Le message s’ouvre dans Outlook : vérifiez-le puis touchez « Envoyer ». Rien ne s’ouvre ? Utilisez « Outlook Web » ou « Copier le message ».'); },
+  envweb: b => { const m = envMsg(b.dataset.k); if (!m) return toast('Recréez le lien pour l’envoyer'); envMarquer(b.dataset.k); const e = encodeURIComponent; window.open(b.dataset.w === 'g' ? `https://mail.google.com/mail/?view=cm&fs=1&to=${e(m.to)}&su=${e(m.su)}&body=${e(m.body)}` : `https://outlook.office.com/mail/deeplink/compose?to=${e(m.to)}&subject=${e(m.su)}&body=${e(m.body)}`, '_blank', 'noopener'); toast('Message ouvert dans un nouvel onglet : touchez « Envoyer »') },
+  envcopie: b => { const m = envMsg(b.dataset.k); if (!m) return toast('Recréez le lien pour le copier'); envMarquer(b.dataset.k); navigator.clipboard?.writeText(`À : ${m.to}\nObjet : ${m.su}\n\n${m.body}`).then(() => toast('Message complet copié : collez-le dans votre messagerie (Ctrl+V)'), () => toast('Copie refusée par le navigateur')) },
+  envouvrir: b => { if (b.dataset.w === 'web') window.open('https://outlook.office.com/mail/', '_blank', 'noopener'); else location.href = 'mailto:' },
+  envchoix: b => { const k = b.dataset.k, m = envMsg(k); if (!m) return toast('Recréez le lien pour l’envoyer'); ui.modal = `<div class="mod"><header><div><h2>Envoyer le lien</h2><p class="mut" style="margin:4px 0 0">${esc(m.d.poste || m.d.v.nom)} · ${esc(m.to || 'courriel à compléter')}</p></div><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header><div class="bd">${AIDE_ENV}${envBoutons(k)}</div><footer><button class="btn" data-a="close">Terminé</button></footer></div>`; render() }
+});
+
+LIVE.mklien = async b => { const d = destList().find(x => x.key === b.dataset.k); if (!d) return; await creerLien(d); await reload(); ui.modal = envoisModal([d.key]); render(); toast('Lien créé : choisissez comment l’envoyer') };
+
+// ── Actualisation automatique (sans recharger la page) ──
+const compteFiches = () => Object.values(S.fiches).reduce((a, f) => a + (f.parts ? f.parts.length : 1), 0);
+let autoEnCours = false;
+async function actualiser(force) {
+  if (autoEnCours || !S.role || S.role === 'pol' || S.lv?.scr !== 'app' || (typeof IMP !== 'undefined' && IMP.enCours)) return;
+  if (!force && (document.hidden || ui.modal || !['dash', 'fic', 'etu', 'env', 'svc'].includes(S.view))) return;
+  const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+  autoEnCours = true; const n0 = compteFiches(), y = scrollY;
+  try { await reload(); const d = compteFiches() - n0; if (d > 0) toast('📥 ' + d + ' nouvelle' + (d > 1 ? 's' : '') + ' fiche' + (d > 1 ? 's' : '') + ' reçue' + (d > 1 ? 's' : '')); if (Math.abs(scrollY - y) > 2) scrollTo(0, y) }
+  catch (e) { console.warn(e) } finally { autoEnCours = false }
+}
+setInterval(() => actualiser(false), 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) actualiser(false) });
+
+['mklien', 'ficdl', 'ficdlall', 'ficprint', 'maillien', 'envweb', 'envcopie', 'envouvrir', 'envchoix'].forEach(k => { const f = LIVE[k]; const g = function () { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r }; g.__verrou = true; LIVE[k] = g });
 
 }
