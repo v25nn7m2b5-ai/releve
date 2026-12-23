@@ -2659,7 +2659,7 @@ async function rendreCanvas(ref) {
   z.innerHTML = `<div class="pdfdoc">${docHTML(ref)}</div>`; const el = z.firstElementChild;
   try { await document.fonts.ready } catch (e) { }
   await Promise.all([...el.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r })));
-  if (PDFX.font === undefined) { try { PDFX.font = await H.getFontEmbedCSS(el) } catch (e) { PDFX.font = '' } }
+  if (PDFX.font === undefined) { try { const css = await H.getFontEmbedCSS(el); PDFX.font = (css.match(/@font-face\s*{[^}]*}/g) || []).filter(b => !/unicode-range/.test(b) || /U\+0000-00FF/i.test(b)).join('\n') } catch (e) { PDFX.font = '' } }
   const top0 = el.getBoundingClientRect().top; PDFX.coupes = [...el.querySelectorAll('.pd-f')].map(s => Math.round((s.getBoundingClientRect().top - top0) * 1.6) - 4);
   try { return await H.toCanvas(el, { pixelRatio: 1.6, backgroundColor: '#ffffff', fontEmbedCSS: PDFX.font || undefined, skipFonts: !PDFX.font }) }
   finally { z.innerHTML = '' }
