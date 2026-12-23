@@ -3143,7 +3143,7 @@ const G_COORD = [
     'Le graphique « en direct » et l’« Analyse de la cohorte » se mettent à jour seuls toutes les 30 secondes : inutile de recharger la page.',
     'La carte <b>« Liens en attente »</b> est cliquable (« Voir › ») : elle affiche les liens envoyés dont la fiche n’est pas encore revenue, et permet de <b>supprimer</b> un lien (il cesse aussitôt de fonctionner).',
     'Astuce : sur cellulaire, ajoutez Relève à l’écran d’accueil (Safari : Partager → « Sur l’écran d’accueil ») pour l’ouvrir comme une application. Le menu principal défile alors avec la page.'] },
-  { id: 'g-faceid', t: 'Face ID, Touch ID ou Windows Hello', img: '21_connexion', s: [
+  { id: 'g-faceid', t: 'Face ID, Touch ID ou Windows Hello', img: '23_connexion', s: [
     'Après une connexion complète (mot de passe <b>et</b> code à 6 chiffres), une fenêtre propose <b>« Activer Face ID »</b> (ou Touch ID, Windows Hello selon l’appareil). Touchez-le et confirmez avec votre visage ou votre empreinte.',
     'Aux connexions suivantes, sur <b>cet appareil</b>, touchez <b>« Se connecter avec Face ID »</b> : un seul geste remplace le mot de passe et le code. Le bouton n’apparaît que sur un appareil où Face ID a déjà été activé (son nom s’adapte : Face ID, Touch ID, Windows Hello ou « clé d’accès »).',
     'Votre visage ou votre empreinte ne quittent jamais l’appareil. Le mot de passe et le code restent toujours valides. Activez Face ID sur chaque appareil (cellulaire, portable) séparément.',
@@ -3176,6 +3176,7 @@ const G_COORD = [
     'Nommez chaque fichier avec le nom de l’étudiant(e) (ex. « TP_Léa Tremblay.jpg ») : l’association est automatique, même avec une petite faute d’orthographe, un accent manquant ou un préfixe.',
     'Une photo qui ne correspond à personne est <b>encadrée en rouge</b> : choisissez la personne dans la liste, ou touchez <b>« Ignorer cet étudiant »</b> pour la retirer de l’envoi.',
     '<b>Touchez une photo</b>, n’importe où dans Relève, pour l’agrandir. Touchez à côté ou « Échap » pour la refermer.',
+    '<b>Photos protégées :</b> clic droit, glisser-déposer, copie et enregistrement sont bloqués. Les photos deviennent floues dès qu’un outil de capture d’écran ou une autre fenêtre prend le dessus. Une photo agrandie porte un filigrane avec votre courriel, la date et l’heure. Les photos ne s’impriment pas depuis les écrans, et la fiche envoyée au responsable de stage montre une silhouette.',
     'Les photos sont réduites et compressées (environ 25 Ko), visibles seulement par la coordination, l’enseignant(e) et le policier du poste. Obtenez le consentement des étudiant(e)s.'] },
   { id: 'g-hor', t: 'Horaire', img: '19_hor', s: [
     'Les étudiant(e)s sont classé(e)s de celui ou celle qui termine son stage le plus tôt à celui ou celle qui le termine le plus tard.',
@@ -3206,6 +3207,7 @@ const G_COORD = [
   { id: 'g-sec', t: 'Sécurité et journal d’activités', img: '13_sec', s: [
     'Le journal indique qui a fait quoi et quand. « Exporter » produit un fichier Excel.',
     'Touchez <b>« Protections en place »</b> : version simple et version détaillée pour un service informatique (TI).',
+    '« Protections en place » présente aussi, en bref et pour les TI, toutes les mesures qui protègent les photos des étudiant(e)s (accès restreint, anti-copie, floutage, filigrane, impression).',
     'Les cartes du haut résument les liens actifs, la double authentification (exigée) et les comptes. L’activation de Face ID, la suppression des liens et la suppression ou la restauration des fiches sont inscrites au journal.'] },
   { id: 'g-reco', t: 'Recommandations pédagogiques', img: '22_reco', s: [
     'Au <b>Tableau de bord</b>, sous l’analyse de la cohorte, Relève présente pour <b>chacun des trois savoirs</b> (savoir-être, savoir-faire, savoir) les <b>3 critères les moins bien réussis</b> par l’ensemble des étudiant(e)s.',
@@ -4277,5 +4279,9 @@ document.addEventListener('keyup', e => { if ((e.key || '').toLowerCase() === 'p
   w.innerHTML = `<div class="phwm20">${Array(48).fill(`<span>${esc(qui)} · ${esc(quand)} · confidentiel</span>`).join('')}</div>`;
   im.replaceWith(w);
 } }
+
+// ══════════ Sécurité : protections des photos ajoutées à « Protections en place » (En bref et Pour les TI) ══════════
+SEC_SIMPLE.push(['Photos des étudiant(e)s protégées', 'Visibles seulement par la coordination et l’enseignant(e) (le policier ne voit que ses stagiaires). Clic droit, glisser-déposer, copie et enregistrement bloqués ; photos floutées dès qu’un outil de capture d’écran ou une autre fenêtre prend le dessus ; filigrane avec le nom de la personne connectée, la date et l’heure sur toute photo agrandie ; photos jamais imprimées depuis les écrans et remplacées par une silhouette dans la fiche envoyée au responsable de stage.']);
+SEC_TI.push(['Protection des photos (anti-copie)', 'Accès : RLS (coordination et enseignant(e)s de l’établissement ; policier limité aux stagiaires de son lien, via fonction SECURITY DEFINER). Client : contextmenu, dragstart, copy et selectstart interceptés sur les images ; -webkit-user-drag, user-select et -webkit-touch-callout désactivés ; floutage CSS (blur + grayscale) sur window blur et visibilitychange (outils de capture Windows/macOS, changement d’onglet) ; touche Impr. écran : floutage 2,5 s et remplacement du presse-papiers ; Ctrl+Maj+S bloqué. Agrandissement rendu en background-image (pas de « Enregistrer l’image ») avec filigrane dynamique (courriel de l’utilisateur, horodatage, « confidentiel ») pour la traçabilité des fuites. @media print : photos masquées hors des PDF autorisés. Copie du policier : images remplacées par une silhouette SVG avant génération du PDF. Limite connue : une photo de l’écran prise avec un autre appareil ne peut pas être bloquée par un navigateur.']);
 
 }
