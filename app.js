@@ -2969,36 +2969,81 @@ vHor = function () {
   finally { DB.cfg.hdeb = sa; DB.cfg.hfin = sz }
 };
 
+// ── Horaire : ajout / modification d'un quart avec heures au choix (varient d'un service à l'autre) ──
+const NOMQ = { J: 'Jour', S: 'Soir', N: 'Nuit', CGA: 'CGA' };
+const hcellModal = (s, d, cur, c, h, f) => `<div class="mod"><header><div><h2>${cur ? 'Modifier le quart' : 'Ajouter un quart'}</h2><p class="mut" style="margin:4px 0 0">${esc(s.nom)} · ${fdl(d)}${cur ? ' · actuellement : <b>' + (NOMQ[cur.c] || cur.c) + ' ' + cur.h + '–' + cur.f + '</b>' : ''}</p></div><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header>
+  <div class="bd"><div class="hpl" style="color:var(--mut);margin-top:0">1. Type de quart</div><div class="hchoix">${['J', 'S', 'N', 'CGA'].map(k => `<button class="hc2 ${k}" data-a="hcty" data-c="${k}" aria-pressed="${k === c}"><b>${NOMQ[k]}</b><span>par défaut ${HRS[k][0]} – ${HRS[k][1]}</span></button>`).join('')}</div>
+  <div class="hpl" style="color:var(--mut)">2. Heures de ce quart <span style="text-transform:none;letter-spacing:0">(modifiables : elles varient d’un service à l’autre)</span></div>
+  <div class="row" style="gap:12px;flex-wrap:nowrap"><label class="f" style="flex:1">Début<input class="in" type="time" id="hch" value="${h}"></label><label class="f" style="flex:1">Fin<input class="in" type="time" id="hcf" value="${f}"></label></div>
+  <p class="mut" id="hcdur" style="font-size:13px;margin:8px 0 0">${dureeTxt(h, f)}</p>
+  ${cur ? `<button class="btn danger-o" data-a="hset" data-r="${s.ref}" data-d="${d}" data-c="" style="margin-top:12px;width:100%">Retirer ce quart</button>` : ''}</div>
+  <footer><button class="btn" data-a="close">Annuler</button><button class="btn p" data-a="hsave" data-r="${s.ref}" data-d="${d}">${cur ? 'Enregistrer les changements' : 'Ajouter ce quart'}</button></footer></div>`;
+function dureeTxt(h, f) { if (!h || !f) return ''; let m = minDe(f) - minDe(h); if (m <= 0) m += 1440; return 'Durée : ' + Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + p2(m % 60) : '') + (minDe(f) <= minDe(h) ? ' · se termine le lendemain' : '') }
+const HC = {};
+LIVE.hcell = b => {
+  const s = stuOf(b.dataset.r), d = b.dataset.d, cur = s.q.find(q => q.d === d), c = cur ? cur.c : 'J';
+  Object.assign(HC, { r: s.ref, d, c, h: cur ? cur.h : HRS[c][0], f: cur ? cur.f : HRS[c][1], touche: false });
+  ui.modal = hcellModal(s, d, cur, HC.c, HC.h, HC.f); render();
+};
+LIVE.hcty = b => {
+  const c = b.dataset.c, s = stuOf(HC.r), cur = s.q.find(q => q.d === HC.d);
+  HC.h = $('#hch')?.value || HC.h; HC.f = $('#hcf')?.value || HC.f;
+  if (!HC.touche) { HC.h = HRS[c][0]; HC.f = HRS[c][1] }
+  HC.c = c; ui.modal = hcellModal(s, HC.d, cur, c, HC.h, HC.f); render();
+};
+document.addEventListener('change', e => { if (e.target.id === 'hch' || e.target.id === 'hcf') { HC.touche = true; HC.h = $('#hch')?.value; HC.f = $('#hcf')?.value; const p = $('#hcdur'); if (p) p.textContent = dureeTxt(HC.h, HC.f) } });
+LIVE.hsave = async b => {
+  const s = stuOf(b.dataset.r), d = b.dataset.d, cur = s.q.find(q => q.d === d), c = HC.c, h = $('#hch')?.value || HC.h, f = $('#hcf')?.value || HC.f;
+  if (!/^\d\d:\d\d$/.test(h) || !/^\d\d:\d\d$/.test(f)) return toast('Choisissez l’heure de début et de fin');
+  if (h === f) return toast('Le début et la fin ne peuvent pas être identiques');
+  ui.modal = null;
+  if (cur) { await Q(sb.from('quarts').update({ type: c, debut: h, fin: f, modif: null }).eq('id', cur.id)); Object.assign(cur, { c, h, f, m: '' }); toast('Quart modifié : ' + NOMQ[c] + ' ' + h + '–' + f) }
+  else { const r = await Q(sb.from('quarts').insert({ stagiaire_id: s.id, jour: d, type: c, debut: h, fin: f }).select().single()); s.q.push({ id: r.id, d, c, h, f }); s.q.sort((a, z) => a.d.localeCompare(z.d)); toast('Quart ajouté : ' + NOMQ[c] + ' ' + h + '–' + f) }
+  render();
+};
+
 // ── Sélecteur d'heure « wow » (remplace les roulettes) ──
 const HP = { el: null, h: 7, m: 0 };
 function hpOuvrir(el) {
   HP.el = el; const [h, m] = (el.value || '07:00').split(':').map(Number); HP.h = isNaN(h) ? 7 : h; HP.m = isNaN(m) ? 0 : m;
   let o = document.getElementById('hp'); if (!o) { o = document.createElement('div'); o.id = 'hp'; document.body.appendChild(o) }
-  hpDessin(); o.hidden = false;
+  o.hidden = false; hpDessin();
 }
+const HPI = 44;
 function hpDessin() {
   const o = document.getElementById('hp'), lab = HP.el?.closest('label')?.childNodes[0]?.textContent?.trim() || 'Heure';
   const pre = [['07:00', 'Jour'], ['15:00', 'Soir'], ['19:00', 'Nuit / CGA'], ['23:15', 'Nuit SPVQ'], ['04:00', 'Fin 4 h'], ['07:45', 'Fin 7 h 45']];
+  const col = (k, n, step) => `<div class="hpcol" data-col="${k}">${Array.from({ length: n }, (_, i) => `<div class="hpit" data-i="${i}">${p2(i * step)}</div>`).join('')}</div>`;
   o.innerHTML = `<div class="hpbg" data-hp="x"></div><div class="hpbox" role="dialog" aria-label="Choisir l’heure"><div class="hpt">${esc(lab)}</div>
-   <div class="hpv"><span>${p2(HP.h)}</span><i>:</i><span>${p2(HP.m)}</span></div>
-   <div class="hpl">Heure</div><div class="hpg">${Array.from({ length: 24 }, (_, h) => `<button type="button" data-hph="${h}" class="${h === HP.h ? 'on' : ''}${h >= 7 && h < 19 ? ' jr' : ''}">${p2(h)}</button>`).join('')}</div>
-   <div class="hpl">Minutes</div><div class="hpm">${[0, 15, 30, 45].map(m => `<button type="button" data-hpm="${m}" class="${m === HP.m ? 'on' : ''}">${p2(m)}</button>`).join('')}<button type="button" data-hpd="-5">− 5</button><button type="button" data-hpd="5">+ 5</button></div>
+   <div class="hpw"><div class="hpband"></div>${col('h', 24, 1)}<div class="hpsep">:</div>${col('m', 12, 5)}</div>
    <div class="hpl">Raccourcis</div><div class="hpp">${pre.map(([v, l]) => `<button type="button" data-hpv="${v}"><b>${v.replace(':', ' h ')}</b><span>${l}</span></button>`).join('')}</div>
-   <div class="hpf"><button type="button" class="btn" data-hp="x">Annuler</button><button type="button" class="btn p" data-hp="ok">OK · ${p2(HP.h)} h ${p2(HP.m)}</button></div></div>`;
+   <div class="hpf"><button type="button" class="btn" data-hp="x">Annuler</button><button type="button" class="btn p" data-hp="ok" id="hpok">OK · ${p2(HP.h)} h ${p2(HP.m)}</button></div></div>`;
+  hpPlacer(false);
+  o.querySelectorAll('.hpcol').forEach(c => { let t0; c.addEventListener('scroll', () => { clearTimeout(t0); hpMarquer(c); t0 = setTimeout(() => hpLire(c), 110) }, { passive: true }) });
 }
+function hpPlacer(lisse) {
+  const o = document.getElementById('hp'); if (!o) return;
+  const ch = o.querySelector('[data-col="h"]'), cm = o.querySelector('[data-col="m"]');
+  HP.m = Math.round(HP.m / 5) * 5 % 60;
+  [[ch, HP.h], [cm, HP.m / 5]].forEach(([c, i]) => { if (c) { c.scrollTo({ top: i * HPI, behavior: lisse ? 'smooth' : 'auto' }); hpMarquer(c, i) } });
+  const ok = document.getElementById('hpok'); if (ok) ok.textContent = 'OK · ' + p2(HP.h) + ' h ' + p2(HP.m);
+}
+function hpMarquer(c, i) { const k = i ?? Math.round(c.scrollTop / HPI); c.querySelectorAll('.hpit').forEach(x => x.classList.toggle('on', +x.dataset.i === k)) }
+function hpLire(c) { const i = Math.round(c.scrollTop / HPI); if (c.dataset.col === 'h') HP.h = Math.max(0, Math.min(23, i)); else HP.m = Math.max(0, Math.min(11, i)) * 5; const ok = document.getElementById('hpok'); if (ok) ok.textContent = 'OK · ' + p2(HP.h) + ' h ' + p2(HP.m) }
 document.addEventListener('click', e => {
+  const it = e.target.closest('.hpit'); if (it) { const c = it.parentElement; c.scrollTo({ top: +it.dataset.i * HPI, behavior: 'smooth' }); return }
   const t = e.target.closest('[data-hph],[data-hpm],[data-hpd],[data-hpv],[data-hp]'); if (!t) return;
   if (t.matches('input[data-hp]')) { e.preventDefault(); hpOuvrir(t); return }
   if (t.dataset.hph != null) HP.h = +t.dataset.hph;
   else if (t.dataset.hpm != null) HP.m = +t.dataset.hpm;
   else if (t.dataset.hpd != null) { let v = HP.h * 60 + HP.m + +t.dataset.hpd; v = (v + 1440) % 1440; HP.h = Math.floor(v / 60); HP.m = v % 60 }
-  else if (t.dataset.hpv) { [HP.h, HP.m] = t.dataset.hpv.split(':').map(Number) }
-  else if (t.dataset.hp === 'ok') { if (HP.el) { HP.el.value = p2(HP.h) + ':' + p2(HP.m); HP.el.dispatchEvent(new Event('input', { bubbles: true })); HP.el.dispatchEvent(new Event('change', { bubbles: true })) } document.getElementById('hp').hidden = true; return }
+  else if (t.dataset.hpv) { [HP.h, HP.m] = t.dataset.hpv.split(':').map(Number); hpPlacer(true); return }
+  else if (t.dataset.hp === 'ok') { document.querySelectorAll('#hp .hpcol').forEach(hpLire); if (HP.el) { HP.el.value = p2(HP.h) + ':' + p2(HP.m); HP.el.dispatchEvent(new Event('input', { bubbles: true })); HP.el.dispatchEvent(new Event('change', { bubbles: true })) } document.getElementById('hp').hidden = true; return }
   else if (t.dataset.hp === 'x') { document.getElementById('hp').hidden = true; return }
   hpDessin();
 }, true);
 document.addEventListener('keydown', e => { const o = document.getElementById('hp'); if (o && !o.hidden && e.key === 'Escape') { o.hidden = true; e.stopPropagation() } }, true);
 
-['photos', 'phsave', 'phdel', 'phdelall', 'phdelallok', 'demmdp', 'conservok', 'conservgo', 'mdpcodeok'].forEach(k => { const f = LIVE[k]; if (!f || f.__v13) return; const g = function () { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r }; g.__verrou = true; g.__v13 = true; LIVE[k] = g });
+['hsave', 'photos', 'phsave', 'phdel', 'phdelall', 'phdelallok', 'demmdp', 'conservok', 'conservgo', 'mdpcodeok'].forEach(k => { const f = LIVE[k]; if (!f || f.__v13) return; const g = function () { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r }; g.__verrou = true; g.__v13 = true; LIVE[k] = g });
 
 }
