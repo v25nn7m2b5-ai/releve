@@ -3143,7 +3143,7 @@ const G_COORD = [
     'Le graphique « en direct » et l’« Analyse de la cohorte » se mettent à jour seuls toutes les 30 secondes : inutile de recharger la page.',
     'La carte <b>« Liens en attente »</b> est cliquable (« Voir › ») : elle affiche les liens envoyés dont la fiche n’est pas encore revenue, et permet de <b>supprimer</b> un lien (il cesse aussitôt de fonctionner).',
     'Astuce : sur cellulaire, ajoutez Relève à l’écran d’accueil (Safari : Partager → « Sur l’écran d’accueil ») pour l’ouvrir comme une application. Le menu principal défile alors avec la page.'] },
-  { id: 'g-faceid', t: 'Face ID, Touch ID ou Windows Hello', img: '20_faceid', s: [
+  { id: 'g-faceid', t: 'Face ID, Touch ID ou Windows Hello', img: '21_connexion', s: [
     'Après une connexion complète (mot de passe <b>et</b> code à 6 chiffres), un bandeau propose <b>« Activer Face ID »</b> (ou Touch ID, Windows Hello selon l’appareil). Touchez-le et confirmez avec votre visage ou votre empreinte.',
     'Aux connexions suivantes, sur <b>cet appareil</b>, touchez <b>« Se connecter avec Face ID »</b> : un seul geste remplace le mot de passe et le code. Le bouton n’apparaît que sur un appareil où Face ID a déjà été activé (son nom s’adapte : Face ID, Touch ID, Windows Hello ou « clé d’accès »).',
     'Votre visage ou votre empreinte ne quittent jamais l’appareil. Le mot de passe et le code restent toujours valides. Activez Face ID sur chaque appareil (cellulaire, portable) séparément.',
