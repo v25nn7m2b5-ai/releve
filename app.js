@@ -3826,9 +3826,10 @@ sb.auth.getSession().then(r => { sbJeton19 = r?.data?.session?.access_token || '
 const render19pk = render;
 render = function () {
   render19pk();
-  if (S.lv?.scr !== 'login' || !waNavig()) return;
+  // seulement sur un appareil où Face ID a déjà été activé (après une connexion complète avec le code)
+  if (S.lv?.scr !== 'login' || !waNavig() || !pkMarque()) return;
   const f = document.querySelector('form[data-form="lv-login"]');
-  if (f && !f.querySelector('.pkb')) f.querySelector('h2')?.insertAdjacentHTML('afterend', `<button type="button" class="wab pkb" data-a="pklogin"><span class="wai">${waIcone()}</span><span><b>Se connecter avec ${esc(waNomBio())}</b><small>${pkMarque() ? 'Un seul geste, sans mot de passe ni code' : 'Si vous l’avez activé sur cet appareil'}</small></span></button><div class="wasep"><span>ou avec votre courriel</span></div>`);
+  if (f && !f.querySelector('.pkb')) f.querySelector('h2')?.insertAdjacentHTML('afterend', `<button type="button" class="wab pkb" data-a="pklogin"><span class="wai">${waIcone()}</span><span><b>Se connecter avec ${esc(waNomBio())}</b><small>Un seul geste, sans mot de passe ni code</small></span></button><div class="wasep"><span>ou avec votre courriel</span></div>`);
 };
 LIVE.pklogin = async () => {
   const b = document.querySelector('.pkb'); if (b) b.classList.add('busy');
