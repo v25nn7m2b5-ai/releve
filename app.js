@@ -1287,7 +1287,7 @@ function trouverEns(t, D) { const f = D.ens.find(e => hasWord(t, e.full)); if (f
 
 // ── Reconnaissance d'un nom de personne ──
 const TITRES = /^(agent|agente|agt|agte|sgt|sgte|sergent|sergente|lieutenant|lieutenante|lt|capitaine|cpt|cap|inspecteur|inspectrice|insp|directeur|directrice|dir|chef|caporal|cpl|constable|cst|policier|policiere|moniteur|monitrice|superviseur|superviseure|m|mme|mr|monsieur|madame|me|dr|sg|sq)$/;
-const MOTS_NON = /\b(informations?|supplementaires?|notes?|remarques?|contacts?|responsables?|coordonnees|adresse|signature|commentaires?|nom|prenom|etudiant|etudiante|stagiaire|groupe|service|police|poste|mrc|superviseur|enseignant|total|horaire|semaine|jour|soir|nuit|cga|quart|janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|cegep|college|ville|surete|quebec|session|liste|date|courriel|telephone|matricule|reference|tp|da)\b/;
+const MOTS_NON = /\b(informations?|supplementaires?|notes?|remarques?|contacts?|responsables?|coordonnees|adresse|signature|commentaires?|nom|prenom|etudiant|etudiante|stagiaire|groupe|service|police|poste|mrc|superviseur|enseignant|total|horaire|semaine|jour|soir|nuit|cga|quart|janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|cegep|college|ville|surete|quebec|session|liste|date|courriel|telephone|matricule|reference|tp|da|arrondissements?|district|division|secteurs?|quartiers?|region|regional|unite|section|centre|municipalite|municipal|gendarmerie|patrouille|enquetes?|bureau|detachement|escouade|caserne|comte|cite|urgence|operations?|gestion|administration|communautaire|ressources?)\b/;
 function estNom(c) {
   const s = c.replace(/\s+/g, ' ').trim(); if (s.length < 4 || s.length > 60 || /\d|@/.test(s)) return false;
   const w = s.replace(',', ' ').split(' ').filter(Boolean); if (w.length < 2 || w.length > 5) return false;
@@ -3358,6 +3358,7 @@ function nomDeLigne(t) {
   t = String(t || '').split(/[|\[\]{}]/)[0].replace(/[’`]/g, "'").replace(/[^A-Za-zÀ-ÖØ-öø-ÿ'\-, ]/g, ' ').replace(/\s+/g, ' ').trim();
   const m = t.match(/^([A-ZÀ-ÖØ-Ý][A-Za-zÀ-ÖØ-öø-ÿ'\-]+(?: [A-ZÀ-ÖØ-Ý][A-Za-zÀ-ÖØ-öø-ÿ'\-]+)?)\s*,\s*([A-ZÀ-ÖØ-Ý][a-zà-öø-ÿ'A-ZÀ-ÖØ-Ý]+(?:-[A-ZÀ-ÖØ-Ý][a-zà-öø-ÿ']+)?)/);
   if (!m || m[1].length < 2 || m[2].length < 2) return null;
+  if (MOTS_NON.test(sig(m[1] + ' ' + m[2]))) return null;
   const cap = s => s.split(/([ \-'])/).map(p => /^[A-Za-zÀ-ÿ]/.test(p) ? p[0].toUpperCase() + p.slice(1).toLowerCase() : p).join('');
   return { nom: cap(m[1]), prenom: cap(m[2]) };
 }
