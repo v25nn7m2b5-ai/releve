@@ -3196,4 +3196,68 @@ if (!NAV.ens.some(x => x[0] === 'guide')) NAV.ens.push(['guide', 'Guide d’util
 const vDash15 = vDash; vDash = function () { return S.view === 'guide' ? vGuide() : vDash15() };
 const vMes15 = vMes; vMes = function () { return S.view === 'guide' ? vGuide() : vMes15() };
 
+// ══════════ Finitions : copie PDF du policier, lettres des références, titre de cohorte (enseignant) ══════════
+
+// ── 1. Copie PDF pour le policier, juste après la remise (sans les chiffres réservés au cégep) ──
+const psend16 = LIVE.psend;
+LIVE.psend = function () { try { const c = document.getElementById('sig'); if (c) S.polSig = c.toDataURL('image/png') } catch (e) { } return psend16.apply(this, arguments) };
+function copiePolHTML(ref) {
+  const f = S.fiches[ref]; if (!f) return '';
+  const d = document.createElement('div'); d.innerHTML = report(ref, f.cot, f.comm, f.pol, f.quarts || [], f.date || TODAY);
+  d.querySelectorAll('table').forEach(t => t.querySelectorAll('tr').forEach(tr => { const c = [...tr.children]; if (c.length >= 4) { c[2].remove(); c[1].remove() } }));
+  d.querySelectorAll('.sh span:nth-child(2)').forEach(s => { const m = s.textContent.match(/(\d+\s*\/\s*\d+\s*évalués)/); s.textContent = m ? m[1] : '' });
+  d.querySelectorAll('.big').forEach(b => b.remove());
+  if (S.polSig) d.querySelector('.sheet')?.insertAdjacentHTML('beforeend', `<div style="margin-top:16px"><b>Signature du policier</b><div><img src="${S.polSig}" alt="Signature" style="max-width:320px;max-height:110px;border-bottom:1px solid #cbd5e1"></div></div>`);
+  return `<section class="pd-h">${logoInst(60)}<div class="pd-hi"><div class="pd-k">Copie du policier moniteur · ${esc(fd(f.date || TODAY))}</div><h1>${esc(stuOf(ref).nom)}</h1><div class="pd-m">${esc(f.pol?.nom || '')}${f.pol?.mat ? ' · mat. ' + esc(f.pol.mat) : ''}</div></div><div class="pd-hl">${logoSvc(stuOf(ref).svc, 56)}</div></section>`
+    + d.innerHTML + `<div class="pd-c">Document confidentiel (loi 25) : conservez-le de façon sécuritaire ou supprimez-le après usage. © Stéphane Lessard · Relève</div>`;
+}
+async function pdfCopiePol(ref) {
+  const H = await lib('h2i');
+  let z = document.getElementById('pdfzone'); if (!z) { z = document.createElement('div'); z.id = 'pdfzone'; z.setAttribute('aria-hidden', 'true'); document.body.appendChild(z) }
+  z.innerHTML = `<div class="pdfdoc">${copiePolHTML(ref)}</div>`; const el = z.firstElementChild;
+  try { await document.fonts.ready } catch (e) { }
+  await Promise.all([...el.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r })));
+  if (PDFX.font === undefined) { try { const css = await H.getFontEmbedCSS(el); PDFX.font = (css.match(/@font-face\s*{[^}]*}/g) || []).filter(b => !/unicode-range/.test(b) || /U\+0000-00FF/i.test(b)).join('\n') } catch (e) { PDFX.font = '' } }
+  let c; try { c = await H.toCanvas(el, { pixelRatio: 1.6, backgroundColor: '#ffffff', fontEmbedCSS: PDFX.font || undefined, skipFonts: !PDFX.font }) } finally { z.innerHTML = '' }
+  PDFX.coupes = [];
+  return pdfDe(paginer(c, 'Copie du policier · ' + stuOf(ref).nom), 'Copie du policier – ' + stuOf(ref).nom);
+}
+LIVE.polpdf = async b => {
+  const r = S.polCur, t = b.textContent; b.disabled = true; b.textContent = 'Préparation du PDF…';
+  try { telecharger(await pdfCopiePol(r), propre('Copie policier – ' + stuOf(r).nom) + '.pdf'); toast('Copie PDF téléchargée') }
+  catch (e) { console.error(e); toast('PDF impossible : ' + frErr(e.message || String(e))) }
+  finally { b.disabled = false; b.textContent = t }
+};
+const vPol16 = vPol;
+vPol = function () {
+  let h = vPol16();
+  if (S.polCur && S.pol && S.pol.sent && S.fiches[S.polCur]) {
+    h = h.replace('<div class="row" style="justify-content:center"><button class="btn p" data-a="polback">', `<div class="polcopie"><b>Voulez-vous une copie de votre fiche ?</b><span>PDF avec vos cotes, vos commentaires et votre signature, pour vos dossiers.</span><button class="btn au" data-a="polpdf">Télécharger une copie (PDF)</button></div><div class="row" style="justify-content:center"><button class="btn p" data-a="polback">`)
+      .replace(/<button class="btn" data-a="polreset">[^<]*<\/button>/, '').replace(/<p class="mut" style="font-size:13px;margin-top:14px">Passez à[^<]*<\/p>/, '')
+      .replace('L’enseignante et la coordination l’ont reçue avec son PDF.', 'L’enseignant(e) et la coordination l’ont reçue.');
+  }
+  return h;
+};
+
+// ── 2. Lettres des références modifiables (nouvelles références seulement) ──
+const vPar16 = vPar;
+vPar = function () {
+  const h = vPar16();
+  return h.replace(/<label class="f">Lettres des références<input class="in" value="([^"]*)" disabled><\/label>/, (m, v) => `<label class="f">Lettres des références <span class="mut" style="font-weight:400;font-size:12px">(nouvelles références seulement)</span><span class="row" style="gap:8px;flex-wrap:nowrap"><input class="in" id="sigle" value="${v}" maxlength="5" style="text-transform:uppercase;font-weight:700;letter-spacing:.06em"><button class="btn sm" data-a="sigleok">Changer</button></span></label>`);
+};
+LIVE.sigleok = () => {
+  const a = ($('#sigle')?.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!/^[A-Z0-9]{2,5}$/.test(a)) return toast('Inscrivez de 2 à 5 lettres ou chiffres');
+  if (a === S.params.prefix) return toast('Ce sont déjà les lettres utilisées');
+  ui.modal = confirmBox('Changer les lettres des références ?', `Les <b>nouveaux</b> étudiant(e)s recevront des références comme <b>${esc(a)}-K7QD2</b>. Les références déjà attribuées (<b>${esc(S.params.prefix || '')}-…</b>) ne changent pas, pour que les fiches existantes restent liées.`, `data-a="sigleokgo" data-v="${a}"`, 'Changer les lettres'); render();
+};
+LIVE.sigleokgo = async b => { const a = await Q(sb.rpc('changer_sigle', { p_acro: b.dataset.v })); S.params.prefix = a; if (DB.etab) DB.etab.acro = a; ui.modal = null; toast('Lettres des références : ' + a); render() };
+
+// ── 3. Enseignant : la cohorte, ce sont « vos stagiaires » ──
+const vMes16 = vMes;
+vMes = function () { const h = vMes16(); return S.role === 'ens' ? h.replace('Moyennes de tous les étudiant(e)s évalué(e)s', 'Moyennes de vos stagiaires évalué(e)s').replace('Analyse de la cohorte', 'Analyse de vos stagiaires') : h };
+
+['polpdf', 'sigleok', 'sigleokgo'].forEach(k => { const f = LIVE[k]; const g = function () { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r }; g.__verrou = true; LIVE[k] = g });
+window.__rvRender = () => render();
+
 }
