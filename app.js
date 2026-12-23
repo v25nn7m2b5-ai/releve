@@ -4149,24 +4149,25 @@ const p20 = v => Math.round(v * 100);
 function recoPeda20() {
   const D = cohorte(); if (!D.L.length) return '';
   const faibles = c => { let n = 0, f = 0; D.L.forEach(x => { const co = coteOf(x.f.cot[c.id]); if (!co || co.v == null) return; n++; if (co.k === 'I' || co.k === 'A') f++ }); return { n, f } };
-  const cand = D.crit.filter(x => x.m != null).map(x => { const w = faibles(x.c); return { ...x, ...w, part: w.n ? w.f / w.n : 0, prio: (0.85 - x.m) + (w.n ? w.f / w.n : 0) * 0.5 } })
-    .filter(x => x.m < 0.8 || x.part >= 0.25).sort((a, b) => b.prio - a.prio).slice(0, 5);
+  const enrich = x => { const w = faibles(x.c); return { ...x, ...w, part: w.n ? w.f / w.n : 0 } };
+  const parSav = SECTIONS.map(se => ({ se, m: cMoy(D.sec(se.id)), L: D.crit.filter(x => x.m != null && x.sid === se.id).map(enrich).sort((u, v) => u.m - v.m || v.part - u.part).slice(0, 3) })).filter(g => g.L.length);
+  const cand = parSav.flatMap(g => g.L);
   const secs = SECTIONS.map(se => ({ se, m: cMoy(D.sec(se.id)) })).filter(x => x.m != null && x.m < 0.75);
   const suivi = D.L.map(x => ({ x, n: CRIT.filter(c => { const co = coteOf(x.f.cot[c.id]); return co && (co.k === 'I' || co.k === 'A') }).length })).filter(y => y.n >= 3).sort((a, b) => b.n - a.n);
   const moy = cMoy(D.g), svcs = SVC.map(v => { const xs = D.L.filter(x => x.s.svc === v.id).map(x => x.r.p); return { v, n: xs.length, m: cMoy(xs) } }).filter(x => x.n >= 3 && x.m != null && moy - x.m >= 0.1);
   const li = [];
-  cand.forEach(x => li.push(`<div class="rpi"><div class="rph"><span class="rpn">${CRIT.indexOf(x.c) + 1}</span><b>${esc(x.c.nom)}</b><span class="rpm ${x.m < 0.75 ? 'bas' : ''}"><b>${p20(x.m)}&nbsp;%</b><small>moyenne</small></span></div>
-    <p class="mut rpd">Sur ${x.n} étudiant(e)s coté(e)s : ${['I', 'A', 'B'].filter(k => x.dist[k]).map(k => x.dist[k] + ' « ' + coteOf(k).l + ' »').join(', ') || 'aucune cote faible'}</p><p class="rpt">${esc(RECO20[x.c.id] || 'Prévoir une activité ciblée sur ce critère avant le prochain stage.')}</p></div>`));
+  const carte = x => `<div class="rpi"><div class="rph"><span class="rpn">${CRIT.indexOf(x.c) + 1}</span><b>${esc(x.c.nom)}</b><span class="rpm ${x.m < 0.75 ? 'bas' : ''}"><b>${p20(x.m)}&nbsp;%</b><small>moyenne</small></span></div>
+    <p class="mut rpd">Sur ${x.n} étudiant(e)s coté(e)s : ${['I', 'A', 'B'].filter(k => x.dist[k]).map(k => x.dist[k] + ' « ' + coteOf(k).l + ' »').join(', ') || 'aucune cote faible'}</p><p class="rpt">${esc(RECO20[x.c.id] || 'Prévoir une activité ciblée sur ce critère avant le prochain stage.')}</p></div>`;
   const glob = [];
   secs.forEach(x => glob.push(`<li><b>${esc(x.se.nom)}</b> sous le seuil « Bon » (moyenne ${p20(x.m)} %) : prévoir un bloc de cours ou un atelier de révision consacré à ce savoir avant le prochain stage.</li>`));
   if (suivi.length) glob.push(`<li><b>Suivi individuel suggéré</b> pour ${suivi.length} étudiant(e)${suivi.length > 1 ? 's' : ''} ayant au moins 3 critères « À améliorer » ou « Insuffisant » : ${suivi.slice(0, 8).map(y => `<button class="lnk" data-a="open" data-r="${y.x.s.ref}">${esc(y.x.s.nom)}</button> (${y.n})`).join(', ')}${suivi.length > 8 ? '…' : ''}. Une rencontre avec l’enseignant(e) responsable permettrait d’établir un plan d’amélioration.</li>`);
   svcs.forEach(x => glob.push(`<li>Les étudiant(e)s du <b>${esc(x.v.court || x.v.nom)}</b> ont une moyenne de ${p20(x.m)} %, soit ${p20(moy - x.m)} points sous la cohorte : vérifier avec ce milieu les attentes et la préparation des stagiaires (la différence peut aussi venir d’une façon de coter plus exigeante).</li>`));
   const peu = D.L.length < 5 ? `<p class="mut" style="font-size:12.5px;margin:6px 0 0">Seulement ${D.L.length} fiche${D.L.length > 1 ? 's' : ''} reçue${D.L.length > 1 ? 's' : ''} : ces recommandations sont indicatives et se préciseront avec les prochaines fiches.</p>` : '';
-  const corps = li.length || glob.length
-    ? `${li.length ? `<h4 class="rp4">Critères à travailler en priorité</h4><div class="rpg">${li.join('')}</div>` : ''}${glob.length ? `<h4 class="rp4">Pistes d’ensemble</h4><ul class="rpu">${glob.join('')}</ul>` : ''}`
+  const corps = cand.length || glob.length
+    ? `${parSav.map(g => `<h4 class="rp4" style="color:${WCOL[g.se.id] ? WCOL[g.se.id][1] : 'var(--mut)'}">${esc(g.se.nom)} · les 3 critères les plus faibles${g.m != null ? ` <span class="mut" style="text-transform:none;letter-spacing:0;font-weight:600">(moyenne du savoir : ${p20(g.m)} %)</span>` : ''}</h4><div class="rpg">${g.L.map(carte).join('')}</div>`).join('')}${glob.length ? `<h4 class="rp4">Pistes d’ensemble</h4><ul class="rpu">${glob.join('')}</ul>` : ''}`
     : `<p style="margin:10px 0 0">Aucun critère n’est sous le seuil « Bon » : la cohorte répond bien aux attentes. Pour aller plus loin, misez sur des activités d’enrichissement (études de cas complexes, retour réflexif après le stage).</p>`;
   return `<div class="card c12 coh recop"><div class="row" style="flex-wrap:wrap;gap:8px"><h3>${ic('spark')} Recommandations pédagogiques</h3><span class="sp"></span><span class="mut" style="font-size:12.5px">Calculées par Relève à partir des ${D.L.length} fiche${D.L.length > 1 ? 's' : ''} reçue${D.L.length > 1 ? 's' : ''} · aucune IA externe</span></div>
-   <p class="mut" style="margin:4px 0 0;font-size:13.5px">Critères dont la moyenne est sous 80 % ou dont au moins le quart des étudiant(e)s ont reçu « À améliorer » ou « Insuffisant », classés par priorité.</p>${peu}${corps}</div>`;
+   <p class="mut" style="margin:4px 0 0;font-size:13.5px">Pour chacun des trois savoirs, les 3 critères les moins bien réussis par la cohorte, avec une activité à mettre en place en classe.</p>${peu}${corps}</div>`;
 }
 { const vc20 = vCohorte; vCohorte = function () {
   const h = vc20.apply(this, arguments);
