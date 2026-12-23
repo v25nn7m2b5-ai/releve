@@ -3168,7 +3168,7 @@ const G_COORD = [
     'Inscrivez le <b>responsable des stages</b> et son <b>courriel</b> : c’est à cette adresse que partira le lien des fiches.',
     'Touchez la pastille « N stagiaires » pour voir la liste des stagiaires du service et leurs quarts faits / prévus.',
     '<b>Avis des policiers moniteurs</b> (au bas de l’onglet) : résumé du sondage anonyme rempli après l’envoi des fiches (clarté de la fiche sur 5, temps médian, suggestions).'] },
-  { id: 'g-etu', t: 'Liste des étudiant(e)s et import automatique', img: '05_import', s: [
+  { id: 'g-etu', t: 'Liste des étudiant(e)s et import automatique', img: '27_etu', s: [
     'Touchez <b>« Importer et placer automatiquement »</b> (bouton doré) et déposez les horaires reçus : Excel, Word (<b>.docx et ancien .doc</b>), PDF (même numérisé) ou photo. Tout est lu <b>dans votre navigateur</b> (loi 25).',
     'Relève reconnaît les noms, le service, le poste SQ et chaque quart, puis fait des contre-vérifications : année, jour de la semaine, durée, chevauchements, repos, doublons, comparaison avec l’horaire existant.',
     '<b>Fiches du SPVQ :</b> le Service de police de la Ville de Québec est reconnu même si son nom n’apparaît que dans le logo, et chaque fiche donne exactement ses <b>4 quarts</b> (2 jours et 2 nuits).',
@@ -3230,12 +3230,21 @@ const G_COORD = [
     '<b>Évolution d’une session à l’autre :</b> Relève conserve à chaque session un bilan <b>anonyme</b> (moyennes seulement). Dès la session suivante, chaque critère et chaque savoir affichent leur écart (▲ ou ▼, en points) : vous voyez si les activités mises en place ont porté fruit.'] },
   { id: 'g-auto', t: 'Autoévaluation de l’étudiant(e)', img: '24_auto', s: [
     'Dans <b>Liste des étudiant(e)s</b>, touchez le <b>pictogramme Autoévaluation</b> (planchette avec un visage, à gauche de « Retirer » ; son nom s’affiche au survol) sur la ligne de l’étudiant(e), ou « Autoévaluation » dans une fiche reçue, puis <b>« Créer le lien d’autoévaluation »</b>.',
-    '<b>Pour tout le groupe d’un coup :</b> touchez <b>« Autoévaluations (cartes QR) »</b> (à côté de « Photos »), choisissez le groupe, puis « Créer … liens et imprimer les cartes ». Relève imprime une carte par étudiant(e) (photo, prénom, nom, code QR personnel), 9 par page, à découper et à remettre en classe : aucun courriel ni MIO à envoyer. Détruisez les cartes non remises.',
+    '<b>Pour tout le groupe d’un coup</b>, utilisez plutôt les <b>cartes QR</b> (section suivante) : aucun courriel ni MIO à envoyer.',
     'Le lien personnel (valide 60 jours) s’affiche <b>une seule fois</b> : copiez-le, préparez un courriel ou faites scanner le code QR. Transmettez-le par MIO, Teams ou courriel.',
     'L’étudiant(e) se cote sur les mêmes critères que le policier, sur cellulaire ou ordinateur, sans compte. Ses réponses s’enregistrent au fur et à mesure ; une fois transmise, l’autoévaluation est verrouillée (« Rouvrir » au besoin).',
     'Dans la fiche reçue, la section <b>« Autoévaluation de l’étudiant(e) comparée à la fiche »</b> présente, critère par critère, la cote de l’étudiant(e), celle du policier et l’écart : <b>se surestime</b>, <b>se sous-estime</b> (15 points ou plus) ou <b>cohérent</b>. Idéal pour la rencontre de rétroaction.',
     'Sur le pictogramme, une <b>pastille verte ✓</b> indique une autoévaluation transmise et une <b>pastille orange</b> un lien envoyé, en attente.',
     '<b>Lien perdu ?</b> « Créer un nouveau lien » : l’ancien cesse de fonctionner, les réponses déjà entrées sont conservées. <b>Demande à annuler ?</b> « Annuler la demande » (avec confirmation) : le lien est désactivé et les réponses sont effacées. Pour recommencer à zéro, annulez puis créez un nouveau lien.'] },
+  { id: 'g-cartes', t: 'Autoévaluation en classe : cartes QR à imprimer', img: '26_cartes', s: [
+    'Dans <b>Liste des étudiant(e)s</b>, touchez <b>« Autoévaluations (cartes QR) »</b> (à côté de « Photos »).',
+    'Choisissez le <b>groupe</b> (ou tous les groupes). La fenêtre indique combien d’étudiant(e)s n’ont pas de lien, combien ont un lien en attente et combien ont déjà transmis (ceux-ci sont exclus).',
+    'Au besoin, cochez <b>« Inclure aussi les étudiant(e)s qui ont déjà un lien »</b> : un nouveau lien est créé, l’ancien cesse de fonctionner et les réponses déjà entrées sont conservées.',
+    'Touchez <b>« Créer … liens et imprimer les cartes »</b>, puis choisissez votre imprimante ou <b>« Enregistrer en PDF »</b>.',
+    'Chaque carte porte la <b>photo</b> de l’étudiant(e) (ou ses initiales), son prénom, son nom, son groupe et son <b>code QR personnel</b> (valide 60 jours). Il y a 9 cartes par page, avec des pointillés pour découper.',
+    'Remettez chaque carte <b>en main propre</b> en classe : l’étudiant(e) scanne son code avec son cellulaire, se cote sur chaque critère et touche « Transmettre ». Détruisez les cartes non remises.',
+    '<b>Carte perdue ?</b> Touchez le pictogramme Autoévaluation de l’étudiant(e), puis « Créer un nouveau lien ». <b>Demande à annuler ?</b> « Annuler la demande » au même endroit.',
+    'Les pastilles du pictogramme se mettent à jour d’elles-mêmes : orange tant que l’autoévaluation est en attente, verte ✓ dès qu’elle est transmise.'] },
   { id: 'g-finses', t: 'Fin de session : rapport, revue des accès, dossier loi 25', img: '25_fin', s: [
     '<b>« Rapport de fin de session (PDF) »</b> (Tableau de bord, en haut à droite) : synthèse <b>anonymisée</b> pour le département ou la direction : taux de réponse, résultats par savoir et évolution depuis la session précédente, critères prioritaires, résultats par service (à partir de 3 fiches), qualité des fiches et avis des policiers.',
     '<b>Revue des accès :</b> en fin de session, un bandeau vous invite à la faire. Dans <b>Enseignant(e)s</b>, désactivez les comptes qui ne doivent plus avoir accès, puis touchez <b>« Je confirme la revue »</b> : la date est conservée et la confirmation inscrite au journal.',
@@ -3252,7 +3261,7 @@ const G_ENS = [
     'Mot de passe oublié ? Sur l’écran de connexion, touchez « Mot de passe oublié », puis « Envoyer une demande à la coordination ». Vous recevrez un code par courriel.',
     'Après une connexion complète, activez <b>Face ID</b> (ou Touch ID, Windows Hello) avec le bandeau proposé : les connexions suivantes sur cet appareil se font d’un seul geste.',
     'Dans l’Horaire, touchez un nom ou une date pour garder la ligne ou la colonne en surbrillance ; les pastilles donnent le nombre de quarts.',
-    '<b>Autoévaluation :</b> dans une fiche reçue, touchez « Autoévaluation » pour créer le lien personnel de l’étudiant(e), puis comparez ses cotes à celles du policier.',
+    '<b>Autoévaluation :</b> dans une fiche reçue, touchez « Autoévaluation » pour créer le lien personnel de l’étudiant(e), puis comparez ses cotes à celles du policier. Pour tout votre groupe d’un coup, imprimez les <b>cartes QR</b> (Liste des étudiant(e)s › « Autoévaluations (cartes QR) ») et remettez-les en classe.',
     'Exportez l’horaire de vos stagiaires vers votre calendrier (Horaire › « Exporter vers mon calendrier (.ics) ») et activez les notifications dans Paramètres.'] }
 ];
 const G_POL = [
