@@ -4234,4 +4234,17 @@ function gspy20() {
 addEventListener('scroll', () => { if (gspyT20) return; gspyT20 = requestAnimationFrame(() => { gspyT20 = 0; gspy20() }) }, { passive: true, capture: true });
 { const r22 = render; render = function () { const o = r22.apply(this, arguments); if (S.view === 'guide') requestAnimationFrame(gspy20); return o } }
 
+// ══════════ Distance aussi pour les services sans poste (ex. SPVQ, Lévis) ══════════
+const kmTxt20 = v => { if (!v || v.id === 'SQ') return ''; const k = kmSvc(v.nom); return k >= 0 && k < 9998 ? Math.round(k) + ' km' : '' };
+{ const ve21 = vEtu; vEtu = function () {
+  let h = ve21.apply(this, arguments);
+  SVC.forEach(v => { const k = kmTxt20(v); if (!k) return; const re = new RegExp('(<option value="' + v.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"[^>]*>)' + esc(v.court).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</option>', 'g'); h = h.replace(re, `$1${esc(v.court)} · ${k}</option>`) });
+  return h;
+} }
+{ const vs20 = vSvc; vSvc = function () {
+  let h = vs20.apply(this, arguments);
+  SVC.forEach(v => { const k = kmTxt20(v); if (!k) return; h = h.replace(`<h3>${esc(v.nom)}</h3>`, `<h3>${esc(v.nom)}</h3><span class="kmsvc" title="Distance de votre établissement">${k}</span>`) });
+  return h;
+} }
+
 }
