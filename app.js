@@ -3843,4 +3843,11 @@ LIVE.pklogin = async () => {
 };
 ['waonok', 'pklogin'].forEach(k => { const f = LIVE[k]; const g = function () { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r }; g.__verrou = true; LIVE[k] = g });
 
+// ── Suppression d'un lien : fonction serveur dédiée (message clair si la session a expiré) ──
+LIVE.revlien = async b => {
+  await Q(sb.rpc('revoquer_lien', { p_lien: b.dataset.i }));
+  if (S.lv && S.lv.tok) delete S.lv.tok[b.dataset.k];
+  toast('Lien supprimé : il ne s’ouvre plus'); await reload();
+};
+
 }
