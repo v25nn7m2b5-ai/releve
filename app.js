@@ -3147,7 +3147,8 @@ const G_COORD = [
     'Le <b>Tableau de bord</b> résume la session : fiches reçues, liens en attente, résultat moyen, dossiers incomplets et la carte « À faire maintenant ».',
     'Le graphique « en direct » et l’« Analyse de la cohorte » se mettent à jour seuls toutes les 30 secondes : inutile de recharger la page.',
     'La carte <b>« Liens en attente »</b> est cliquable (« Voir › ») : elle affiche les liens envoyés dont la fiche n’est pas encore revenue, et permet de <b>supprimer</b> un lien (il cesse aussitôt de fonctionner).',
-    'Astuce : sur cellulaire, ajoutez Relève à l’écran d’accueil (Safari : Partager → « Sur l’écran d’accueil ») pour l’ouvrir comme une application. Le menu principal défile alors avec la page.'] },
+    'Astuce : sur cellulaire, ajoutez Relève à l’écran d’accueil (Safari : Partager → « Sur l’écran d’accueil ») pour l’ouvrir comme une application. Le menu principal défile alors avec la page.',
+    '<b>Accessibilité :</b> Relève se parcourt entièrement au clavier (Tab, Entrée, Échap pour fermer une fenêtre), avec un lien « Aller au contenu principal », un contour jaune bien visible sur l’élément actif et des messages lus par les lecteurs d’écran. Si l’appareil demande de réduire les animations, les gyrophares et effets s’arrêtent.'] },
   { id: 'g-faceid', t: 'Face ID, Touch ID ou Windows Hello', img: '23_connexion', s: [
     'Après une connexion complète (mot de passe <b>et</b> code à 6 chiffres), une fenêtre propose <b>« Activer Face ID »</b> (ou Touch ID, Windows Hello selon l’appareil). Touchez-le et confirmez avec votre visage ou votre empreinte.',
     'Aux connexions suivantes, sur <b>cet appareil</b>, touchez <b>« Se connecter avec Face ID »</b> : un seul geste remplace le mot de passe et le code. Le bouton n’apparaît que sur un appareil où Face ID a déjà été activé (son nom s’adapte : Face ID, Touch ID, Windows Hello ou « clé d’accès »).',
@@ -3165,7 +3166,8 @@ const G_COORD = [
     'Les postes de la Sûreté du Québec sont triés du plus proche au plus loin de votre établissement, avec leur courriel déjà inscrit.',
     'Ajoutez un autre service avec <b>« + Ajouter un service de police »</b> (logo choisi dans la bibliothèque ou téléversé).',
     'Inscrivez le <b>responsable des stages</b> et son <b>courriel</b> : c’est à cette adresse que partira le lien des fiches.',
-    'Touchez la pastille « N stagiaires » pour voir la liste des stagiaires du service et leurs quarts faits / prévus.'] },
+    'Touchez la pastille « N stagiaires » pour voir la liste des stagiaires du service et leurs quarts faits / prévus.',
+    '<b>Avis des policiers moniteurs</b> (au bas de l’onglet) : résumé du sondage anonyme rempli après l’envoi des fiches (clarté de la fiche sur 5, temps médian, suggestions).'] },
   { id: 'g-etu', t: 'Liste des étudiant(e)s et import automatique', img: '05_import', s: [
     'Touchez <b>« Importer et placer automatiquement »</b> (bouton doré) et déposez les horaires reçus : Excel, Word (<b>.docx et ancien .doc</b>), PDF (même numérisé) ou photo. Tout est lu <b>dans votre navigateur</b> (loi 25).',
     'Relève reconnaît les noms, le service, le poste SQ et chaque quart, puis fait des contre-vérifications : année, jour de la semaine, durée, chevauchements, repos, doublons, comparaison avec l’horaire existant.',
@@ -3190,7 +3192,8 @@ const G_COORD = [
     'Si des quarts tombent hors de la période choisie, l’affichage s’élargit tout seul pour n’en cacher aucun.',
     '<b>Touchez le nom</b> d’un(e) étudiant(e) : sa ligne reste en surbrillance, même en défilant vers la droite. <b>Touchez une date</b> : sa colonne reste en surbrillance. Touchez de nouveau pour retirer. La case au croisement est plus foncée.',
     '<b>Totaux :</b> la pastille sous chaque date donne le nombre de quarts de la journée ; celle à droite du nom donne le nombre de quarts de l’étudiant(e) ; « Total des quarts » donne le total de la période. Au survol, le détail par type s’affiche (ex. « 4 soir · 4 nuit »).',
-    'La barre de défilement horizontale reste toujours accessible au bas du tableau, et l’horaire ne bouge plus seul pendant que vous le consultez.'] },
+    'La barre de défilement horizontale reste toujours accessible au bas du tableau, et l’horaire ne bouge plus seul pendant que vous le consultez.',
+    '<b>« Exporter vers mon calendrier (.ics) »</b> crée un fichier à ouvrir dans Outlook, Google Agenda ou le calendrier du cellulaire. Par défaut, chaque événement indique seulement la <b>référence</b> de l’étudiant(e), le service et l’heure (prénom facultatif). Si l’horaire change, exportez de nouveau.'] },
   { id: 'g-heure', t: 'Choisir une heure', img: '09_heure', s: [
     'Touchez un champ d’heure : deux <b>roulettes</b> (heures et minutes, par 5 minutes) s’ouvrent. Faites-les tourner ou touchez une valeur.',
     'Les <b>raccourcis</b> (7 h, 15 h, 19 h, 23 h 15…) remplissent l’heure d’un seul geste. Touchez « OK » pour confirmer.'] },
@@ -3205,7 +3208,9 @@ const G_COORD = [
     '<b>« Télécharger toutes ces fiches »</b> enregistre tous les PDF dans le dossier « Cégep … Session hiver 2027 » (ou un fichier .zip selon le navigateur).',
     'Plusieurs policiers peuvent évaluer le même stagiaire : le résultat combiné est pondéré par le nombre de quarts évalués.',
     '<b>Supprimer une fiche reçue</b> (coordination) : touchez <b>« Supprimer cette fiche »</b> sur sa ligne, téléchargez le PDF au besoin, puis tapez le nom de l’étudiant(e) pour confirmer. L’étudiant(e), son horaire et le lien du poste sont conservés ; le policier peut remplir une nouvelle fiche à partir de zéro. L’enseignant(e) ne voit plus la fiche.',
-    '<b>Erreur ?</b> Touchez <b>« Annuler »</b> dans le message qui s’affiche (15 secondes), ou <b>« Restaurer »</b> dans la section « Fiches supprimées » au bas de l’onglet, pendant 30 jours.'] },
+    '<b>Erreur ?</b> Touchez <b>« Annuler »</b> dans le message qui s’affiche (15 secondes), ou <b>« Restaurer »</b> dans la section « Fiches supprimées » au bas de l’onglet, pendant 30 jours.',
+    '<b>Code QR de vérification :</b> chaque PDF de fiche porte un code QR. Scanné avec un cellulaire, il confirme si le document est <b>authentique</b> et n’a pas été modifié depuis sa transmission, sans afficher aucune donnée personnelle.',
+    '<b>Fiches à vérifier :</b> un encadré orangé signale les fiches où toutes les cotes sont identiques, où « Insuffisant » n’est pas expliqué par un commentaire, ou qui ont été remplies en moins de 4 minutes. Ce n’est pas un jugement : vérifiez avec le policier au besoin.'] },
   { id: 'g-fiche', t: 'Lire une fiche, l’imprimer, la rouvrir', img: '12_fiche', s: [
     'Touchez « Ouvrir » : onglet <b>Tableau de bord</b> (anneaux, barres, profil des 23 critères), onglet <b>Fiche</b>, onglet <b>Journal des changements</b>.',
     '« Imprimer » produit une mise en page A4 soignée ; « Télécharger le PDF » enregistre le fichier.',
@@ -3214,15 +3219,29 @@ const G_COORD = [
     'Le journal indique qui a fait quoi et quand. « Exporter » produit un fichier Excel.',
     'Touchez <b>« Protections en place »</b> : version simple et version détaillée pour un service informatique (TI).',
     '« Protections en place » présente aussi, en bref et pour les TI, toutes les mesures qui protègent les photos des étudiant(e)s (accès restreint, anti-copie, floutage, filigrane quasi invisible, résolution réduite, impression).',
-    'Les cartes du haut résument les liens actifs, la double authentification (exigée) et les comptes. L’activation de Face ID, la suppression des liens et la suppression ou la restauration des fiches sont inscrites au journal.'] },
+    'Les cartes du haut résument les liens actifs, la double authentification (exigée) et les comptes. L’activation de Face ID, la suppression des liens et la suppression ou la restauration des fiches sont inscrites au journal.',
+    '<b>« Dossier loi 25 »</b> (coordination) produit un document prêt à remettre à la personne responsable de la protection des renseignements personnels : finalités, inventaire des renseignements avec les nombres réels, hébergement, mesures de sécurité, analyse des risques (EFVP), conservation et registre des incidents. Touchez « Imprimer / PDF ».',
+    'Le journal inscrit aussi chaque <b>consultation de photo agrandie</b> (par le personnel ou un policier) et chaque <b>connexion depuis un nouvel appareil</b> ; un message vous en avise à l’écran.'] },
   { id: 'g-reco', t: 'Recommandations pédagogiques', img: '22_reco', s: [
     'Au <b>Tableau de bord</b>, sous l’analyse de la cohorte, Relève présente pour <b>chacun des trois savoirs</b> (savoir-être, savoir-faire, savoir) les <b>3 critères les moins bien réussis</b> par l’ensemble des étudiant(e)s.',
     'Chaque critère indique sa moyenne, la répartition des cotes faibles et une <b>activité concrète à mettre en place en classe</b>.',
     '<b>Pistes d’ensemble</b> : savoir sous le seuil « Bon », étudiant(e)s à suivre individuellement (3 critères faibles ou plus, nom cliquable) et service de police nettement sous la moyenne.',
-    'Calculées par Relève à partir des fiches reçues, sans IA externe. Réservées à la coordination.'] },
+    'Calculées par Relève à partir des fiches reçues, sans IA externe. Réservées à la coordination.',
+    '<b>Évolution d’une session à l’autre :</b> Relève conserve à chaque session un bilan <b>anonyme</b> (moyennes seulement). Dès la session suivante, chaque critère et chaque savoir affichent leur écart (▲ ou ▼, en points) : vous voyez si les activités mises en place ont porté fruit.'] },
+  { id: 'g-auto', t: 'Autoévaluation de l’étudiant(e)', img: '24_auto', s: [
+    'Dans <b>Liste des étudiant(e)s</b>, touchez <b>« Autoéval. »</b> sur la ligne de l’étudiant(e) (ou « Autoévaluation » dans une fiche reçue), puis <b>« Créer le lien d’autoévaluation »</b>.',
+    'Le lien personnel (valide 60 jours) s’affiche <b>une seule fois</b> : copiez-le, préparez un courriel ou faites scanner le code QR. Transmettez-le par MIO, Teams ou courriel.',
+    'L’étudiant(e) se cote sur les mêmes critères que le policier, sur cellulaire ou ordinateur, sans compte. Ses réponses s’enregistrent au fur et à mesure ; une fois transmise, l’autoévaluation est verrouillée (« Rouvrir » au besoin).',
+    'Dans la fiche reçue, la section <b>« Autoévaluation de l’étudiant(e) comparée à la fiche »</b> présente, critère par critère, la cote de l’étudiant(e), celle du policier et l’écart : <b>se surestime</b>, <b>se sous-estime</b> (15 points ou plus) ou <b>cohérent</b>. Idéal pour la rencontre de rétroaction.',
+    'Sur la ligne de l’étudiant(e), « ✓ Autoéval. » indique une autoévaluation transmise, « • Autoéval. » un lien en attente.'] },
+  { id: 'g-finses', t: 'Fin de session : rapport, revue des accès, dossier loi 25', img: '25_fin', s: [
+    '<b>« Rapport de fin de session (PDF) »</b> (Tableau de bord, en haut à droite) : synthèse <b>anonymisée</b> pour le département ou la direction : taux de réponse, résultats par savoir et évolution depuis la session précédente, critères prioritaires, résultats par service (à partir de 3 fiches), qualité des fiches et avis des policiers.',
+    '<b>Revue des accès :</b> en fin de session, un bandeau vous invite à la faire. Dans <b>Enseignant(e)s</b>, désactivez les comptes qui ne doivent plus avoir accès, puis touchez <b>« Je confirme la revue »</b> : la date est conservée et la confirmation inscrite au journal.',
+    '<b>Dossier loi 25 :</b> dans <b>Sécurité et journal d’activités</b>, touchez « Dossier loi 25 », vérifiez les éléments « à compléter », puis « Imprimer / PDF » et remettez-le à la personne responsable de la protection des renseignements personnels du cégep.'] },
   { id: 'g-par', t: 'Paramètres et réglages', img: '14_par', s: [
     'Barème des cotes, critères et pondérations (total de 100), logos, nom de l’établissement et durée de validité des liens.',
-    '<b>Conservation des fiches archivées :</b> de « Jamais » à 12 mois. Après ce délai, les fiches sont supprimées automatiquement ; un avis apparaît 30 jours avant pour la coordination et l’enseignant(e).'] }
+    '<b>Conservation des fiches archivées :</b> de « Jamais » à 12 mois. Après ce délai, les fiches sont supprimées automatiquement ; un avis apparaît 30 jours avant pour la coordination et l’enseignant(e).',
+    '<b>Notifications sur cet appareil :</b> activez l’interrupteur pour être avisé(e) dès qu’une fiche est transmise (et, pour la coordination, quand des liens expirent dans moins de 3 jours). Le nombre de fiches non lues s’affiche sur l’icône de Relève installée. Sur iPhone, ajoutez d’abord Relève à l’écran d’accueil.'] }
 ];
 const G_ENS = [
   { id: 'g-e1', t: 'Pour les enseignant(e)s', img: '11_fic', s: [
@@ -3230,7 +3249,9 @@ const G_ENS = [
     'Téléchargez une fiche ou toutes vos fiches en PDF depuis « Fiches reçues ».',
     'Mot de passe oublié ? Sur l’écran de connexion, touchez « Mot de passe oublié », puis « Envoyer une demande à la coordination ». Vous recevrez un code par courriel.',
     'Après une connexion complète, activez <b>Face ID</b> (ou Touch ID, Windows Hello) avec le bandeau proposé : les connexions suivantes sur cet appareil se font d’un seul geste.',
-    'Dans l’Horaire, touchez un nom ou une date pour garder la ligne ou la colonne en surbrillance ; les pastilles donnent le nombre de quarts.'] }
+    'Dans l’Horaire, touchez un nom ou une date pour garder la ligne ou la colonne en surbrillance ; les pastilles donnent le nombre de quarts.',
+    '<b>Autoévaluation :</b> dans une fiche reçue, touchez « Autoévaluation » pour créer le lien personnel de l’étudiant(e), puis comparez ses cotes à celles du policier.',
+    'Exportez l’horaire de vos stagiaires vers votre calendrier (Horaire › « Exporter vers mon calendrier (.ics) ») et activez les notifications dans Paramètres.'] }
 ];
 const G_POL = [
   { id: 'g-p1', t: 'Le policier : ouvrir le lien', img: '15_pol_liste2', mob: true, s: [
@@ -3245,7 +3266,9 @@ const G_POL = [
     'Il cote les 23 critères (les critères oubliés sont encadrés en rouge), écrit ses commentaires, voit le portrait de l’étudiant(e), signe et transmet. La fiche est alors verrouillée.',
     '<b>Dernière étape obligatoire :</b> toucher <b>« ✉ Envoyer au responsable de stage »</b>. La fiche est jointe au courriel en PDF (fenêtre de partage : choisir Mail ou Outlook). Sur un ordinateur qui ne permet pas le partage, le PDF est téléchargé et le courriel s’ouvre déjà adressé : il reste à y glisser le fichier.',
     'La fiche envoyée au responsable ne contient <b>aucun résultat chiffré</b> (seulement les cotes, les commentaires et la signature) et la photo de l’étudiant(e) est remplacée par une silhouette. Seuls l’enseignant(e) et la coordination voient les résultats chiffrés et la photo.',
-    'Tant que la fiche n’est pas envoyée au responsable, Relève empêche de revenir à la liste des stagiaires sans répondre « Envoyer maintenant » ou « Je l’ai déjà envoyée ».'] }
+    'Tant que la fiche n’est pas envoyée au responsable, Relève empêche de revenir à la liste des stagiaires sans répondre « Envoyer maintenant » ou « Je l’ai déjà envoyée ».',
+    '<b>Pas de réseau ?</b> Le policier peut continuer : la fiche est conservée sur son appareil et <b>transmise automatiquement</b> dès le retour du signal (un bandeau l’indique ; il suffit de garder la page ouverte). La copie locale est effacée dès l’envoi.',
+    'Après l’envoi, un <b>sondage anonyme</b> de 3 questions (30 secondes) lui est proposé ; il peut le refuser. La copie PDF qu’il envoie porte aussi le code QR de vérification.'] }
 ];
 function gSection(x, i) {
   return `<section class="gsec" id="${x.id}"><div class="gsh"><span class="gnum">${i}</span><h2>${x.t}</h2></div><div class="gbody${x.mob ? ' mob' : ''}"><ol class="gsteps">${x.s.map(s => `<li>${s}</li>`).join('')}</ol><figure class="gfig"><img loading="lazy" src="guide-${x.img}.jpg" alt="Capture d’écran : ${esc(x.t.replace(/<[^>]+>/g, ''))}"></figure></div></section>`;
@@ -4322,5 +4345,606 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => { if (e.target.id === 'lpwok') { const b = document.getElementById('lsignbtn'); if (b) b.disabled = !e.target.checked } }, true);
 SEC_SIMPLE.push(['Mot de passe propre à Relève', 'À la création du compte, un avertissement bien visible rappelle de ne pas réutiliser le mot de passe du cégep (Omnivox, Teams, courriel). La personne doit cocher une case confirmant que son mot de passe est différent ; le bouton « Créer mon compte » reste inactif sans cette confirmation. Un mot de passe contenant « cégep » ou le nom d’utilisateur du courriel est refusé. Le courriel d’invitation le rappelle aussi.']);
 SEC_TI.push(['Politique de mot de passe à l’inscription', 'Minimum 12 caractères avec majuscule, minuscule et chiffre, validé en direct (liste de critères, aria-live) et au moment de l’envoi. Refus si le mot de passe normalisé (minuscules, sans accents) contient « cegep » ou la partie locale du courriel (4 caractères ou plus). Case de confirmation obligatoire (bouton désactivé tant qu’elle n’est pas cochée). Relève ne connaît pas et ne peut pas comparer le mot de passe du cégep : la séparation repose sur ces garde-fous et sur la double authentification obligatoire. Mots de passe stockés hachés (bcrypt) par Supabase Auth.']);
+
+// ══════════ p21 : fonctions « fine pointe » (QR de vérification, journal photos, appareils, bilans, autoévaluation, notifications, accessibilité) ══════════
+const QR21 = (() => {
+  const ECC = [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28];
+  const BLK = [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21];
+  const raw = v => { let r = (16 * v + 128) * v + 64; if (v >= 2) { const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36 } return r };
+  const ndata = v => Math.floor(raw(v) / 8) - ECC[v] * BLK[v];
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x } return z & 255 };
+  const rsDiv = d => { const r = Array(d).fill(0); r[d - 1] = 1; let root = 1; for (let i = 0; i < d; i++) { for (let j = 0; j < d; j++) { r[j] = mul(r[j], root); if (j + 1 < d) r[j] ^= r[j + 1] } root = mul(root, 2) } return r };
+  const rsRem = (data, div) => { const r = div.map(() => 0); for (const b of data) { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => r[i] ^= mul(c, f)) } return r };
+  const bit = (x, i) => ((x >>> i) & 1) !== 0;
+  return function (texte) {
+    const bytes = Array.from(new TextEncoder().encode(texte));
+    let v = 1; for (; v <= 25; v++) { const cc = v < 10 ? 8 : 16; if (4 + cc + bytes.length * 8 <= ndata(v) * 8) break }
+    if (v > 25) throw new Error('Texte trop long pour le code QR');
+    const bb = []; const put = (val, len) => { for (let i = len - 1; i >= 0; i--) bb.push((val >>> i) & 1) };
+    put(4, 4); put(bytes.length, v < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
+    const cap = ndata(v) * 8; put(0, Math.min(4, cap - bb.length)); put(0, (8 - bb.length % 8) % 8);
+    for (let p = 0xEC; bb.length < cap; p ^= 0xEC ^ 0x11) put(p, 8);
+    const data = []; for (let i = 0; i < bb.length; i += 8) data.push(bb.slice(i, i + 8).reduce((a, b) => a * 2 + b, 0));
+    // blocs + correction, entrelacement
+    const nb = BLK[v], el = ECC[v], rc = Math.floor(raw(v) / 8), ns = nb - rc % nb, sl = Math.floor(rc / nb), div = rsDiv(el), blocks = [];
+    for (let i = 0, k = 0; i < nb; i++) { const d = data.slice(k, k + sl - el + (i < ns ? 0 : 1)); k += d.length; const e = rsRem(d, div); if (i < ns) d.push(0); blocks.push(d.concat(e)) }
+    const cw = []; for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== sl - el || j >= ns) cw.push(b[i]) });
+    // matrice
+    const n = v * 4 + 17, M = [...Array(n)].map(() => Array(n).fill(false)), F = [...Array(n)].map(() => Array(n).fill(false));
+    const set = (x, y, d) => { M[y][x] = d; F[y][x] = true };
+    for (let i = 0; i < n; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0) }
+    const finder = (x, y) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const d = Math.max(Math.abs(dx), Math.abs(dy)), xx = x + dx, yy = y + dy; if (xx >= 0 && xx < n && yy >= 0 && yy < n) set(xx, yy, d !== 2 && d !== 4) } };
+    finder(3, 3); finder(n - 4, 3); finder(3, n - 4);
+    if (v > 1) { const na = Math.floor(v / 7) + 2, step = Math.ceil((v * 4 + 4) / (na * 2 - 2)) * 2, pos = [6]; for (let p = n - 7; pos.length < na; p -= step) pos.splice(1, 0, p);
+      pos.forEach((a, i) => pos.forEach((b, j) => { if ((i === 0 && j === 0) || (i === 0 && j === na - 1) || (i === na - 1 && j === 0)) return; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(a + dx, b + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1) })) }
+    const format = mask => { const d = (0 << 3) | mask; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537); const bits = ((d << 10) | r) ^ 0x5412;
+      for (let i = 0; i <= 5; i++) set(8, i, bit(bits, i)); set(8, 7, bit(bits, 6)); set(8, 8, bit(bits, 7)); set(7, 8, bit(bits, 8));
+      for (let i = 9; i < 15; i++) set(14 - i, 8, bit(bits, i)); for (let i = 0; i < 8; i++) set(n - 1 - i, 8, bit(bits, i));
+      for (let i = 8; i < 15; i++) set(8, n - 15 + i, bit(bits, i)); set(8, n - 8, true) };
+    format(0);
+    if (v >= 7) { let r = v; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25); const bits = (v << 12) | r; for (let i = 0; i < 18; i++) { const b = bit(bits, i), a = n - 11 + i % 3, c = Math.floor(i / 3); set(a, c, b); set(c, a, b) } }
+    let i = 0;
+    for (let right = n - 1; right >= 1; right -= 2) { if (right === 6) right = 5; for (let vert = 0; vert < n; vert++) for (let j = 0; j < 2; j++) { const x = right - j, up = ((right + 1) & 2) === 0, y = up ? n - 1 - vert : vert; if (!F[y][x] && i < cw.length * 8) { M[y][x] = bit(cw[i >>> 3], 7 - (i & 7)); i++ } } }
+    const mask = 2; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!F[y][x] && x % 3 === 0) M[y][x] = !M[y][x];
+    format(mask);
+    return M;
+  };
+})();
+const qrSvg21 = (texte, px) => { const M = QR21(texte), n = M.length, q = 4, t = n + q * 2; let d = ''; M.forEach((r, y) => r.forEach((c, x) => { if (c) d += `M${x + q} ${y + q}h1v1h-1z` })); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${t} ${t}" width="${px}" height="${px}" shape-rendering="crispEdges" role="img" aria-label="Code QR de vérification"><rect width="${t}" height="${t}" fill="#fff"/><path d="${d}" fill="#000"/></svg>` };
+
+// ── A. PDF vérifiable : empreinte SHA-256 de la fiche, code QR, page de vérification sans donnée personnelle ──
+const EMP21 = {}, POLCODE21 = {};
+const urlVerif21 = c => location.origin + location.pathname + '#verif=' + c;
+async function chargerEmp21() {
+  if (!['coord', 'ens'].includes(S.role)) return;
+  try { const { data } = await sb.from('fiches').select('id,empreinte').eq('statut', 'transmise'); (data || []).forEach(x => { if (x.empreinte) EMP21[x.id] = x.empreinte }) } catch (e) { }
+}
+const blocQR21 = codes => !codes.length ? '' : `<section class="pd-s pdqr">${codes.map(c => `<div class="pdqr1">${qrSvg21(urlVerif21(c), 112)}<div><b>Vérifier l’authenticité de ce document</b><p>Scannez le code avec un cellulaire ou ouvrez <span class="pdqu">${esc(urlVerif21(c).replace(/^https?:\/\//, ''))}</span>. Relève confirme si la fiche est authentique et n’a pas été modifiée depuis sa transmission. Aucune donnée personnelle n’est affichée.</p><p class="pdqc">Code : ${esc(c)}</p></div></div>`).join('')}</section>`;
+{ const dh21 = docHTML; docHTML = function (ref) {
+  const h = dh21.apply(this, arguments), f = S.fiches[ref]; if (!f) return h;
+  const codes = (f.parts || [f]).filter(p => p.id && EMP21[p.id]).map(p => p.id + '.' + EMP21[p.id].slice(0, 16));
+  const i = h.lastIndexOf('<div class="pd-c">'); return i < 0 ? h + blocQR21(codes) : h.slice(0, i) + blocQR21(codes) + h.slice(i);
+} }
+{ const cp21 = copiePolHTML; copiePolHTML = function (ref) {
+  const h = cp21.apply(this, arguments), c = POLCODE21[ref]; if (!c) return h;
+  const i = h.lastIndexOf('<div class="pd-c">'); return i < 0 ? h + blocQR21([c]) : h.slice(0, i) + blocQR21([c]) + h.slice(i);
+} }
+{ const pc21 = pdfCopiePol; pdfCopiePol = async function (ref) {
+  try { const s = stuOf(ref); const { data } = await sb.rpc('pol_code_fiche', { p_jeton: S.lv.tok, p_stag: s.id, p_session: polSid() }); if (data) POLCODE21[ref] = data } catch (e) { }
+  return pc21.apply(this, arguments);
+} }
+// Page publique « #verif=… »
+(function () {
+  const m = location.hash.match(/verif=([0-9a-fA-F-]{36}\.[0-9a-fA-F]{16,64})/); if (!m) return;
+  const code = m[1]; history.replaceState(null, '', location.pathname);
+  render = function () { }; afterLogin = async function () { }; polLoad = async function () { };
+  const page = h => { const sh = document.getElementById('shell'); if (sh) sh.innerHTML = `<main class="verif21"><div class="card verifc">${h}<p class="mut" style="font-size:12.5px;margin:14px 0 0">Vérification effectuée par Relève · aucune donnée personnelle n’est affichée sur cette page.</p></div></main>` };
+  page('<span class="spin" style="justify-self:center"></span><p class="mut">Vérification du document…</p>');
+  sb.rpc('verifier_fiche', { p_code: code }).then(({ data, error }) => {
+    const e = (data && data.etat) || (error ? 'erreur' : 'inconnue'), et = data && data.etablissement ? esc(data.etablissement) : '';
+    const R = {
+      authentique: ['ok', '✓', 'Document authentique', `Cette fiche d’appréciation de stage a bien été transmise par Relève${data && data.transmise_le ? ' le ' + new Date(data.transmise_le).toLocaleString('fr-CA', { dateStyle: 'long', timeStyle: 'short' }) : ''}${et ? ' (' + et + ')' : ''} et n’a pas été modifiée depuis.`],
+      remplacee: ['warn', '!', 'Version qui n’est plus à jour', `Ce document ne correspond plus à la fiche enregistrée${et ? ' (' + et + ')' : ''} : elle a été modifiée ou rouverte depuis. Demandez la version la plus récente à la coordination des stages.`],
+      retiree: ['bad', '✕', 'Fiche retirée', 'Cette fiche a été retirée par la coordination des stages. Le document n’est plus valide.'],
+      inconnue: ['bad', '✕', 'Document inconnu', 'Aucune fiche ne correspond à ce code. Le document pourrait être falsifié.'],
+      invalide: ['bad', '✕', 'Code invalide', 'Le code de vérification est mal formé.'],
+      erreur: ['warn', '!', 'Vérification impossible pour le moment', 'Réessayez dans quelques instants.']
+    }[e] || ['bad', '✕', 'Document inconnu', ''];
+    page(`<div class="verifi ${R[0]}">${R[1]}</div><h1 style="margin:6px 0 4px">${R[2]}</h1><p style="margin:0;line-height:1.55">${R[3]}</p><p class="mut" style="margin:10px 0 0;font-size:12.5px">Code : ${esc(code)}</p>`);
+  });
+})();
+
+// ── B. Journal d'accès aux photos + connexion depuis un nouvel appareil ──
+{ const zp21 = zoomPhoto; zoomPhoto = function (img) {
+  zp21.apply(this, arguments);
+  try {
+    const nom = (img.alt || '').replace(/^Photo de /, ''), s = S.stu.find(x => x.nom === nom) || (img.closest('[data-r]') ? stuOf(img.closest('[data-r]').dataset.r) : null) || (S.polCur ? stuOf(S.polCur) : null);
+    if (!s || !s.id) return;
+    if (S.role === 'pol') sb.rpc('pol_journal_photo', { p_jeton: S.lv.tok, p_stag: s.id, p_nom: (S.pol && S.pol.nom) || '' }).then(() => { }, () => { });
+    else sb.rpc('journal_photo', { p_stag: s.id, p_action: 'zoom' }).then(() => { }, () => { });
+  } catch (e) { }
+} }
+const libAppareil21 = () => { const u = navigator.userAgent; const nav = /Edg\//.test(u) ? 'Edge' : /Chrome\//.test(u) ? 'Chrome' : /Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : 'Navigateur';
+  const os = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac OS X/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : 'appareil'; return nav + ' · ' + os };
+let appVu21 = false;
+async function appareil21() {
+  if (appVu21 || !['coord', 'ens'].includes(S.role)) return; appVu21 = true;
+  let id = ''; try { id = localStorage.getItem('rv_app'); if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)) ; localStorage.setItem('rv_app', id) } } catch (e) { id = 'inconnu' }
+  try { const { data } = await sb.rpc('appareil_vu', { p_emp: id, p_libelle: libAppareil21() });
+    if (data && data.nouveau) toast('Connexion depuis un nouvel appareil enregistrée au journal de sécurité (' + libAppareil21() + ').') } catch (e) { }
+}
+
+// ── C. Bilans anonymes par session (comparaison d'une session à l'autre) ──
+const BIL21 = { liste: [], fait: '' };
+const sesCle21 = () => String((DB.etab && DB.etab.session) || sessionCourante());
+async function bilans21() {
+  if (S.role !== 'coord') return;
+  try {
+    const D = cohorte();
+    if (D.L.length) {
+      const crit = {}; D.crit.forEach(x => { if (x.m != null) crit[x.c.id] = Math.round(x.m * 1000) / 1000 });
+      const sec = {}; SECTIONS.forEach(se => { const m = cMoy(D.sec(se.id)); if (m != null) sec[se.id] = Math.round(m * 1000) / 1000 });
+      const g = cMoy(D.g), don = { crit, sec, g: g == null ? null : Math.round(g * 1000) / 1000 }, sig = JSON.stringify(don) + D.L.length;
+      if (sig !== BIL21.fait) { BIL21.fait = sig; await sb.rpc('enregistrer_bilan', { p_session: sesCle21(), p_donnees: don, p_n: D.L.length }) }
+    }
+    const { data } = await sb.rpc('lire_bilans'); BIL21.liste = Array.isArray(data) ? data : [];
+  } catch (e) { }
+}
+const bilPrec21 = () => { const c = sesCle21(); const L = BIL21.liste.filter(b => b.session !== c); return L.length ? L[L.length - 1] : null };
+const ecart21 = (avant, apres) => { if (avant == null || apres == null) return ''; const d = Math.round((apres - avant) * 100); return `<span class="ev21 ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}" title="Session précédente : ${Math.round(avant * 100)} %">${d > 0 ? '▲ +' : d < 0 ? '▼ ' : '= '}${d} pts</span>` };
+{ const rp21 = recoPeda20; recoPeda20 = function () {
+  let h = rp21.apply(this, arguments); const P = bilPrec21(); if (!h || !P) return h;
+  const D = cohorte(), d = P.donnees || {};
+  // écart par critère (cartes) et par savoir (en-têtes)
+  D.crit.forEach(x => { if (x.m == null || !d.crit || d.crit[x.c.id] == null) return;
+    h = h.replace(new RegExp(`(<span class="rpn">${CRIT.indexOf(x.c) + 1}</span><b>[^<]*</b><span class="rpm[^"]*"><b>[^<]*</b><small>moyenne</small>)`), `$1${ecart21(d.crit[x.c.id], x.m)}`) });
+  const lignes = SECTIONS.map(se => { const m = cMoy(D.sec(se.id)), a = d.sec ? d.sec[se.id] : null; return m == null ? '' : `<div class="evs21"><b>${esc(se.nom)}</b><span>${a != null ? Math.round(a * 100) + ' % → ' : ''}${Math.round(m * 100)} %</span>${ecart21(a, m)}</div>` }).join('');
+  const bloc = `<div class="evb21"><div class="evh21">Évolution depuis la session <b>${esc(P.session)}</b> <span class="mut">(${P.n} fiche${P.n > 1 ? 's' : ''})</span></div><div class="evg21">${lignes}${d.g != null ? `<div class="evs21 g"><b>Résultat global</b><span>${Math.round(d.g * 100)} % → ${Math.round(cMoy(D.g) * 100)} %</span>${ecart21(d.g, cMoy(D.g))}</div>` : ''}</div><p class="mut" style="margin:6px 0 0;font-size:12px">Comparaison à partir de bilans anonymes (moyennes seulement) conservés par session : vérifiez si les activités mises en place ont porté fruit.</p></div>`;
+  const k = h.indexOf('<h4 class="rp4"'); return k > 0 ? h.slice(0, k) + bloc + h.slice(k) : h;
+} }
+
+// ══════════ Chargements après connexion (coordination / enseignant(e)) ══════════
+const AUTO21 = {}, META21 = {};
+async function chargerAuto21() {
+  try { const { data } = await sb.from('autoevals').select('stagiaire_id,cotes,commentaire,statut,transmise_le,expire_le'); Object.keys(AUTO21).forEach(k => delete AUTO21[k]); (data || []).forEach(a => AUTO21[a.stagiaire_id] = a) } catch (e) { }
+}
+async function chargerMeta21() {
+  try {
+    let r = await sb.from('fiches').select('id,empreinte,commence_le,transmise_le').eq('statut', 'transmise');
+    if (r.error) r = await sb.from('fiches').select('id,empreinte,transmise_le').eq('statut', 'transmise');
+    (r.data || []).forEach(x => { if (x.empreinte) EMP21[x.id] = x.empreinte; META21[x.id] = x });
+  } catch (e) { }
+}
+{ const la21 = loadAll; loadAll = async function () {
+  const r = await la21.apply(this, arguments);
+  if (['coord', 'ens'].includes(S.role)) {
+    await Promise.all([chargerMeta21(), chargerAuto21()]);
+    appareil21(); notifs21();
+    if (S.role === 'coord') bilans21().then(() => { if (S.view === 'dash') render() });
+  }
+  return r;
+} }
+
+// ══════════ (1) Notifications sur l'appareil ══════════
+const NOTIF21 = { get on() { try { return localStorage.getItem('rv_notif') === '1' && 'Notification' in window && Notification.permission === 'granted' } catch (e) { return false } } };
+function notifier21(titre, corps, tag) {
+  if (!NOTIF21.on) return;
+  try { const n = new Notification(titre, { body: corps, tag, icon: 'icone-192.png', badge: 'icone-192.png' }); n.onclick = () => { focus(); n.close() } } catch (e) {
+    try { navigator.serviceWorker?.ready.then(r => r.showNotification(titre, { body: corps, tag, icon: 'icone-192.png' })) } catch (e2) { }
+  }
+}
+function notifs21() {
+  try {
+    const ids = Object.values(S.fiches).flatMap(f => (f.parts || [f]).map(p => p.id)).filter(Boolean);
+    const vus = new Set(JSON.parse(localStorage.getItem('rv_vus21') || 'null') || []), premier = !localStorage.getItem('rv_vus21');
+    const nouv = premier ? [] : ids.filter(i => !vus.has(i));
+    localStorage.setItem('rv_vus21', JSON.stringify(ids));
+    if (nouv.length) {
+      const noms = Object.values(S.fiches).filter(f => (f.parts || [f]).some(p => nouv.includes(p.id))).map(f => stuOf(f.ref)?.prenom || 'un(e) stagiaire');
+      notifier21(nouv.length > 1 ? nouv.length + ' nouvelles fiches reçues' : 'Nouvelle fiche reçue', nouv.length > 1 ? noms.slice(0, 4).join(', ') + (noms.length > 4 ? '…' : '') : 'Fiche de ' + noms[0] + ' transmise par le policier moniteur.', 'rv-fiche');
+    }
+    const nonLues = Object.values(S.fiches).filter(f => !f.lu && !lus.has(f.ref)).length;
+    if (navigator.setAppBadge) nonLues ? navigator.setAppBadge(nonLues).catch(() => { }) : navigator.clearAppBadge?.().catch(() => { });
+    if (S.role === 'coord') {
+      const jour = new Date().toISOString().slice(0, 10);
+      if (localStorage.getItem('rv_exp21') !== jour) {
+        localStorage.setItem('rv_exp21', jour);
+        const bientot = (DB.liens || []).filter(l => !l.revoque_le && Date.parse(l.expire_le) > Date.now() && Date.parse(l.expire_le) - Date.now() < 3 * 864e5);
+        if (bientot.length) notifier21('Liens bientôt expirés', bientot.length + ' lien' + (bientot.length > 1 ? 's' : '') + ' vers les services de police expire' + (bientot.length > 1 ? 'nt' : '') + ' d’ici 3 jours.', 'rv-liens');
+      }
+    }
+  } catch (e) { }
+}
+const carteNotif21 = () => {
+  const ok = 'Notification' in window, perm = ok ? Notification.permission : 'non', on = NOTIF21.on;
+  return `<div class="card nt21"><h3>Notifications sur cet appareil</h3><p class="mut" style="margin:4px 0 12px;font-size:14px">Recevez un avis lorsqu’une fiche est transmise par un policier${S.role === 'coord' ? ' et lorsque des liens vers les services de police expirent bientôt' : ''}. Le nombre de fiches non lues s’affiche aussi sur l’icône de Relève (si elle est installée). L’avis indique seulement le prénom : aucun résultat.</p>
+  ${!ok ? '<p class="mut">Ce navigateur ne permet pas les notifications. Sur iPhone, ajoutez d’abord Relève à l’écran d’accueil (Partager › Sur l’écran d’accueil).</p>' : perm === 'denied' ? '<p class="mut">Les notifications sont bloquées pour ce site : autorisez-les dans les réglages du navigateur (icône du cadenas à gauche de l’adresse).</p>' : `<label class="sw21"><input type="checkbox" data-a="notif21" ${on ? 'checked' : ''}><span>${on ? 'Activées sur cet appareil' : 'Désactivées sur cet appareil'}</span></label>${on ? ' <button class="btn sm" data-a="notiftest21">Envoyer un avis d’essai</button>' : ''}`}
+  <p class="mut" style="font-size:12.5px;margin:10px 0 0">Les avis arrivent lorsque Relève est ouvert (même en arrière-plan). Pour recevoir des avis Relève fermé, il faudrait un service d’envoi « push » distinct.</p></div>`;
+};
+{ const vp21 = vPar; vPar = function () { return vp21.apply(this, arguments) + carteNotif21() } }
+Object.assign(LIVE, {
+  notif21: async b => {
+    if (b.checked) { const p = await Notification.requestPermission(); try { localStorage.setItem('rv_notif', p === 'granted' ? '1' : '0') } catch (e) { } toast(p === 'granted' ? 'Notifications activées sur cet appareil' : 'Notifications refusées par le navigateur') }
+    else { try { localStorage.setItem('rv_notif', '0') } catch (e) { } toast('Notifications désactivées sur cet appareil') }
+    render();
+  },
+  notiftest21: () => notifier21('Relève', 'Les notifications fonctionnent sur cet appareil.', 'rv-test')
+});
+addEventListener('change', e => { if (e.target.matches?.('[data-a="notif21"]')) LIVE.notif21(e.target) }, true);
+
+// ══════════ (8) Autoévaluation de l'étudiant(e) ══════════
+const coteV21 = k => { const c = COTES.find(x => x.k === k); return c ? c.v : null };
+const coteL21 = k => { const c = COTES.find(x => x.k === k); return c ? c.l : '—' };
+const pastille21 = k => { const c = COTES.find(x => x.k === k); return c ? `<span class="cp21" style="background:${c.c};color:${c.t}">${esc(c.l)}</span>` : '<span class="mut">—</span>' };
+function compAuto21(s) {
+  const a = AUTO21[s.id], f = S.fiches[s.ref];
+  if (!a || a.statut !== 'transmise') return '';
+  const pc = f ? f.cot || {} : {};
+  let sur = 0, sous = 0;
+  const rows = SECTIONS.map(se => `<tr class="cs21"><th colspan="4">${esc(se.nom)}</th></tr>` + se.c.map(c => {
+    const ve = coteV21(a.cotes[c.id]), vp = coteV21(pc[c.id]); let ec = '';
+    if (ve != null && vp != null) { const d = Math.round((ve - vp) * 100); if (d >= 15) { sur++; ec = `<span class="ec21 up">se surestime (+${d})</span>` } else if (d <= -15) { sous++; ec = `<span class="ec21 dn">se sous-estime (${d})</span>` } else ec = '<span class="ec21 eq">cohérent</span>' }
+    return `<tr><td>${esc(c.nom)}</td><td>${pastille21(a.cotes[c.id])}</td><td>${f ? pastille21(pc[c.id]) : '<span class="mut">fiche à venir</span>'}</td><td>${ec}</td></tr>` }).join('')).join('');
+  return `<div class="ae21c"><div class="ae21s"><b>Autoévaluation transmise le ${fd((a.transmise_le || '').slice(0, 10))}</b>${f ? `<span>${sur} critère${sur > 1 ? 's' : ''} surestimé${sur > 1 ? 's' : ''} · ${sous} sous-estimé${sous > 1 ? 's' : ''} (écart de 15 points ou plus)</span>` : ''}</div>
+   <div class="hscroll"><table class="tbl ae21t"><thead><tr><th>Critère</th><th>Étudiant(e)</th><th>Policier</th><th>Écart</th></tr></thead><tbody>${rows}</tbody></table></div>
+   ${a.commentaire ? `<div class="ae21m"><b>Commentaire de l’étudiant(e)</b><p>${esc(a.commentaire)}</p></div>` : ''}</div>`;
+}
+function autoModal21(ref, lien) {
+  const s = stuOf(ref), a = AUTO21[s.id], url = lien ? SITE + '#a=' + lien : '';
+  const etat = !a ? 'Aucun lien créé' : a.statut === 'transmise' ? 'Transmise' : Date.parse(a.expire_le) < Date.now() ? 'Lien expiré' : Object.keys(a.cotes || {}).length ? 'En cours (brouillon)' : 'Lien envoyé, pas encore commencée';
+  return `<div class="mod wide"><header><div><h2>Autoévaluation · ${esc(s.nom)}</h2><p class="mut" style="margin:4px 0 0">L’étudiant(e) se cote sur les mêmes critères que le policier. Vous comparez ensuite les deux regards.</p></div><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header>
+  <div class="bd" style="display:grid;gap:14px"><div class="row" style="gap:10px;flex-wrap:wrap"><span class="pill ${a && a.statut === 'transmise' ? 'ok' : ''}">${etat}</span>${a && a.statut !== 'transmise' ? `<span class="mut" style="font-size:13px">Lien valide jusqu’au ${fd(a.expire_le.slice(0, 10))}</span>` : ''}</div>
+  ${url ? `<div class="ae21l"><p style="margin:0 0 8px"><b>Lien personnel de l’étudiant(e)</b> : affiché une seule fois. Transmettez-le par MIO, Teams ou courriel.</p><div class="row" style="gap:8px;flex-wrap:wrap"><code class="key" style="font-size:12.5px;word-break:break-all">${esc(url)}</code></div><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" data-a="copytxt" data-t="${esc(url)}">Copier le lien</button><a class="btn sm" href="mailto:?subject=${encodeURIComponent('Autoévaluation de stage — Relève')}&body=${encodeURIComponent('Bonjour ' + (s.prenom || '') + ',\n\nVoici ton lien personnel pour faire ton autoévaluation de stage dans Relève :\n' + url + '\n\nCote-toi honnêtement sur chaque critère, puis touche « Transmettre ». Ce lien est personnel : ne le partage pas.\n\nMerci !')}">Préparer un courriel</a><span class="qr21">${qrSvg21(url, 96)}</span></div></div>` : ''}
+  ${compAuto21(s)}
+  ${a && a.statut === 'brouillon' && Object.keys(a.cotes || {}).length ? '<p class="mut" style="margin:0">L’étudiant(e) a commencé sa réflexion : la comparaison s’affichera dès la transmission.</p>' : ''}</div>
+  <footer>${a && a.statut === 'transmise' ? `<button class="btn" data-a="aevrouv21" data-r="${s.ref}">Rouvrir pour l’étudiant(e)</button>` : ''}<button class="btn ${a ? '' : 'p'}" data-a="aevnew21" data-r="${s.ref}">${a ? 'Créer un nouveau lien' : 'Créer le lien d’autoévaluation'}</button><button class="btn p" data-a="close">Fermer</button></footer></div>`;
+}
+Object.assign(LIVE, {
+  aev21: b => { ui.modal = autoModal21(b.dataset.r); render() },
+  aevnew21: async b => {
+    const s = stuOf(b.dataset.r), a = AUTO21[s.id];
+    if (a && a.statut === 'transmise' && !confirm('Un nouveau lien remplace l’ancien. L’autoévaluation déjà transmise est conservée, mais l’étudiant(e) pourra la modifier. Continuer ?')) return;
+    const { data, error } = await sb.rpc('creer_autoeval', { p_stag: s.id }); if (error) return toast('Création impossible : ' + frErr(error.message));
+    await chargerAuto21(); ui.modal = autoModal21(s.ref, data); render();
+  },
+  aevrouv21: async b => { const s = stuOf(b.dataset.r); const { error } = await sb.rpc('rouvrir_autoeval', { p_stag: s.id }); if (error) return toast(frErr(error.message)); await chargerAuto21(); ui.modal = autoModal21(s.ref); render(); toast('Autoévaluation rouverte : l’étudiant(e) peut la modifier avec son lien') }
+});
+{ const ve21b = vEtu; vEtu = function () {
+  let h = ve21b.apply(this, arguments); if (!['coord', 'ens'].includes(S.role)) return h;
+  return h.replace(/<button class="btn ghost sm" data-a="delstu" data-r="([^"]+)"/g, (m, r) => { const s = stuOf(r), a = s && AUTO21[s.id]; const st = !a ? '' : a.statut === 'transmise' ? ' ok' : ' att'; return `<button class="btn ghost sm aev21b${st}" data-a="aev21" data-r="${r}" title="Autoévaluation de l’étudiant(e)${a ? (a.statut === 'transmise' ? ' : transmise' : ' : en attente') : ''}">Autoéval.</button>` + m });
+} }
+{ const fm21 = ficheModal; ficheModal = function (ref) {
+  const h = fm21.apply(this, arguments), s = stuOf(ref); if (!s || !['coord', 'ens'].includes(S.role)) return h;
+  const a = AUTO21[s.id], c = compAuto21(s);
+  const bloc = `<div class="ae21f">${c ? `<details${ui.tab === 'perf' ? '' : ' open'}><summary><b>Autoévaluation de l’étudiant(e) comparée à la fiche</b></summary>${c}</details>` : `<div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap"><span class="mut" style="font-size:13.5px">${a ? 'Autoévaluation demandée : pas encore transmise.' : 'Comparez cette fiche avec l’autoévaluation de l’étudiant(e).'}</span><button class="btn sm" data-a="aev21" data-r="${ref}">Autoévaluation</button></div>`}</div>`;
+  const i = h.lastIndexOf('<footer>'); if (i < 0) return h; const j = h.lastIndexOf('</div>', i); return j > 0 ? h.slice(0, j) + bloc + h.slice(j) : h.slice(0, i) + bloc + h.slice(i);
+} }
+// Page publique de l'étudiant(e) « #a=… »
+(function () {
+  const m = location.hash.match(/(?:^#|&)a=([A-Za-z0-9_-]{40,})/); if (!m) return;
+  const jeton = m[1]; history.replaceState(null, '', location.pathname);
+  render = function () { }; afterLogin = async function () { }; polLoad = async function () { };
+  const A = { d: null, cot: {}, com: '', env: false };
+  const sh = () => document.getElementById('shell');
+  const page = h => { if (sh()) sh().innerHTML = `<main class="ae21p" id="main">${h}</main>` };
+  page('<div class="card verifc"><span class="spin" style="justify-self:center"></span><p class="mut">Ouverture de votre autoévaluation…</p></div>');
+  const dessiner = () => {
+    const d = A.d, fait = Object.keys(A.cot).filter(k => d.criteres.includes(k)).length, tot = d.criteres.length, lu = d.statut === 'transmise';
+    page(`<div class="ae21h"><div><span class="pill au">Autoévaluation de stage</span><h1>Bonjour ${esc(d.prenom || '')} !</h1><p>${esc(d.etablissement || '')} · Cote-toi sur chaque critère, avec honnêteté : ta coordination comparera ta perception avec celle de ton policier moniteur.${lu ? '' : ' Tes réponses sont enregistrées au fur et à mesure.'}</p></div></div>
+     ${lu ? `<div class="card ae21ok" role="status"><b>Autoévaluation transmise le ${new Date(d.transmise_le).toLocaleDateString('fr-CA', { dateStyle: 'long' })}.</b> Merci ! Elle ne peut plus être modifiée (demande à ta coordination de la rouvrir au besoin).</div>` : `<div class="ae21prog" aria-live="polite"><span>${fait} / ${tot} critères cotés</span><i style="width:${Math.round(fait / tot * 100)}%"></i></div>`}
+     <details class="card ae21leg"><summary><b>Signification des cotes</b></summary>${COTES.filter(c => c.v != null).map(c => `<p>${pastille21(c.k)} ${esc(c.d)}</p>`).join('')}</details>
+     ${SECTIONS.map(se => { const cs = se.c.filter(c => d.criteres.includes(c.id)); return cs.length ? `<section class="card ae21sec"><h2>${esc(se.nom)}</h2>${cs.map(c => `<div class="ae21q"><div><b>${esc(c.nom)}</b><p>${esc(c.ind || '')}</p></div><div class="ae21b" role="radiogroup" aria-label="${esc(c.nom)}">${COTES.map(k => `<button type="button" role="radio" aria-checked="${A.cot[c.id] === k.k}" class="${A.cot[c.id] === k.k ? 'on' : ''}" style="--cc:${k.c};--ct:${k.t}" data-c="${c.id}" data-k="${k.k}" ${lu ? 'disabled' : ''}>${esc(k.l)}</button>`).join('')}</div></div>`).join('')}</section>` : '' }).join('')}
+     <section class="card ae21sec"><h2>Commentaire (facultatif)</h2><label class="f"><span class="mut" style="font-size:13.5px">Tes forces, ce que tu veux améliorer, ce que tu retiens de ton stage.</span><textarea class="in" id="aecom" maxlength="4000" rows="5" ${lu ? 'disabled' : ''}>${esc(A.com)}</textarea></label></section>
+     ${lu ? '' : `<div class="ae21f2"><span class="mut" id="aesave">${A.env ? '' : 'Brouillon enregistré automatiquement'}</span><button class="btn p" id="aesend" ${fait < tot ? 'disabled' : ''}>Transmettre mon autoévaluation</button></div>${fait < tot ? `<p class="mut" style="text-align:right;margin:4px 0 0;font-size:13px">Cote les ${tot - fait} critère${tot - fait > 1 ? 's' : ''} restant${tot - fait > 1 ? 's' : ''} pour pouvoir transmettre.</p>` : ''}`}
+     <p class="mut" style="font-size:12.5px;text-align:center;margin:22px 0 10px">Relève · Lien personnel et confidentiel, valide jusqu’au ${new Date(d.expire_le).toLocaleDateString('fr-CA', { dateStyle: 'long' })}.</p>`);
+  };
+  let tm = null;
+  const sauver = async (tr) => {
+    const { data, error } = await sb.rpc('auto_sauver', { p_jeton: jeton, p_cotes: A.cot, p_commentaire: A.com, p_transmettre: !!tr });
+    const el = document.getElementById('aesave');
+    if (error) { if (el) el.textContent = 'Non enregistré : ' + error.message; return false }
+    if (el) el.textContent = 'Brouillon enregistré · ' + new Date().toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' });
+    return data;
+  };
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('.ae21b button'); if (b && !b.disabled) { A.cot[b.dataset.c] = b.dataset.k; const y = scrollY; dessiner(); scrollTo(0, y); clearTimeout(tm); tm = setTimeout(() => sauver(false), 800); return }
+    if (e.target.id === 'aesend') { if (!confirm('Transmettre ton autoévaluation ? Tu ne pourras plus la modifier.')) return; e.target.disabled = true; const r = await sauver(true); if (r) { A.d.statut = 'transmise'; A.d.transmise_le = new Date().toISOString(); dessiner(); scrollTo(0, 0) } else e.target.disabled = false }
+  });
+  document.addEventListener('input', e => { if (e.target.id === 'aecom') { A.com = e.target.value; clearTimeout(tm); tm = setTimeout(() => sauver(false), 1200) } });
+  sb.rpc('auto_ouvrir', { p_jeton: jeton }).then(({ data, error }) => {
+    if (error || !data) return page(`<div class="card verifc"><div class="verifi bad">✕</div><h1 style="margin:6px 0 4px">Lien invalide ou expiré</h1><p>Demande un nouveau lien à ta coordination des stages.</p></div>`);
+    try { applyGrille(data.grille) } catch (e) { }
+    try { const cot = (data.cotes_config || []).map(c => { const b = COTES_BASE.find(x => x.k === c.k) || COTES_BASE[0]; return { ...b, l: c.l ?? b.l, v: c.v === undefined ? b.v : c.v, d: c.d || b.d } }); if (cot.length) COTES.splice(0, COTES.length, ...cot) } catch (e) { }
+    A.d = data; A.cot = { ...(data.cotes || {}) }; A.com = data.commentaire || ''; dessiner();
+  });
+})();
+
+// ══════════ Outils communs ══════════
+const apresVh21 = (h, bloc) => { const m = h.match(/<div class="vh fade">[\s\S]*?<\/p><\/div>[\s\S]*?<\/div>/); if (!m) return bloc + h; const i = m.index + m[0].length; return h.slice(0, i) + bloc + h.slice(i) };
+const ses21 = () => { try { return typeof sesLabel === 'function' ? sesLabel() : sessionCourante() } catch (e) { return sessionCourante() } };
+const imprimer21 = html => { let z = document.getElementById('printzone'); if (!z) { z = document.createElement('div'); z.id = 'printzone'; document.body.appendChild(z) } z.innerHTML = html; document.body.classList.add('printing'); const fin = () => { document.body.classList.remove('printing'); z.innerHTML = ''; removeEventListener('afterprint', fin) }; addEventListener('afterprint', fin); setTimeout(() => print(), 400) };
+const pct21 = v => v == null ? '—' : Math.round(v * 100) + ' %';
+
+// ══════════ (B) Fiches à vérifier ══════════
+function douteuses21() {
+  const R = [];
+  Object.values(S.fiches).forEach(f => (f.parts || [f]).forEach(p => {
+    const why = [], cot = p.cot || {}, notes = Object.values(cot).filter(k => k && k !== 'NE');
+    if (notes.length >= 8 && new Set(notes).size === 1) why.push(['uni', 'toutes les cotes identiques (« ' + coteL21(notes[0]) + ' »)']);
+    const cm = p.comm || {}, vide = k => !(cm[k] && (cm[k][0] || cm[k][1]) || '').trim();
+    const secI = SECTIONS.filter(se => se.c.some(c => cot[c.id] === 'I') && vide(se.id) && !(cm.gen || '').trim());
+    if (secI.length) why.push(['icom', '« Insuffisant » sans commentaire (' + secI.map(s => s.nom.toLowerCase()).join(', ') + ')']);
+    const m = p.id && META21[p.id];
+    if (m && m.commence_le && m.transmise_le) { const min = (Date.parse(m.transmise_le) - Date.parse(m.commence_le)) / 6e4; if (min >= 0 && min < 4) why.push(['vite', 'remplie en ' + (min < 1 ? 'moins d’une minute' : Math.round(min) + ' min')]) }
+    if (why.length) R.push({ ref: f.ref, id: p.id, pol: p.pol?.nom || '', why });
+  }));
+  return R;
+}
+const carteDouteuses21 = () => {
+  const R = douteuses21(); if (!R.length) return '';
+  return `<div class="card dt21"><div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Fiches à vérifier (${R.length})</h3><span class="mut" style="font-size:12.5px">Repérage automatique par règles simples, dans votre navigateur. Ce n’est pas un jugement : vérifiez avec le policier au besoin.</span></div>
+  <ul class="dt21l">${R.map(x => `<li><b>${esc(stuOf(x.ref)?.nom || x.ref)}</b>${x.pol ? ` <span class="mut">· ${esc(x.pol)}</span>` : ''}<span class="dt21w">${x.why.map(w => `<span class="pill warn">${esc(w[1])}</span>`).join('')}</span><button class="btn sm" data-a="open" data-r="${x.ref}">Voir</button></li>`).join('')}</ul></div>`;
+};
+{ const vf21 = vFic; vFic = function () { const h = vf21.apply(this, arguments); return ['coord', 'ens'].includes(S.role) ? apresVh21(h, carteDouteuses21()) : h } }
+{ const fm21b = ficheModal; ficheModal = function (ref) {
+  const h = fm21b.apply(this, arguments); if (!['coord', 'ens'].includes(S.role)) return h;
+  const R = douteuses21().filter(x => x.ref === ref); if (!R.length) return h;
+  const bloc = `<div class="dt21m" role="note"><b>À vérifier :</b> ${R.flatMap(x => x.why.map(w => esc(w[1]))).join(' · ')}</div>`;
+  const i = h.indexOf('<div class="tabs"'); return i < 0 ? h : h.slice(0, i) + bloc + h.slice(i);
+} }
+
+// ══════════ (C) Horaire vers le calendrier (.ics) ══════════
+function ics21(avecPrenom) {
+  const p2 = n => String(n).padStart(2, '0'), now = new Date(), st = now.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  const dt = (d, h) => d.replace(/-/g, '') + 'T' + h.replace(':', '') + '00';
+  const plus1 = d => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + 1); return x.getFullYear() + '-' + p2(x.getMonth() + 1) + '-' + p2(x.getDate()) };
+  const echap = t => String(t).replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, '\\n');
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Releve//Stages//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Relève · stages'];
+  let n = 0;
+  S.stu.forEach(s => (s.q || []).forEach(q => {
+    if (!q.d) return; const hh = HRS[q.c] || HRS.J, h = q.h || hh[0], f = q.f || hh[1];
+    const v = svcOf(s.svc) || {}, lieu = (v.court || v.nom || '') + (s.svc === 'SQ' && s.poste ? ' – ' + s.poste : '');
+    const fin = f <= h ? plus1(q.d) : q.d;
+    L.push('BEGIN:VEVENT', 'UID:' + (q.id || (s.ref + q.d + q.c)) + '@releve', 'DTSTAMP:' + st, 'DTSTART:' + dt(q.d, h), 'DTEND:' + dt(fin, f),
+      'SUMMARY:' + echap('Stage ' + s.ref + (avecPrenom && s.prenom ? ' (' + s.prenom + ')' : '') + ' – ' + lieu), 'DESCRIPTION:' + echap('Quart ' + ({ J: 'de jour', S: 'de soir', N: 'de nuit', CGA: 'CGA' }[q.c] || '') + ' · Relève'), 'TRANSP:TRANSPARENT', 'END:VEVENT');
+    n++;
+  }));
+  L.push('END:VCALENDAR');
+  return { n, txt: L.map(l => { const o = []; let x = l; while (x.length > 74) { o.push(x.slice(0, 74)); x = ' ' + x.slice(74) } o.push(x); return o.join('\r\n') }).join('\r\n') };
+}
+const icsModal21 = () => `<div class="mod"><header><h2>Exporter l’horaire vers un calendrier</h2></header><div class="bd" style="display:grid;gap:12px">
+  <p style="margin:0">Crée un fichier <b>.ics</b> avec les quarts de ${S.role === 'coord' ? 'tous les stagiaires' : 'vos stagiaires'} (${S.stu.reduce((a, s) => a + (s.q || []).length, 0)} quarts). Ouvrez-le pour l’ajouter à Outlook, Google Agenda ou au calendrier de votre cellulaire.</p>
+  <p class="mut" style="margin:0;font-size:13.5px">Par défaut, chaque événement indique seulement la <b>référence</b> de l’étudiant(e), le service et l’heure, car les calendriers sont souvent synchronisés dans un nuage hors Québec. Aucun résultat, photo ou commentaire.</p>
+  <label class="pwconf" style="border-style:solid"><input type="checkbox" id="icsprenom"><span>Ajouter le prénom de l’étudiant(e) dans chaque événement</span></label>
+  <p class="mut" style="margin:0;font-size:12.5px">Le fichier est une copie : si l’horaire change dans Relève, exportez-le de nouveau.</p></div>
+  <footer><button class="btn" data-a="close">Annuler</button><button class="btn p" data-a="icsgo21">Télécharger le fichier .ics</button></footer></div>`;
+Object.assign(LIVE, {
+  ics21: () => { ui.modal = icsModal21(); render() },
+  icsgo21: () => {
+    const r = ics21(!!document.getElementById('icsprenom')?.checked); if (!r.n) return toast('Aucun quart à exporter');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.txt], { type: 'text/calendar;charset=utf-8' })); a.download = 'Releve-horaire-' + new Date().toISOString().slice(0, 10) + '.ics'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 1000);
+    ui.modal = null; render(); toast(r.n + ' quart' + (r.n > 1 ? 's' : '') + ' exporté' + (r.n > 1 ? 's' : '') + ' : ouvrez le fichier pour l’ajouter à votre calendrier');
+  }
+});
+{ const vh21 = vHor; vHor = function () { const h = vh21.apply(this, arguments); return ['coord', 'ens'].includes(S.role) ? apresVh21(h, `<div class="row ics21r"><button class="btn sm" data-a="ics21">${ic('hor', 16)} Exporter vers mon calendrier (.ics)</button></div>`) : h } }
+
+// ══════════ (D) Revue des accès en fin de session ══════════
+const revueDue21 = () => { const t = Date.parse((DB.cfg || {}).revue_acces || 0) || 0, m = new Date().getMonth() + 1; return Date.now() - t > 120 * 864e5 || ((m === 5 || m === 12) && Date.now() - t > 45 * 864e5) };
+const carteRevue21 = () => {
+  if (S.role !== 'coord') return '';
+  const act = S.ens.filter(e => e.actif !== false), t = (DB.cfg || {}).revue_acces, due = revueDue21();
+  return `<div class="card rv21${due ? ' due' : ''}"><div class="row" style="justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start"><div><h3 style="margin:0 0 4px">Revue des accès de fin de session</h3>
+   <p class="mut" style="margin:0;font-size:14px">${t ? 'Dernière revue : <b>' + new Date(t).toLocaleDateString('fr-CA', { dateStyle: 'long' }) + '</b>.' : 'Aucune revue enregistrée.'} À chaque fin de session, vérifiez la liste ci-dessous : désactivez (interrupteur « Compte actif ») les personnes qui ne supervisent plus de stagiaires, puis confirmez. La confirmation est inscrite au journal.</p></div>
+   <button class="btn ${due ? 'p' : ''}" data-a="revue21">Je confirme la revue (${act.length} compte${act.length > 1 ? 's' : ''} actif${act.length > 1 ? 's' : ''})</button></div></div>`;
+};
+{ const ve21c = vEns; vEns = function () { const h = ve21c.apply(this, arguments); return S.role === 'coord' ? apresVh21(h, carteRevue21()) : h } }
+Object.assign(LIVE, {
+  revue21: async () => {
+    const n = S.ens.filter(e => e.actif !== false).length;
+    if (!confirm(`Confirmer que les ${n} comptes actifs doivent bien conserver leur accès à Relève ?`)) return;
+    const { data, error } = await sb.rpc('revue_acces', { p_actifs: n }); if (error) return toast('Confirmation impossible : ' + frErr(error.message));
+    DB.cfg.revue_acces = data || new Date().toISOString(); render(); toast('Revue des accès confirmée et inscrite au journal');
+  }
+});
+
+// ══════════ (E) Sondage anonyme des policiers moniteurs ══════════
+const SOND21 = { fait: new Set(), res: null };
+const carteSondage21 = ref => {
+  if (SOND21.fait.has(ref)) return `<div class="card sd21 merci" role="status"><b>Merci pour votre avis !</b> Il aidera à améliorer la grille d’appréciation.</div>`;
+  const v = SOND21[ref] || (SOND21[ref] = {});
+  return `<div class="card sd21"><h3 style="margin:0 0 4px">Votre avis compte (30 secondes)</h3><p class="mut" style="margin:0 0 12px;font-size:13.5px">Sondage <b>anonyme</b> : ni votre nom, ni votre matricule, ni votre poste ne sont enregistrés avec vos réponses.</p>
+   <p class="sdq"><b>1. La fiche était-elle claire et facile à remplir ?</b></p><div class="sdb" role="radiogroup" aria-label="Clarté de la fiche">${[1, 2, 3, 4, 5].map(i => `<button type="button" role="radio" aria-checked="${v.c === i}" class="${v.c === i ? 'on' : ''}" data-a="sd21" data-r="${ref}" data-k="c" data-v="${i}">${i}<small>${['Pas du tout', '', 'Moyennement', '', 'Tout à fait'][i - 1]}</small></button>`).join('')}</div>
+   <p class="sdq"><b>2. Combien de temps vous a-t-elle pris ?</b></p><div class="sdb" role="radiogroup" aria-label="Temps requis">${[[5, 'Moins de 10 min'], [15, '10 à 20 min'], [25, '20 à 30 min'], [40, '30 à 45 min'], [60, 'Plus de 45 min']].map(([m, l]) => `<button type="button" role="radio" aria-checked="${v.m === m}" class="${v.m === m ? 'on' : ''}" data-a="sd21" data-r="${ref}" data-k="m" data-v="${m}">${l}</button>`).join('')}</div>
+   <p class="sdq"><b>3. Une suggestion pour améliorer la fiche ou le stage ?</b> <span class="mut">(facultatif)</span></p><textarea class="in" id="sdtxt" maxlength="1000" rows="3" placeholder="N’inscrivez aucun nom.">${esc(v.t || '')}</textarea>
+   <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn ghost sm" data-a="sdnon21" data-r="${ref}">Non merci</button><button class="btn p" data-a="sdgo21" data-r="${ref}" ${v.c ? '' : 'disabled'}>Envoyer anonymement</button></div></div>`;
+};
+{ const vpo21 = vPol; vPol = function () {
+  const h = vpo21.apply(this, arguments);
+  if (S.role !== 'pol' || !S.polCur || !S.pol || !S.pol.sent) return h;
+  try { if (sessionStorage.getItem('rv_sd21_' + S.polCur) === 'non') return h } catch (e) { }
+  return h + `<div class="pw sdw21">${carteSondage21(S.polCur)}</div>`;
+} }
+document.addEventListener('input', e => { if (e.target.id === 'sdtxt' && S.polCur) (SOND21[S.polCur] ||= {}).t = e.target.value });
+Object.assign(LIVE, {
+  sd21: b => { const v = (SOND21[b.dataset.r] ||= {}); v[b.dataset.k] = +b.dataset.v; const y = scrollY; render(); scrollTo(0, y) },
+  sdnon21: b => { try { sessionStorage.setItem('rv_sd21_' + b.dataset.r, 'non') } catch (e) { } render() },
+  sdgo21: async b => {
+    const v = SOND21[b.dataset.r] || {}; b.disabled = true;
+    const { error } = await sb.rpc('pol_sondage', { p_jeton: S.lv.tok, p_clarte: v.c, p_minutes: v.m || null, p_suggestion: (v.t || '').trim() });
+    if (error && !/déjà été reçue/.test(error.message)) { b.disabled = false; return toast('Envoi impossible : ' + frErr(error.message)) }
+    SOND21.fait.add(b.dataset.r); const y = scrollY; render(); scrollTo(0, y);
+  }
+});
+async function lireSondages21() { try { const { data } = await sb.rpc('lire_sondages'); SOND21.res = data } catch (e) { } return SOND21.res }
+const carteAvis21 = () => {
+  const r = SOND21.res; if (!r || !r.n) return `<div class="card sdr21"><h3 style="margin:0 0 4px">Avis des policiers moniteurs</h3><p class="mut" style="margin:0;font-size:14px">${r ? 'Aucune réponse pour l’instant.' : 'Chargement…'} Après l’envoi d’une fiche, le policier peut répondre à un sondage anonyme de 3 questions.</p></div>`;
+  return `<div class="card sdr21"><h3 style="margin:0 0 10px">Avis des policiers moniteurs <span class="mut" style="font-weight:500;font-size:13px">· ${r.n} réponse${r.n > 1 ? 's' : ''} anonyme${r.n > 1 ? 's' : ''}</span></h3>
+   <div class="sdk21"><div><b>${(+r.clarte).toFixed(1).replace('.', ',')} / 5</b><span>clarté de la fiche</span></div><div><b>${r.minutes_med != null ? Math.round(r.minutes_med) + ' min' : '—'}</b><span>temps médian</span></div></div>
+   ${(r.suggestions || []).length ? `<details><summary>${r.suggestions.length} suggestion${r.suggestions.length > 1 ? 's' : ''}</summary><ul class="sdl21">${r.suggestions.map(s => `<li>${esc(s.t)} <span class="mut">· ${fd(s.j)}</span></li>`).join('')}</ul></details>` : ''}</div>`;
+};
+{ const vs21 = vSvc; vSvc = function () { const h = vs21.apply(this, arguments); if (S.role !== 'coord') return h; if (!SOND21.res && !SOND21.ch) { SOND21.ch = 1; lireSondages21().then(() => { SOND21.ch = 0; if (S.view === 'svc') render() }) } return h + carteAvis21() } }
+
+// ══════════ (F) Rapport de fin de session (anonymisé) ══════════
+async function rapport21() {
+  toast('Préparation du rapport…');
+  await Promise.all([lireSondages21(), bilans21()]);
+  const D = cohorte(), n = S.stu.length, nf = D.L.length, P = bilPrec21(), d = P ? P.donnees || {} : {};
+  const g = cMoy(D.g), reussite = D.g.filter(x => x >= .75).length;
+  const barre = (lib, v, av) => `<div class="rpb21"><span>${esc(lib)}</span><div><i style="width:${v == null ? 0 : Math.round(v * 100)}%;background:${v != null && v < .75 ? '#e8962e' : '#1f9d6b'}"></i></div><b>${pct21(v)}</b><em>${av != null && v != null ? ecart21(av, v) : ''}</em></div>`;
+  const dist = {}; D.crit.forEach(x => Object.entries(x.dist).forEach(([k, c]) => dist[k] = (dist[k] || 0) + c)); const totC = Object.values(dist).reduce((a, b) => a + b, 0) || 1;
+  const parSvc = {}; D.L.forEach(x => { const k = x.s.svc; (parSvc[k] ||= []).push(x.r.p) });
+  const faibles = D.crit.filter(x => x.m != null).sort((a, b) => a.m - b.m).slice(0, 5);
+  const R = douteuses21(), motifs = { uni: 0, icom: 0, vite: 0 }; R.forEach(x => x.why.forEach(w => motifs[w[0]]++));
+  const ae = Object.values(AUTO21).filter(a => a.statut === 'transmise'); let sur = 0, sous = 0, coh = 0;
+  ae.forEach(a => { const s = S.stu.find(x => x.id === a.stagiaire_id), f = s && S.fiches[s.ref]; if (!f) return; CRIT.forEach(c => { const ve = coteV21(a.cotes[c.id]), vp = coteV21((f.cot || {})[c.id]); if (ve == null || vp == null) return; const dd = ve - vp; if (dd >= .15) sur++; else if (dd <= -.15) sous++; else coh++ }) });
+  const so = SOND21.res;
+  const html = `<div class="pdfdoc rp21">
+   <section class="pd-h">${logoInst(64)}<div class="pd-hi"><div class="pd-k">Rapport de fin de session · Session ${esc(ses21())}</div><h1>Stages en milieu policier</h1><div class="pd-m">${esc(S.params.inst || '')} · produit le ${new Date().toLocaleDateString('fr-CA', { dateStyle: 'long' })} · document anonymisé (aucun nom d’étudiant(e) ni de policier)</div></div></section>
+   <section class="pd-s"><h2 class="pd-t">Participation</h2><div class="rpk21"><div><b>${n}</b><span>stagiaires</span></div><div><b>${nf}</b><span>fiches reçues</span></div><div><b>${n ? Math.round(nf / n * 100) : 0} %</b><span>taux de réponse</span></div><div><b>${Object.keys(parSvc).length}</b><span>services de police</span></div><div><b>${ae.length}</b><span>autoévaluations</span></div></div></section>
+   <section class="pd-s"><h2 class="pd-t">Résultats ${P ? `<small>(comparés à la session ${esc(P.session)})</small>` : ''}</h2>
+    ${barre('Résultat global', g, d.g)}${SECTIONS.map(se => barre(se.nom, cMoy(D.sec(se.id)), d.sec ? d.sec[se.id] : null)).join('')}
+    <p class="rpn21">${reussite} stagiaire${reussite > 1 ? 's' : ''} sur ${nf} atteignent 75 % ou plus.</p>
+    <div class="rpd21">${COTES.filter(c => dist[c.k]).map(c => `<span style="flex:${dist[c.k]};background:${c.c};color:${c.t}" title="${esc(c.l)}">${Math.round(dist[c.k] / totC * 100)} %</span>`).join('')}</div><div class="rpdl21">${COTES.filter(c => dist[c.k]).map(c => `<span><i style="background:${c.c}"></i>${esc(c.l)}</span>`).join('')}</div></section>
+   <section class="pd-s"><h2 class="pd-t">Critères à travailler en priorité</h2><table class="tbl"><thead><tr><th>Critère</th><th>Savoir</th><th>Moyenne</th>${P ? '<th>Évolution</th>' : ''}</tr></thead><tbody>${faibles.map(x => `<tr><td>${esc(x.c.nom)}</td><td>${esc((SECTIONS.find(s => s.id === x.sid) || {}).nom || '')}</td><td><b>${pct21(x.m)}</b></td>${P ? `<td>${d.crit && d.crit[x.c.id] != null ? ecart21(d.crit[x.c.id], x.m) : '—'}</td>` : ''}</tr>`).join('')}</tbody></table></section>
+   <section class="pd-s"><h2 class="pd-t">Par service de police</h2><table class="tbl"><thead><tr><th>Service</th><th>Fiches</th><th>Moyenne</th></tr></thead><tbody>${Object.entries(parSvc).sort((a, b) => b[1].length - a[1].length).map(([k, v]) => { const sv = svcOf(k) || {}; return `<tr><td>${esc(sv.nom || sv.court || k)}</td><td>${v.length}</td><td>${v.length >= 3 ? pct21(cMoy(v)) : '<span class="mut">moins de 3 fiches</span>'}</td></tr>` }).join('')}</tbody></table><p class="rpn21">La moyenne n’est affichée qu’à partir de 3 fiches, pour éviter d’identifier un(e) stagiaire.</p></section>
+   <section class="pd-s"><h2 class="pd-t">Qualité des fiches</h2><p>${R.length ? `${R.length} fiche${R.length > 1 ? 's' : ''} signalée${R.length > 1 ? 's' : ''} à vérifier : ${motifs.uni} avec toutes les cotes identiques, ${motifs.icom} avec « Insuffisant » sans commentaire, ${motifs.vite} remplie${motifs.vite > 1 ? 's' : ''} en moins de 4 minutes.` : 'Aucune fiche signalée par le repérage automatique.'}</p>
+    ${ae.length ? `<p>Autoévaluations comparées aux fiches : ${coh} critère${coh > 1 ? 's' : ''} cohérent${coh > 1 ? 's' : ''}, ${sur} surestimé${sur > 1 ? 's' : ''} et ${sous} sous-estimé${sous > 1 ? 's' : ''} par les étudiant(e)s (écart de 15 points ou plus).</p>` : ''}</section>
+   <section class="pd-s"><h2 class="pd-t">Avis des policiers moniteurs</h2>${so && so.n ? `<p>${so.n} réponse${so.n > 1 ? 's' : ''} anonyme${so.n > 1 ? 's' : ''} · clarté moyenne de la fiche : <b>${(+so.clarte).toFixed(1).replace('.', ',')} / 5</b> · temps médian : <b>${so.minutes_med != null ? Math.round(so.minutes_med) + ' minutes' : '—'}</b></p>${(so.suggestions || []).length ? `<ul>${so.suggestions.slice(0, 10).map(s => `<li>${esc(s.t)}</li>`).join('')}</ul>` : ''}` : '<p class="mut">Aucune réponse au sondage pour l’instant.</p>'}</section>
+   <div class="pd-c">© Stéphane Lessard · Relève · Rapport anonymisé : à conserver selon le calendrier de conservation de l’établissement.</div></div>`;
+  imprimer21(html);
+}
+LIVE.rapport21 = () => rapport21();
+{ const vd21 = vDash; vDash = function () {
+  let h = vd21.apply(this, arguments); if (S.role !== 'coord' || S.view !== 'dash') return h;
+  const ban = revueDue21() && S.ens.length ? `<div class="card rvb21" role="note"><span><b>Revue des accès à faire.</b> En fin de session, confirmez que chaque compte actif doit conserver son accès.</span><button class="btn sm" data-a="nav" data-v="ens">Faire la revue</button></div>` : '';
+  return apresVh21(h, `<div class="row rp21r"><button class="btn sm" data-a="rapport21">Rapport de fin de session (PDF)</button></div>` + ban);
+} }
+
+// ══════════ (6) Dossier loi 25 ══════════
+function dossier21() {
+  const e = S.params.inst || '', moi = (DB.me && (DB.me.courriel || DB.me.mail)) || '', mois = (typeof moisConserv === 'function' ? moisConserv() : 0);
+  const nStu = S.stu.length, nFic = Object.values(S.fiches).reduce((a, f) => a + (f.parts || [f]).length, 0), nPh = Object.keys((typeof V3 !== "undefined" && V3.photos) || {}).length, nAcc = S.ens.filter(x => x.actif !== false).length;
+  const nLiens = (DB.liens || []).filter(l => !l.revoque_le && Date.parse(l.expire_le) > Date.now()).length, nAe = Object.keys(AUTO21).length;
+  const T = (h, r) => `<table class="tbl l25t"><thead><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map(l => `<tr>${l.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  return `<div class="pdfdoc l25">
+  <section class="pd-h">${logoInst(60)}<div class="pd-hi"><div class="pd-k">Dossier de conformité · Loi 25 (protection des renseignements personnels)</div><h1>Relève · stages en milieu policier</h1><div class="pd-m">${esc(e)} · généré le ${new Date().toLocaleDateString('fr-CA', { dateStyle: 'long' })} · document de travail à faire valider par la personne responsable de la protection des renseignements personnels du cégep</div></div></section>
+  <section class="pd-s"><h2 class="pd-t">1. Identification et responsabilités</h2>${T(['Élément', 'Information'], [['Système', 'Relève : suivi des stages d’observation en milieu policier (application Web)'], ['Organisme', esc(e)], ['Responsable du système (coordination des stages)', esc(moi) || '<i>à compléter</i>'], ['Responsable de la protection des renseignements personnels du cégep', '<i>à compléter (nom, fonction)</i>'], ['Date de mise en service', '<i>à compléter</i>']])}</section>
+  <section class="pd-s"><h2 class="pd-t">2. Finalités</h2><ul><li>Organiser les stages : liste des stagiaires, assignation aux services de police, horaires.</li><li>Recueillir l’appréciation des policiers moniteurs (fiche) et, au besoin, l’autoévaluation de l’étudiant(e).</li><li>Permettre le suivi pédagogique par la coordination et les enseignant(e)s superviseur(e)s.</li><li>Aucune autre utilisation : pas de profilage, pas de décision automatisée, aucune intelligence artificielle externe, aucune vente ni communication à des tiers.</li></ul></section>
+  <section class="pd-s"><h2 class="pd-t">3. Inventaire des renseignements personnels <small>(état au ${new Date().toLocaleDateString('fr-CA')})</small></h2>${T(['Personnes', 'Renseignements', 'Source', 'Accès', 'Conservation'], [
+    [`Étudiant(e)s (${nStu})`, 'Prénom, nom, groupe, référence aléatoire, horaire de stage, service et poste assignés' + (nPh ? `, photo (${nPh})` : ', photo (facultative)'), 'Coordination (import de fichiers, saisie)', 'Coordination ; enseignant(e) superviseur(e) pour ses stagiaires ; policier pour les stagiaires de son lien', 'Durée de la session, puis selon le réglage de conservation'],
+    [`Fiches d’appréciation (${nFic})`, 'Cotes, commentaires, quarts accompagnés, nom, matricule et signature du policier', 'Policier moniteur', 'Coordination, enseignant(e) du stagiaire', mois ? `Supprimées automatiquement ${mois} mois après la transmission` : '<b>À régler</b> dans Paramètres (conservation)'],
+    [`Autoévaluations (${nAe})`, 'Cotes et commentaire de l’étudiant(e)', 'Étudiant(e), par lien personnel (60 jours)', 'Coordination, enseignant(e) du stagiaire', 'Avec le dossier du stagiaire'],
+    [`Personnel (${nAcc} comptes actifs)`, 'Nom, courriel professionnel, rôle, journal d’activités, appareils reconnus (identifiant aléatoire et type de navigateur)', 'Invitation par la coordination', 'Coordination', 'Tant que le compte existe ; revue des accès à chaque fin de session'],
+    ['Services de police', 'Nom du responsable, courriel professionnel', 'Coordination', 'Coordination', 'Tant que le service est partenaire'],
+    ['Sondage des policiers', 'Réponses anonymes (aucun nom, matricule ni lien)', 'Policier moniteur', 'Coordination', 'Supprimées après 3 ans']])}
+    <p class="mut" style="font-size:12.5px">Aucun numéro de DA, adresse, téléphone, date de naissance ni courriel d’étudiant(e) n’est recueilli. Liens actifs vers les services de police : ${nLiens}.</p></section>
+  <section class="pd-s"><h2 class="pd-t">4. Hébergement et communication</h2><ul><li>Données : Supabase (PostgreSQL), centre de données AWS <b>ca-central-1 à Montréal</b> : les renseignements demeurent au Québec.</li><li>Application : fichiers statiques sur GitHub Pages (code seulement, <b>aucun renseignement personnel</b>).</li><li>Aucune communication de renseignements personnels à l’extérieur du Québec ; aucun service d’intelligence artificielle externe : la lecture des fichiers d’horaire et des photos se fait dans le navigateur.</li><li>Les PDF que la coordination ou le policier téléchargent deviennent leur responsabilité (mention « Document confidentiel » sur chaque page, code de vérification sans donnée personnelle).</li></ul></section>
+  <section class="pd-s"><h2 class="pd-t">5. Mesures de sécurité</h2><ul class="l25c">${SEC_TI.map(c => `<li><b>${c[0]}</b> : ${secPoints(c[1]).slice(0, 2).join(' ; ')}${secPoints(c[1]).length > 2 ? '…' : ''}</li>`).join('')}</ul></section>
+  <section class="pd-s"><h2 class="pd-t">6. Évaluation des facteurs relatifs à la vie privée (EFVP) : analyse des risques</h2>${T(['Risque', 'Probabilité', 'Gravité', 'Mesures en place', 'Risque résiduel'], [
+    ['Accès non autorisé à un compte du personnel', 'Faible', 'Élevée', 'Mot de passe propre à Relève, double authentification obligatoire, Face ID par appareil, déconnexion après 30 min, alerte de nouvel appareil, revue des accès', 'Faible'],
+    ['Transfert ou fuite d’un lien de policier', 'Moyenne', 'Moyenne', 'Lien par poste, jeton haché, expiration, révocation en un clic, accès limité aux stagiaires du poste, journal', 'Faible'],
+    ['Copie des photos des étudiant(e)s', 'Moyenne', 'Moyenne', 'Blocage du clic droit et de la copie, flou lors des captures, filigrane invisible, résolution réduite, journal des consultations', 'Faible à moyen'],
+    ['Fiche falsifiée ou modifiée après coup', 'Faible', 'Élevée', 'Fiche verrouillée à la transmission, empreinte SHA-256, code QR de vérification, journal des réouvertures', 'Très faible'],
+    ['Conservation au-delà du nécessaire', 'Moyenne', 'Moyenne', mois ? `Suppression automatique après ${mois} mois, corbeille de 30 jours` : 'Réglage de conservation <b>à définir</b>, corbeille de 30 jours', mois ? 'Faible' : 'Moyen'],
+    ['PDF conservé sur un appareil personnel', 'Moyenne', 'Moyenne', 'Mention confidentielle, aucun résultat chiffré dans la copie du policier, silhouette au lieu de la photo', 'Moyen (dépend des utilisateurs)'],
+    ['Incident chez le fournisseur d’hébergement', 'Très faible', 'Élevée', 'Chiffrement en transit et au repos, sauvegardes quotidiennes, hébergement au Québec', 'Faible']])}</section>
+  <section class="pd-s"><h2 class="pd-t">7. Conservation et destruction</h2><ul><li>Fiches transmises : ${mois ? `supprimées automatiquement ${mois} mois après leur transmission` : '<b>durée à fixer dans Paramètres</b> (selon le calendrier de conservation du cégep)'}.</li><li>Fiches retirées par la coordination : restaurables 30 jours, puis supprimées.</li><li>Liens des policiers : expirent après ${S.params.expire || 60} jours ; liens d’autoévaluation : 60 jours.</li><li>Réponses au sondage des policiers : 3 ans (anonymes).</li><li>Fin de session : retrait des étudiant(e)s et des quarts par la coordination (suppression définitive après confirmation).</li></ul></section>
+  <section class="pd-s"><h2 class="pd-t">8. Droits des personnes et incidents</h2><ul><li>Demande d’accès ou de rectification : adressée à la coordination des stages, qui peut produire le PDF de la fiche ou corriger les données d’identification.</li><li>Incident de confidentialité (lien transmis par erreur, compte compromis, PDF perdu) : révoquer le lien ou désactiver le compte immédiatement dans Relève, aviser la personne responsable de la protection des renseignements personnels, évaluer le risque de préjudice sérieux, puis inscrire l’incident au <b>registre des incidents</b> du cégep.</li></ul>
+   ${T(['Date', 'Description de l’incident', 'Personnes visées', 'Préjudice sérieux ?', 'Mesures prises'], [['', '', '', '', ''], ['', '', '', '', '']])}</section>
+  <div class="pd-c">Relève · Dossier généré automatiquement à partir de la configuration réelle. Ce document ne constitue pas un avis juridique.</div></div>`;
+}
+const dossierModal21 = () => `<div class="mod wide"><header><div><h2>Dossier loi 25</h2><p class="mut" style="margin:4px 0 0">EFVP, inventaire des renseignements, conservation et incidents : prêt à remettre au responsable de la protection des renseignements personnels.</p></div><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header><div class="bd l25w">${dossier21()}</div><footer><button class="btn" data-a="close">Fermer</button><button class="btn p" data-a="loi25p">Imprimer / PDF</button></footer></div>`;
+Object.assign(LIVE, { loi25: () => { ui.modal = dossierModal21(); render() }, loi25p: () => { ui.modal = null; render(); imprimer21(dossier21()) } });
+{ const vse21 = vSec; vSec = function () { const h = vse21.apply(this, arguments); return S.role === 'coord' ? h.replace('<button class="btn p" data-a="secinfo"', '<button class="btn" data-a="loi25">Dossier loi 25</button><button class="btn p" data-a="secinfo"') : h } }
+
+// ══════════ (11) Accessibilité (WCAG 2.2) ══════════
+(function () {
+  try {
+    if (!document.querySelector('.skip21')) document.body.insertAdjacentHTML('afterbegin', '<a class="skip21" href="#main">Aller au contenu principal</a>');
+    const t = document.getElementById('toast'); if (t) { t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite') }
+  } catch (e) { }
+  const a11y = () => {
+    try {
+      document.querySelectorAll('#ovl .mod').forEach(m => { m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); const h = m.querySelector('h2'); if (h) { h.id ||= 'mt21'; m.setAttribute('aria-labelledby', h.id) } });
+      document.querySelectorAll('button:not([aria-label]),a.btn:not([aria-label])').forEach(b => { if (!b.textContent.trim() && b.title) b.setAttribute('aria-label', b.title) });
+      document.querySelectorAll('img:not([alt])').forEach(i => i.setAttribute('alt', ''));
+      document.querySelectorAll('input:not([type=hidden]):not([aria-label]),select:not([aria-label]),textarea:not([aria-label])').forEach(i => { if (!i.closest('label') && !i.id) { const p = i.placeholder || i.title; if (p) i.setAttribute('aria-label', p) } });
+    } catch (e) { }
+  };
+  let fo = null;
+  const r21a = render; render = function () { const hadModal = !!document.querySelector('#ovl .mod'); const x = r21a.apply(this, arguments); a11y(); const m = document.querySelector('#ovl .mod'); if (m && !hadModal) { fo = document.activeElement; setTimeout(() => { const f = m.querySelector('h2,button,[href],input,select,textarea'); if (f) { if (f.tagName === 'H2') f.setAttribute('tabindex', '-1'); f.focus({ preventScroll: true }) } }, 30) } else if (!m && hadModal && fo && document.contains(fo)) { try { fo.focus({ preventScroll: true }) } catch (e) { } fo = null } return x };
+  document.addEventListener('keydown', e => {
+    const m = document.querySelector('#ovl .mod'); if (!m) return;
+    if (e.key === 'Escape') { const c = m.querySelector('[data-a="close"]'); if (c) { e.preventDefault(); c.click() } }
+    if (e.key === 'Tab') { const f = [...m.querySelectorAll('button:not([disabled]),[href],input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x => x.offsetParent); if (!f.length) return; const a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus() } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus() } }
+  });
+})();
+
+// ══════════ (A) Mode hors ligne pour le policier ══════════
+try { if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { })) } catch (e) { }
+const HL21 = {
+  lire() { try { const a = JSON.parse(localStorage.getItem('rv_attente21') || '[]'); return a.filter(x => Date.now() - x.t < 7 * 864e5) } catch (e) { return [] } },
+  ecrire(a) { try { a.length ? localStorage.setItem('rv_attente21', JSON.stringify(a)) : localStorage.removeItem('rv_attente21') } catch (e) { toast('Mémoire de l’appareil pleine : la fiche n’a pas pu être conservée') } },
+  enCours: false
+};
+const horsLigne21 = () => navigator.onLine === false;
+{ const ps21 = polSave; polSave = async function (force) {
+  if (S.role === 'pol' && S.polCur && horsLigne21() && S.pol && !S.pol.sent && (S.lv.dirty || force)) {
+    S.lv.dirty = false; S.pol.hlDirty21 = true;
+    const el = document.querySelector('.saved'); if (el) el.innerHTML = '<i style="background:var(--warn)"></i>Hors ligne · enregistré sur cet appareil';
+    try { sessionStorage.setItem('rv_brouillon21', JSON.stringify({ ref: S.polCur, p: polPayload(), t: Date.now() })) } catch (e) { }
+    return true;
+  }
+  return ps21.apply(this, arguments);
+} }
+{ const pe21 = polSend; polSend = async function () {
+  if (!(S.role === 'pol' && horsLigne21())) return pe21.apply(this, arguments);
+  const s = polStu(), P = S.pol, c = $('#sig');
+  if (!c || !P.sig) return toast('Signez d’abord la fiche');
+  const q = HL21.lire().filter(x => !(x.tok === S.lv.tok && x.stag === s.id));
+  q.push({ tok: S.lv.tok, ref: s.ref, stag: s.id, ses: polSid(), p: polPayload(), sig: c.toDataURL('image/png'), t: Date.now() });
+  HL21.ecrire(q); P.attente21 = true;
+  ui.modal = `<div class="mod"><header><h2>Pas de réseau pour l’instant</h2></header><div class="bd"><p style="margin:0 0 10px"><b>Votre fiche est conservée sur cet appareil.</b> Elle sera transmise automatiquement dès le retour du signal.</p><p class="mut" style="margin:0;font-size:14px">Gardez cette page ouverte (vous pouvez verrouiller l’écran). Un message confirmera l’envoi. La copie locale est effacée dès que la fiche est transmise.</p></div><footer><button class="btn p" data-a="close">Compris</button></footer></div>`;
+  render();
+} }
+async function viderFile21() {
+  if (HL21.enCours || horsLigne21()) return; const q = HL21.lire(); if (!q.length) { if (S.pol && S.pol.hlDirty21 && S.polCur) { S.pol.hlDirty21 = false; S.lv.dirty = true; polSave(true) } return }
+  HL21.enCours = true; let ok = 0;
+  for (const x of q) {
+    try {
+      const r1 = await sb.rpc('pol_sauver', x.p); if (r1.error) throw r1.error;
+      const r2 = await sb.rpc('pol_transmettre', { p_jeton: x.tok, p_stag: x.stag, p_session: x.ses, p_signature: x.sig }); if (r2.error) throw r2.error;
+      HL21.ecrire(HL21.lire().filter(y => !(y.tok === x.tok && y.stag === x.stag))); ok++;
+      if (S.polCur === x.ref && S.pol) { const P = S.pol, s = polStu(); S.fiches[x.ref] = { ref: x.ref, cot: { ...P.cot }, pol: { nom: P.nom, mat: P.mat }, comm: JSON.parse(JSON.stringify(P.comm)), quarts: [...P.quarts].sort(), date: TODAY, lu: false }; P.sent = true; P.attente21 = false; if (s) s.etat = 'transmise'; S.polLast = { nom: P.nom, mat: P.mat } }
+    } catch (e) {
+      if (/fetch|network|réseau/i.test(String(e && e.message))) break;
+      HL21.ecrire(HL21.lire().filter(y => !(y.tok === x.tok && y.stag === x.stag)));
+      toast('La fiche conservée n’a pas pu être transmise : ' + frErr(e.message || ''));
+    }
+  }
+  HL21.enCours = false;
+  if (ok) { ui.modal = null; go(() => { }); toast(ok > 1 ? ok + ' fiches conservées hors ligne ont été transmises' : 'Réseau rétabli : votre fiche a été transmise'); try { confetti() } catch (e) { } }
+}
+addEventListener('online', () => { setTimeout(viderFile21, 1200); document.documentElement.classList.remove('hl21') });
+addEventListener('offline', () => { document.documentElement.classList.add('hl21'); if (S.role === 'pol') toast('Réseau perdu : vous pouvez continuer, la fiche est conservée sur l’appareil') });
+setInterval(() => { if (HL21.lire().length) viderFile21() }, 30000);
+{ const vpo21b = vPol; vPol = function () {
+  const h = vpo21b.apply(this, arguments); if (S.role !== 'pol') return h;
+  const n = HL21.lire().length, off = horsLigne21();
+  const b = n ? `<div class="hlb21 att" role="status">${n > 1 ? n + ' fiches attendent' : 'Une fiche attend'} le retour du réseau pour être transmise${n > 1 ? 's' : ''} automatiquement. Gardez cette page ouverte.</div>` : off ? '<div class="hlb21" role="status">Hors ligne : vous pouvez continuer à remplir la fiche, elle est conservée sur cet appareil.</div>' : '';
+  return b + h;
+} }
+setTimeout(() => { if (S.role === 'pol') viderFile21() }, 4000);
+
+// ══════════ Onglet Sécurité : nouvelles protections (en bref + pour les TI) ══════════
+SEC_SIMPLE.push(
+  ['PDF vérifiables par code QR', 'Chaque fiche en PDF porte un code QR. Scanné, il confirme si le document est authentique et n’a pas été modifié depuis sa transmission. La page de vérification n’affiche aucun nom ni résultat.'],
+  ['Consultations des photos tracées', 'Chaque photo agrandie, par le personnel ou par un policier, est inscrite au journal. Une connexion depuis un nouvel appareil est signalée à l’écran et inscrite au journal.'],
+  ['Notifications discrètes', 'Les avis sur l’appareil indiquent seulement le prénom de l’étudiant(e), jamais un résultat. Ils sont activés appareil par appareil, au choix de la personne.'],
+  ['Autoévaluation par lien personnel', 'L’étudiant(e) reçoit un lien secret valide 60 jours, sans compte. La page montre seulement son prénom et la grille ; elle ne montre jamais la fiche du policier. Une fois transmise, l’autoévaluation est verrouillée.'],
+  ['Comparaison d’une session à l’autre sans nom', 'Seules des moyennes anonymes sont conservées d’une session à l’autre. Aucune donnée individuelle n’est gardée pour cette comparaison.'],
+  ['Fiches à vérifier', 'Des règles simples, appliquées dans le navigateur, signalent les fiches inhabituelles (toutes les cotes identiques, « Insuffisant » sans commentaire, fiche remplie très vite). Aucune intelligence artificielle, aucune décision automatique.'],
+  ['Calendrier sans renseignement sensible', 'L’export vers un calendrier contient seulement la référence de l’étudiant(e), le service et l’heure (prénom facultatif). Il ne contient aucun résultat, aucune photo et aucun commentaire.'],
+  ['Revue des accès à chaque session', 'En fin de session, la coordination confirme que chaque compte actif doit conserver son accès. La date est conservée et la confirmation est inscrite au journal.'],
+  ['Sondage anonyme des policiers', 'Après l’envoi d’une fiche, le policier peut répondre à 3 questions. Ni son nom, ni son matricule, ni son poste ne sont enregistrés avec ses réponses, qui sont effacées après 3 ans.'],
+  ['Rapport de fin de session anonymisé', 'Le rapport ne contient aucun nom d’étudiant(e) ni de policier. Les moyennes par service ne s’affichent qu’à partir de 3 fiches.'],
+  ['Mode hors ligne du policier', 'Sans réseau, la fiche est conservée temporairement sur l’appareil du policier, puis transmise automatiquement au retour du signal. La copie locale est effacée dès l’envoi, ou après 7 jours au plus tard. Aucune donnée personnelle n’est mise en cache pour un usage hors ligne.'],
+  ['Dossier loi 25 prêt à remettre', 'Relève produit un dossier de conformité : finalités, inventaire des renseignements, hébergement au Québec, mesures de sécurité, analyse des risques (EFVP), conservation et registre des incidents.'],
+  ['Accessibilité', 'Relève est utilisable au clavier et avec un lecteur d’écran. Le focus est bien visible, les fenêtres se ferment avec Échap, et les animations sont réduites sur demande (WCAG 2.2).']
+);
+SEC_TI.push(
+  ['Intégrité des fiches (empreinte et QR)', 'Colonne fiches.empreinte = SHA-256 (pgcrypto) calculée par déclencheur sur id, stagiaire, policier, cotes, commentaires, quarts, date de transmission et md5 de la signature ; remise à null hors statut transmise. Le PDF intègre un QR (encodeur local, ECC M) vers #verif=id.16 premiers caractères hex. RPC verifier_fiche (anon, SECURITY DEFINER, search_path vide) : retourne seulement l’état (authentique, remplacée, retirée, inconnue, invalide), la date et le nom de l’établissement. Copie du policier : pol_code_fiche valide le jeton du lien.'],
+  ['Journal des photos et appareils', 'RPC journal_photo (authentifié, contrôle voit_stagiaire, anti-doublon 10 min) et pol_journal_photo (jeton du lien, stagiaire du lien seulement). Table appareils_connus (RLS, aucun accès direct) : identifiant aléatoire par navigateur (localStorage), libellé navigateur · OS ; appareil_vu journalise « connexion depuis un nouvel appareil ».'],
+  ['Notifications', 'API Notification du navigateur et navigator.setAppBadge, déclenchées localement après le chargement des données (canal temps réel existant). Contenu limité au prénom. Aucune clé VAPID ni service push tiers : aucun renseignement ne transite par un service de notification externe.'],
+  ['Autoévaluation', 'Table autoevals (RLS : acces_ok et voit_stagiaire ; jeton_hash exclu des droits de colonne). Jeton de 256 bits (gen_random_bytes), stocké haché en SHA-256, valide 60 jours, remplaçable. RPC anon auto_ouvrir (prénom, grille, barème, propres cotes) et auto_sauver (validation des clés de critères, 4 000 caractères au plus, transmission seulement si la grille est complète, verrouillage ensuite). Création et transmission journalisées.'],
+  ['Bilans de session', 'Table bilans_session (etab_id, session, données jsonb de moyennes par critère et par savoir, n). Écriture par enregistrer_bilan (coordination seulement), lecture par lire_bilans (coordination). Aucun identifiant individuel n’est conservé.'],
+  ['Repérage des fiches à vérifier', 'Calcul côté client : cotes uniformes (8 critères cotés ou plus), cote I sans commentaire de section ou général, durée transmise_le − commence_le inférieure à 4 min. Colonne fiches.commence_le posée par déclencheur à l’insertion et immuable ensuite.'],
+  ['Export calendrier (.ics)', 'Fichier iCalendar (RFC 5545) généré dans le navigateur (Blob), heures flottantes, UID par quart. Par défaut : référence, service et heure ; prénom en option. Aucun envoi réseau.'],
+  ['Revue des accès', 'RPC revue_acces (coordination) : horodatage dans etablissements.config.revue_acces et entrée au journal avec le nombre de comptes actifs. Rappel affiché après 120 jours, ou 45 jours en mai et décembre.'],
+  ['Sondage des policiers', 'Table sondages_pol sans colonne d’identification (etab_id, clarté 1 à 5, minutes, suggestion de 1 000 caractères au plus, date au jour). Anti-abus dans une table séparée sondages_garde (lien, jour, compteur ; au plus 5 par jour), jamais reliée aux réponses et purgée après 7 jours. Réponses purgées après 3 ans. Lecture agrégée par lire_sondages (coordination).'],
+  ['Mode hors ligne', 'Service worker (sw.js, même origine) : réseau d’abord pour la page, cache de la coque statique versionnée (app.js?v=…, images) ; les appels à l’API Supabase ne sont jamais mis en cache. File d’attente localStorage (rv_attente21 : charge utile et signature de la fiche) traitée à l’événement online, toutes les 30 s et au chargement ; retirée après envoi ou rejet, expirée après 7 jours.'],
+  ['Dossier loi 25', 'Généré côté client à partir de la configuration et des nombres réels (stagiaires, fiches, photos, comptes, liens, réglage de conservation) : finalités, inventaire, hébergement (AWS ca-central-1, Montréal), mesures, matrice de risques EFVP, conservation, droits et modèle de registre des incidents. Impression ou PDF. Ne constitue pas un avis juridique.'],
+  ['Accessibilité (WCAG 2.2 AA)', 'Lien d’évitement, :focus-visible à contraste élevé, scroll-padding (2.4.11 Focus non masqué), fenêtres role=dialog avec aria-modal, aria-labelledby, piège de focus, Échap et retour du focus. Région aria-live pour les messages, libellés aria automatiques pour les boutons-icônes, alt par défaut. prefers-reduced-motion : animations et clignotements des gyrophares désactivés (2.3.1). Cibles d’au moins 24 px (2.5.8).']
+);
 
 }
