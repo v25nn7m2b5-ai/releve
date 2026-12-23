@@ -1022,8 +1022,8 @@ vHor = function () {
   const coord = S.role === 'coord';
   return `<div class="vh fade"><div><h1>Horaire</h1><p>Jour 7 h–19 h · Soir 15 h–0 h · Nuit 19 h–4 h · CGA (jamais proposé au moniteur). ${coord ? 'Touchez une case pour ajouter, modifier ou retirer un quart (une confirmation est demandée).' : ''}</p></div></div>
  ${coord ? `<div class="card fade" style="margin-bottom:16px"><div class="row"><label class="f" style="width:170px">Du<input class="in" type="date" id="hdeb" value="${a}"></label><label class="f" style="width:170px">Au<input class="in" type="date" id="hfin" value="${z}"></label><button class="btn sm" data-a="hrange" style="align-self:flex-end">Appliquer</button><span class="sp"></span><button class="btn sm" data-a="hall" style="align-self:flex-end">${all ? 'Fins de semaine seulement' : 'Afficher tous les jours'}</button></div><p class="mut" style="font-size:13px;margin:10px 0 0">Les horaires se remplissent seuls avec « ✨ Importer » dans Étudiant(e)s.</p></div>` : ''}
- <div class="card fade"><div class="scroll hscroll"><table class="hg"><thead><tr><th></th>${cols.map(d => `<th>${dt(d).getDate()} ${M[dt(d).getMonth()].slice(0, 3)}<br><span class="mut">${J[dt(d).getDay()].slice(0, 3)}</span></th>`).join('')}</tr></thead><tbody>
- ${S.stu.filter(s => s.svc).map(s => `<tr data-hr="${s.ref}" class="${ui.hsel === s.ref ? 'hsel' : ''}"><td class="n" title="Cliquez sur le nom pour garder la ligne en surbrillance"><div class="row" style="flex-wrap:nowrap;gap:8px">${logoSvc(s.svc, 24)}${esc(s.nom)}</div></td>${cols.map(d => { const q = s.q.find(x => x.d === d); const cell = q ? `<span class="hc ${q.c}${q.m ? ' qmod' : ''}" title="${fdl(d)} · ${q.h}–${q.f}${q.m ? ' · modifié par ' + esc(q.m) : ''}">${q.c}</span>` : '<span class="hc"></span>'; return `<td>${coord ? `<button class="hbtn" data-a="hcell" data-r="${s.ref}" data-d="${d}" aria-label="${esc(s.nom)}, ${fdl(d)}">${cell}</button>` : cell}</td>` }).join('')}</tr>`).join('') || `<tr><td class="mut" style="padding:20px">Assignez d’abord un service aux étudiant(e)s.</td></tr>`}</tbody></table></div></div>`
+ <div class="card fade"><div class="scroll hscroll"><table class="hg"><thead><tr><th></th>${cols.map(d => `<th data-hd="${d}" class="${ui.hcol === d ? 'hcsel' : ''}" title="Cliquez sur la date pour garder la colonne en surbrillance">${dt(d).getDate()} ${M[dt(d).getMonth()].slice(0, 3)}<br><span class="mut">${J[dt(d).getDay()].slice(0, 3)}</span></th>`).join('')}</tr></thead><tbody>
+ ${S.stu.filter(s => s.svc).map(s => `<tr data-hr="${s.ref}" class="${ui.hsel === s.ref ? 'hsel' : ''}"><td class="n" title="Cliquez sur le nom pour garder la ligne en surbrillance"><div class="row" style="flex-wrap:nowrap;gap:8px">${logoSvc(s.svc, 24)}${esc(s.nom)}</div></td>${cols.map(d => { const q = s.q.find(x => x.d === d); const cell = q ? `<span class="hc ${q.c}${q.m ? ' qmod' : ''}" title="${fdl(d)} · ${q.h}–${q.f}${q.m ? ' · modifié par ' + esc(q.m) : ''}">${q.c}</span>` : '<span class="hc"></span>'; return `<td class="${ui.hcol === d ? 'hcsel' : ''}">${coord ? `<button class="hbtn" data-a="hcell" data-r="${s.ref}" data-d="${d}" aria-label="${esc(s.nom)}, ${fdl(d)}">${cell}</button>` : cell}</td>` }).join('')}</tr>`).join('') || `<tr><td class="mut" style="padding:20px">Assignez d’abord un service aux étudiant(e)s.</td></tr>`}</tbody></table></div></div>`
 };
 
 vSec = function () {
@@ -3936,5 +3936,14 @@ render = function () {
   try { if (S.lv && S.lv.scr === 'login' && sessionStorage.getItem('rv_fin')) { sessionStorage.removeItem('rv_fin'); S.lv.msg = 'Votre session a pris fin (déconnexion sur un autre appareil, ou session expirée). Reconnectez-vous pour continuer.' } } catch (e) { }
   return render20.apply(this, arguments);
 };
+
+// ── Horaire : cliquer sur une date garde la colonne en surbrillance (comme la ligne d'un(e) étudiant(e)) ──
+document.addEventListener('click', e => {
+  const th = e.target.closest && e.target.closest('table.hg th[data-hd]'); if (!th) return;
+  const d = th.dataset.hd; ui.hcol = ui.hcol === d ? null : d;
+  const t = th.closest('table'), i = [...th.parentNode.children].indexOf(th);
+  t.querySelectorAll('.hcsel').forEach(x => x.classList.remove('hcsel'));
+  if (ui.hcol) t.querySelectorAll('tr').forEach(tr => { const c = tr.children[i]; if (c) c.classList.add('hcsel') });
+});
 
 }
