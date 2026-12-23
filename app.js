@@ -3230,6 +3230,7 @@ const G_COORD = [
     '<b>Évolution d’une session à l’autre :</b> Relève conserve à chaque session un bilan <b>anonyme</b> (moyennes seulement). Dès la session suivante, chaque critère et chaque savoir affichent leur écart (▲ ou ▼, en points) : vous voyez si les activités mises en place ont porté fruit.'] },
   { id: 'g-auto', t: 'Autoévaluation de l’étudiant(e)', img: '24_auto', s: [
     'Dans <b>Liste des étudiant(e)s</b>, touchez le <b>pictogramme Autoévaluation</b> (planchette avec un visage, à gauche de « Retirer » ; son nom s’affiche au survol) sur la ligne de l’étudiant(e), ou « Autoévaluation » dans une fiche reçue, puis <b>« Créer le lien d’autoévaluation »</b>.',
+    '<b>Pour tout le groupe d’un coup :</b> touchez <b>« Autoévaluations (cartes QR) »</b> (à côté de « Photos »), choisissez le groupe, puis « Créer … liens et imprimer les cartes ». Relève imprime une carte par étudiant(e) (photo, prénom, nom, code QR personnel), 9 par page, à découper et à remettre en classe : aucun courriel ni MIO à envoyer. Détruisez les cartes non remises.',
     'Le lien personnel (valide 60 jours) s’affiche <b>une seule fois</b> : copiez-le, préparez un courriel ou faites scanner le code QR. Transmettez-le par MIO, Teams ou courriel.',
     'L’étudiant(e) se cote sur les mêmes critères que le policier, sur cellulaire ou ordinateur, sans compte. Ses réponses s’enregistrent au fur et à mesure ; une fois transmise, l’autoévaluation est verrouillée (« Rouvrir » au besoin).',
     'Dans la fiche reçue, la section <b>« Autoévaluation de l’étudiant(e) comparée à la fiche »</b> présente, critère par critère, la cote de l’étudiant(e), celle du policier et l’écart : <b>se surestime</b>, <b>se sous-estime</b> (15 points ou plus) ou <b>cohérent</b>. Idéal pour la rencontre de rétroaction.',
@@ -4933,7 +4934,7 @@ SEC_SIMPLE.push(
   ['PDF vérifiables par code QR', 'Chaque fiche en PDF porte un code QR. Scanné, il confirme si le document est authentique et n’a pas été modifié depuis sa transmission. La page de vérification n’affiche aucun nom ni résultat.'],
   ['Consultations des photos tracées', 'Chaque photo agrandie, par le personnel ou par un policier, est inscrite au journal. Une connexion depuis un nouvel appareil est signalée à l’écran et inscrite au journal.'],
   ['Notifications discrètes', 'Les avis sur l’appareil indiquent seulement le prénom de l’étudiant(e), jamais un résultat. Ils sont activés appareil par appareil, au choix de la personne.'],
-  ['Autoévaluation par lien personnel', 'L’étudiant(e) reçoit un lien secret valide 60 jours, sans compte. La page montre seulement son prénom et la grille ; elle ne montre jamais la fiche du policier. Une fois transmise, l’autoévaluation est verrouillée. La coordination ou l’enseignant(e) peut annuler la demande à tout moment : le lien est alors désactivé et les réponses sont effacées.'],
+  ['Autoévaluation par lien personnel', 'L’étudiant(e) reçoit un lien secret valide 60 jours, sans compte. La page montre seulement son prénom et la grille ; elle ne montre jamais la fiche du policier. Une fois transmise, l’autoévaluation est verrouillée. Les cartes QR imprimées pour un groupe sont personnelles. Elles portent la photo de l’étudiant(e), pour remettre la bonne carte à la bonne personne : c’est la seule impression de photo permise, à la demande de la coordination ou de l’enseignant(e). Les cartes sont à remettre en main propre, et les cartes non remises sont à détruire. La coordination ou l’enseignant(e) peut annuler la demande à tout moment : le lien est alors désactivé et les réponses sont effacées.'],
   ['Comparaison d’une session à l’autre sans nom', 'Seules des moyennes anonymes sont conservées d’une session à l’autre. Aucune donnée individuelle n’est gardée pour cette comparaison.'],
   ['Fiches à vérifier', 'Des règles simples, appliquées dans le navigateur, signalent les fiches inhabituelles (toutes les cotes identiques, « Insuffisant » sans commentaire, fiche remplie très vite). Aucune intelligence artificielle, aucune décision automatique.'],
   ['Calendrier sans renseignement sensible', 'L’export vers un calendrier contient seulement la référence de l’étudiant(e), le service et l’heure (prénom facultatif). Il ne contient aucun résultat, aucune photo et aucun commentaire.'],
@@ -4980,5 +4981,57 @@ LIVE.mqgo21 = b => {
   el.classList.remove('mqflash21'); void el.offsetWidth; el.classList.add('mqflash21');
   try { el.showPicker && el.showPicker() } catch (e) { }
 };
+
+// ══════════ Autoévaluation : liens pour tout le groupe + cartes QR à imprimer ══════════
+const CARTES21 = { grp: '', inclure: false, enCours: false };
+function cartesModal21() {
+  const grps = [...new Set(S.stu.map(s => s.groupe).filter(Boolean))].sort();
+  const vis = S.stu.filter(s => !CARTES21.grp || s.groupe === CARTES21.grp);
+  const sans = vis.filter(s => !AUTO21[s.id]), avec = vis.filter(s => AUTO21[s.id] && AUTO21[s.id].statut !== 'transmise'), trans = vis.filter(s => AUTO21[s.id] && AUTO21[s.id].statut === 'transmise');
+  const n = sans.length + (CARTES21.inclure ? avec.length : 0);
+  return `<div class="mod"><header><div><h2 style="display:flex;align-items:center;gap:10px"><span class="aev21i" style="pointer-events:none" aria-hidden="true">${PICTO_AE21}</span>Autoévaluations : cartes QR</h2><p class="mut" style="margin:4px 0 0">Créez les liens de tout le groupe d’un coup et imprimez une carte par étudiant(e), à remettre en classe.</p></div></header>
+  <div class="bd" style="display:grid;gap:12px">
+   ${grps.length > 1 ? `<label class="f">Groupe<select class="in" data-a="cartesgrp21"><option value="">Tous les groupes (${S.stu.length})</option>${grps.map(g => `<option value="${esc(g)}" ${CARTES21.grp === g ? 'selected' : ''}>${esc(g)} (${S.stu.filter(s => s.groupe === g).length})</option>`).join('')}</select></label>` : ''}
+   <div class="ct21"><div><b>${sans.length}</b><span>sans lien : une carte sera créée</span></div><div><b>${avec.length}</b><span>lien déjà envoyé, en attente</span></div><div><b>${trans.length}</b><span>déjà transmise(s) : exclue(s)</span></div></div>
+   ${avec.length ? `<label class="pwconf" style="border-style:solid"><input type="checkbox" data-a="cartesincl21" ${CARTES21.inclure ? 'checked' : ''}><span>Inclure aussi les ${avec.length} étudiant(e)s qui ont déjà un lien : un <b>nouveau</b> lien est créé (l’ancien cesse de fonctionner, les réponses déjà entrées sont conservées).</span></label>` : ''}
+   <p class="mut" style="margin:0;font-size:13.5px">Chaque carte porte le prénom, le nom et un code QR <b>personnel</b> (valide 60 jours). Remettez-la en main propre et détruisez les cartes non remises. Une carte perdue ? Dans la liste, touchez le pictogramme de l’étudiant(e), puis « Créer un nouveau lien ».</p>
+   <div id="ct21p" class="mut" style="font-size:13.5px" aria-live="polite"></div></div>
+  <footer><button class="btn" data-a="close">Annuler</button><button class="btn p" data-a="cartesgo21" ${n ? '' : 'disabled'}>Créer ${n} lien${n > 1 ? 's' : ''} et imprimer les cartes</button></footer></div>`;
+}
+function cartesHTML21(L) {
+  const exp = new Date(Date.now() + 60 * 864e5).toLocaleDateString('fr-CA', { dateStyle: 'long' });
+  const cartes = L.map(({ s, url }) => `<div class="cq21"><div class="cq21h">${logoInst(30)}<div><b>Autoévaluation de stage</b><span>${esc(S.params.inst || '')}</span></div></div>
+    <div class="cq21i">${(typeof V3 !== 'undefined' && V3.photos && V3.photos[s.id]) ? `<img class="cq21p" src="${V3.photos[s.id]}" alt="">` : `<span class="cq21p cq21a">${esc(ini(s.nom))}</span>`}<div class="cq21n">${esc(s.prenom || '')} <b>${esc(s.nomf || s.nom || '')}</b>${s.groupe ? `<small>${esc(s.groupe)}</small>` : ''}</div></div>
+    <div class="cq21q">${qrSvg21(url, 150)}</div>
+    <p>Scanne ce code avec ton cellulaire, cote-toi sur chaque critère, puis touche « Transmettre ».</p>
+    <p class="cq21s">Lien personnel et confidentiel : ne le partage pas. Valide jusqu’au ${exp}.</p></div>`).join('');
+  return `<div class="cq21g">${cartes}</div>`;
+}
+Object.assign(LIVE, {
+  cartes21: () => { CARTES21.inclure = false; ui.modal = cartesModal21(); render() },
+  cartesgrp21: b => { CARTES21.grp = b.value; ui.modal = cartesModal21(); render() },
+  cartesincl21: b => { CARTES21.inclure = b.checked; ui.modal = cartesModal21(); render() },
+  cartesgo21: async b => {
+    if (CARTES21.enCours) return; CARTES21.enCours = true; b.disabled = true;
+    const vis = S.stu.filter(s => !CARTES21.grp || s.groupe === CARTES21.grp);
+    const cible = vis.filter(s => !AUTO21[s.id] || (CARTES21.inclure && AUTO21[s.id].statut !== 'transmise'));
+    const L = [], err = []; const p = document.getElementById('ct21p');
+    for (const s of cible) {
+      if (p) p.textContent = `Création des liens : ${L.length + err.length + 1} / ${cible.length}…`;
+      const { data, error } = await sb.rpc('creer_autoeval', { p_stag: s.id });
+      if (error || !data) err.push(s.nom); else L.push({ s, url: SITE + '#a=' + data });
+    }
+    CARTES21.enCours = false; await chargerAuto21();
+    ui.modal = null; render();
+    if (err.length) toast(err.length + ' lien(s) non créé(s) : ' + err.slice(0, 3).join(', ') + (err.length > 3 ? '…' : ''));
+    if (L.length) { L.sort((a, b) => (a.s.groupe || '').localeCompare(b.s.groupe || '') || a.s.nom.localeCompare(b.s.nom)); imprimer21(cartesHTML21(L)); toast(L.length + ' lien' + (L.length > 1 ? 's' : '') + ' créé' + (L.length > 1 ? 's' : '') + ' : choisissez « Enregistrer en PDF » ou votre imprimante') }
+  }
+});
+addEventListener('change', e => { const a = e.target.dataset && e.target.dataset.a; if (a === 'cartesgrp21' || a === 'cartesincl21') LIVE[a](e.target) }, true);
+{ const ve21e = vEtu; vEtu = function () {
+  const h = ve21e.apply(this, arguments); if (!['coord', 'ens'].includes(S.role) || !S.stu.length) return h;
+  const btn = `<button class="btn" data-a="cartes21"><span class="aev21m" aria-hidden="true">${PICTO_AE21}</span>Autoévaluations (cartes QR)</button>`;
+  return h.includes('>Photos</button>') ? h.replace('>Photos</button>', '>Photos</button>' + btn) : apresVh21(h, `<div class="row" style="justify-content:flex-end;margin:-6px 0 12px">${btn}</div>`);
+} }
 
 }
