@@ -98,7 +98,7 @@ const M=['janvier','février','mars','avril','mai','juin','juillet','août','sep
 const J=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 const fd=s=>{const d=dt(s);return d.getDate()+' '+M[d.getMonth()]};
 const fdl=s=>{const d=dt(s);return J[d.getDay()]+' '+d.getDate()+' '+M[d.getMonth()]};
-const ini=n=>n.split(/[\s-]+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+let ini=n=>n.split(/[\s-]+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
 const svcOf=id=>SVC.find(x=>x.id===id);
 const ensOf=id=>S.ens.find(e=>e.id===id);
 const stuOf=r=>S.stu.find(s=>s.ref===r);
@@ -1642,7 +1642,7 @@ vEtu = function () {
  ${list.map(s => { const m = manque(s); return `<tr style="${SEL.has(s.ref) ? 'background:color-mix(in srgb,var(--au) 10%,transparent)' : ''}"><td><input type="checkbox" data-sel="${s.ref}" ${SEL.has(s.ref) ? 'checked' : ''} aria-label="Sélectionner ${esc(s.nom)}" style="width:18px;height:18px"></td><td class="mut" style="font-variant-numeric:tabular-nums">${s.ref}</td><td><div class="row" style="flex-wrap:nowrap"><span class="av">${ini(s.nom)}</span><div><b>${esc(s.nom)}</b><div class="mut" style="font-size:12.5px">${esc(s.groupe)}</div></div></div></td>
  <td><select class="sm" data-f="sup" data-r="${s.ref}" aria-label="Superviseur"><option value="">— choisir —</option>${S.ens.filter(e => e.actif).map(e => `<option value="${e.id}" ${s.sup === e.id ? 'selected' : ''}>${esc(e.nom)}</option>`).join('')}</select></td>
  <td><div class="row" style="flex-wrap:nowrap;gap:8px">${s.svc ? logoSvc(s.svc, 30) : '<span style="width:30px;flex:none"></span>'}<select class="sm" data-f="svc" data-r="${s.ref}" aria-label="Service"><option value="">— choisir —</option>${SVC.map(v => `<option value="${v.id}" ${s.svc === v.id ? 'selected' : ''}>${esc(v.court)}</option>`).join('')}</select></div></td>
- <td>${s.svc === 'SQ' ? `<select class="sm" data-f="poste" data-r="${s.ref}" aria-label="Poste"><option value="">— choisir —</option>${POSTES.map(p => `<option ${s.poste === p[0] ? 'selected' : ''} value="${esc(p[0])}">${esc(p[0].replace('Poste de la MRC ', ''))} · ${p[1]} km</option>`).join('')}</select>` : '<span class="mut">—</span>'}</td>
+ <td>${s.svc === 'SQ' ? `<select class="sm" data-f="poste" data-r="${s.ref}" aria-label="Poste"><option value="">— choisir —</option>${POSTES.map(p => `<option ${s.poste === p[0] ? 'selected' : ''} value="${esc(p[0])}">${esc(p[0].replace('Poste de la MRC ', 'Poste — '))} · ${p[1]} km</option>`).join('')}</select>` : '<span class="mut">—</span>'}</td>
  <td>${m.length ? `<span class="pill warn">${m.join(', ')}</span>` : S.fiches[s.ref] ? (S.fiches[s.ref].enCorrection ? '<span class="pill warn">Rouverte · en correction</span>' : '<span class="pill ok">Fiche reçue</span>') : '<span class="pill" title="Service, poste et superviseur(e) assignés">Prêt · fiche à venir</span>'}</td>
  <td><button class="btn ghost sm" data-a="delstu" data-r="${s.ref}" aria-label="Retirer ${esc(s.nom)}">Retirer</button></td></tr>` }).join('') || '<tr><td colspan="8" class="empty">Aucun(e) étudiant(e). Touchez « Importer et placer automatiquement » ou « + Ajouter ».</td></tr>'}</tbody></table></div></div>`
 };
@@ -2812,5 +2812,193 @@ setInterval(() => actualiser(false), 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) actualiser(false) });
 
 ['mklien', 'ficdl', 'ficdlall', 'ficprint', 'maillien', 'envweb', 'envcopie', 'envouvrir', 'envchoix'].forEach(k => { const f = LIVE[k]; const g = function () { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r }; g.__verrou = true; LIVE[k] = g });
+
+// ══════════ Vague 3 : mot de passe oublié, conservation, photos, sélecteur d'heure ══════════
+const V3 = { dem: [], photos: {}, photosOk: false, purge: false, dem0: null };
+
+// ── Chargement complémentaire (demandes, photos, purge) ──
+const loadAll13 = loadAll;
+loadAll = async function () {
+  await loadAll13.apply(this, arguments);
+  const coord = S.role === 'coord';
+  try {
+    const [d, p] = await Promise.all([
+      coord ? sb.from('demandes_mdp').select('id,user_id,cree_le').is('traitee_le', null).order('cree_le') : Promise.resolve({ data: [] }),
+      V3.photosOk ? Promise.resolve(null) : sb.from('photos').select('stagiaire_id,img')
+    ]);
+    V3.dem = (d && d.data) || [];
+    if (p && p.data) { V3.photos = {}; p.data.forEach(r => V3.photos[r.stagiaire_id] = r.img); V3.photosOk = true }
+    if (V3.dem0 !== null && V3.dem.length > V3.dem0) toast('🔑 Nouvelle demande « mot de passe oublié » : voyez Enseignant(e)s');
+    V3.dem0 = V3.dem.length;
+  } catch (e) { console.warn(e) }
+  if (coord && !V3.purge) { V3.purge = true; sb.rpc('purger_archives').then(r => { if (r.data > 0) { toast(r.data + ' fiche(s) archivée(s) supprimée(s) selon la durée de conservation'); reload() } }) }
+  render();
+};
+
+// ── Photos : affichage partout (avatars, fiches, PDF, policier) ──
+const photoDe = s => s && V3.photos[s.id];
+const ini13 = ini;
+ini = n => { const s = S.stu.find(x => x.nom === n), p = photoDe(s); return p ? `<img class="avph" src="${p}" alt="">` : ini13(n) };
+const photoBig = (s, sz) => { const p = photoDe(s); return p ? `<img class="phbig" src="${p}" alt="Photo de ${esc(s.nom)}" style="width:${sz}px;height:${sz}px">` : '' };
+const ficheModal13 = ficheModal;
+ficheModal = function (ref) { const h = ficheModal13(ref), s = stuOf(ref), p = photoBig(s, 56); return p ? h.replace(/<header><div><h2>/, `<header><div class="row" style="flex-wrap:nowrap;gap:14px">${p}<div><h2>`).replace(/(<\/p><\/div>)(<span class="sp"><\/span><button class="btn ghost sm" data-a="close")/, '$1</div>$2') : h };
+const docHTML13 = docHTML;
+docHTML = function (ref) { const s = stuOf(ref), p = photoBig(s, 84); return p ? docHTML13(ref).replace('<div class="pd-hi">', p + '<div class="pd-hi">') : docHTML13(ref) };
+const vPoste13 = vPoste;
+vPoste = function () { let h = vPoste13(); S.stu.forEach(s => { const p = photoDe(s); if (p) h = h.replace(`data-a="polpick" data-r="${s.ref}">`, `data-a="polpick" data-r="${s.ref}"><img class="stph" src="${p}" alt="">`) }); return h };
+const polLoad13 = polLoad;
+polLoad = async function () { await polLoad13.apply(this, arguments); try { const { data } = await sb.rpc('pol_photos', { p_jeton: S.lv.tok }); if (data && data.length) { V3.photos = {}; data.forEach(r => V3.photos[r.stagiaire_id] = r.img); render() } } catch (e) { } };
+
+// ── Photos : téléversement en lot avec association automatique des noms ──
+const sigN = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z]+/g, ' ').trim();
+const levN = (a, b) => { const d = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const q = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q } } return d[b.length] };
+function associer(fn) {
+  const t = sigN(fn.replace(/\.[a-z0-9]+$/i, '').replace(/\d+/g, ' ')).split(' ').filter(w => w.length > 1 && !['img', 'photo', 'jpg', 'jpeg', 'png', 'heic', 'portrait', 'scan'].includes(w));
+  if (!t.length) return null; const k = t.slice().sort().join(' ');
+  let best = null;
+  S.stu.forEach(s => { const w = sigN(s.prenom + ' ' + s.nomf).split(' ').filter(Boolean), kk = w.slice().sort().join(' '); let d = levN(k, kk); if (w.every(x => t.includes(x))) d = 0; if (!best || d < best.d) best = { s, d } });
+  return best && best.d <= Math.max(1, Math.floor(k.length / 8)) ? best.s : null;
+}
+async function compresser(file) {
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }), S0 = Math.min(bmp.width, bmp.height), c = document.createElement('canvas'); c.width = c.height = 360;
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+  const sy = bmp.height > bmp.width ? Math.max(0, (bmp.height - S0) * 0.28) : 0; // portrait : visage dans le haut
+  x.drawImage(bmp, (bmp.width - S0) / 2, sy, S0, S0, 0, 0, 360, 360);
+  let u = c.toDataURL('image/webp', .82); if (!u.startsWith('data:image/webp') || u.length > 110000) u = c.toDataURL('image/jpeg', .8);
+  return u;
+}
+const PH = { items: [] };
+const phModal = () => {
+  const opts = v => `<option value="">— étudiant(e) —</option>` + S.stu.slice().sort((a, b) => a.nom.localeCompare(b.nom)).map(s => `<option value="${s.ref}" ${s.ref === v ? 'selected' : ''}>${esc(s.nom)}${V3.photos[s.id] ? ' (a déjà une photo)' : ''}</option>`).join('');
+  const nOk = PH.items.filter(i => i.ref && i.img).length, avec = S.stu.filter(s => V3.photos[s.id]);
+  return `<div class="mod wide"><header><div><h2>📷 Photos des étudiant(e)s</h2><p class="mut" style="margin:4px 0 0">Déposez plusieurs photos d’un coup : chaque fichier est associé à l’étudiant(e) dont le nom figure dans le nom du fichier (ex. « Léa Tremblay.jpg »).</p></div><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header><div class="bd">
+   <label class="drop" style="display:grid;place-items:center;gap:6px;min-height:120px;cursor:pointer;text-align:center"><input type="file" id="phfile" multiple accept="image/*" class="hide"><b>Déposez les photos ici</b><span class="mut">ou touchez pour les choisir · JPG, PNG, HEIC (iPhone)</span></label>
+   ${PH.busy ? `<div class="row" style="margin-top:12px"><span class="spin" style="width:20px;height:20px"></span><b>${esc(PH.busy)}</b></div>` : ''}
+   ${PH.items.length ? `<div class="phg">${PH.items.map((it, i) => `<div class="phc ${it.ref ? 'ok' : 'warn'}">${it.img ? `<img src="${it.img}" alt="">` : '<span class="phx">?</span>'}<div class="phi"><span class="mut" style="font-size:11.5px">${esc(it.nom)}</span><select class="in sm" data-ph="${i}" aria-label="Étudiant(e)">${opts(it.ref)}</select>${it.err ? `<em class="req">${esc(it.err)}</em>` : it.ref ? '<em class="okt">✓ associé automatiquement</em>' : '<em class="req">Choisissez l’étudiant(e)</em>'}</div></div>`).join('')}</div>` : ''}
+   ${avec.length ? `<details class="impver" style="margin-top:12px"><summary>${avec.length} étudiant(e)(s) ont déjà une photo</summary><div class="phg">${avec.map(s => `<div class="phc ok"><img src="${V3.photos[s.id]}" alt=""><div class="phi"><b style="font-size:13px">${esc(s.nom)}</b><button class="btn ghost sm" data-a="phdel" data-r="${s.ref}" style="color:var(--bad);padding-left:0">Retirer la photo</button></div></div>`).join('')}</div><button class="btn danger-o sm" data-a="phdelall" style="margin-top:10px">Retirer toutes les photos</button></details>` : ''}
+   <div class="sec" style="margin-top:12px">${ic('lock')}<span><b>Loi 25 :</b> photos réduites (360 × 360, environ 25 Ko) et compressées dans votre navigateur ; visibles seulement par la coordination, l’enseignant(e) de l’étudiant(e) et le policier de son poste. Elles sont supprimées avec l’étudiant(e). Obtenez le consentement des étudiant(e)s avant de les ajouter.</span></div></div>
+   <footer><button class="btn" data-a="close">Fermer</button><span class="sp"></span><button class="btn p" data-a="phsave" ${nOk ? '' : 'disabled'}>Enregistrer ${nOk} photo${nOk > 1 ? 's' : ''}</button></footer></div>`;
+};
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'phfile' && t.files?.length) {
+    const L = [...t.files]; PH.busy = 'Compression des photos…'; ui.modal = phModal(); render();
+    for (const f of L) { const it = { nom: f.name }; try { it.img = await compresser(f) } catch (er) { it.err = 'Format non lu (convertissez en JPG)' } const s = associer(f.name); if (s && !PH.items.some(x => x.ref === s.ref)) it.ref = s.ref; PH.items.push(it) }
+    PH.busy = ''; ui.modal = phModal(); render();
+  }
+  if (t.dataset.ph != null) { PH.items[+t.dataset.ph].ref = t.value; ui.modal = phModal(); render() }
+});
+Object.assign(LIVE, {
+  photos: () => { PH.items = []; ui.modal = phModal(); render() },
+  phsave: async () => {
+    const L = PH.items.filter(i => i.ref && i.img), rows = L.map(i => { const s = stuOf(i.ref); return { stagiaire_id: s.id, etab_id: DB.etab.id, img: i.img, maj_le: new Date().toISOString() } });
+    for (let i = 0; i < rows.length; i += 20) await Q(sb.from('photos').upsert(rows.slice(i, i + 20), { onConflict: 'stagiaire_id' }));
+    rows.forEach(r => V3.photos[r.stagiaire_id] = r.img); PH.items = []; ui.modal = null; toast(rows.length + ' photo(s) enregistrée(s)'); render();
+  },
+  phdel: async b => { const s = stuOf(b.dataset.r); await Q(sb.from('photos').delete().eq('stagiaire_id', s.id)); delete V3.photos[s.id]; ui.modal = phModal(); render(); toast('Photo retirée') },
+  phdelall: () => { ui.modal = confirmBox('Retirer toutes les photos ?', 'Toutes les photos des étudiant(e)s seront supprimées définitivement.', 'data-a="phdelallok"', 'Oui, tout retirer'); render() },
+  phdelallok: async () => { await Q(sb.from('photos').delete().eq('etab_id', DB.etab.id)); V3.photos = {}; ui.modal = null; toast('Toutes les photos ont été retirées'); render() }
+});
+const vEtu13 = vEtu;
+vEtu = function () { const h = vEtu13(); return S.role === 'coord' ? h.replace(/(<h1>Liste des étudiant\(e\)s<\/h1>[\s\S]*?<\/div>)/, `$1<button class="btn" data-a="photos" style="margin-left:auto">📷 Photos</button>`) : h };
+
+// ── Mot de passe oublié : demande envoyée à la coordination ──
+const DEM_HTML = `<div class="demb"><b>Pas encore de code ?</b> Inscrivez votre courriel ci-dessus, puis envoyez une demande : la coordination recevra une notification et vous transmettra un code par courriel.<button type="button" class="btn sm" data-a="demmdp" style="margin-top:8px">Envoyer une demande à la coordination</button></div>`;
+LIVE.demmdp = async () => {
+  const m = ($('#lmail')?.value || '').trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) return toast('Inscrivez d’abord votre courriel');
+  try { await sb.rpc('demander_mdp', { p_courriel: m }); } catch (e) { }
+  const b = document.querySelector('.demb'); if (b) b.innerHTML = '<b>✓ Demande envoyée.</b> Si ce courriel correspond à un compte, la coordination a reçu une notification. Elle vous enverra un code par courriel ; revenez ensuite ici pour choisir un nouveau mot de passe.';
+};
+const render13 = render;
+render = function () {
+  render13();
+  if (S.lv?.pol && S.lv.tok && !V3.polPh) { V3.polPh = true; sb.rpc('pol_photos', { p_jeton: S.lv.tok }).then(r => { if (r.data && r.data.length) { r.data.forEach(x => V3.photos[x.stagiaire_id] = x.img); render() } }, () => { }) }
+  const f = document.querySelector('form[data-form="lv-forgot"]'); if (f && !f.querySelector('.demb')) { const c = f.querySelector('#lcode')?.closest('label'); if (c) c.insertAdjacentHTML('beforebegin', DEM_HTML) }
+  if (S.role === 'coord' && V3.dem.length) { const n = document.querySelector('.nav [data-v="ens"]'); if (n && !n.querySelector('.pill')) n.insertAdjacentHTML('beforeend', `<span class="pill bad" title="Demandes « mot de passe oublié »">${V3.dem.length}</span>`) }
+  const COURT = { dash: 'Tableau de bord', ens: 'Enseignants', svc: 'Services', etu: 'Étudiants', hor: 'Horaire', env: 'Envois', fic: 'Fiches reçues', sec: 'Sécurité', par: 'Paramètres' };
+  document.querySelectorAll('.side .nav button[data-v]').forEach(b => { if (!b.dataset.court) b.dataset.court = S.role === 'ens' && b.dataset.v === 'dash' ? 'Mes stagiaires' : (COURT[b.dataset.v] || b.textContent.trim()) });
+  if (innerWidth <= 820) { const nv = document.querySelector('.side .nav'), a = nv && nv.querySelector('[aria-current="page"]'); if (a && (a.offsetLeft < nv.scrollLeft || a.offsetLeft + a.offsetWidth > nv.scrollLeft + nv.clientWidth)) nv.scrollLeft = a.offsetLeft - 14 }
+  document.querySelectorAll('table.stack').forEach(tb => { const H = [...tb.querySelectorAll('thead th')].map(th => th.textContent.trim()); tb.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => { if (!td.hasAttribute('data-l')) td.setAttribute('data-l', H[i] || '') })) });
+  document.querySelectorAll('input[type="time"]').forEach(i => { i.type = 'text'; i.readOnly = true; i.dataset.hp = '1'; i.classList.add('hpin'); i.setAttribute('inputmode', 'none') });
+};
+const vEns13 = vEns;
+vEns = function () {
+  let h = vEns13(); if (!V3.dem.length) return h;
+  const top = `<div class="dembar"><span>🔑 <b>${V3.dem.length} demande${V3.dem.length > 1 ? 's' : ''} « mot de passe oublié »</b> à traiter. Touchez « Créer le code » sur la fiche de la personne, puis envoyez-lui le code par courriel.</span></div>`;
+  V3.dem.forEach(d => { const e = S.ens.find(x => x.uid === d.user_id); if (!e) return; const i = S.ens.indexOf(e);
+    h = h.replace(`<div class="ensact"><button class="btn sm outl" data-a="mfareset" data-i="${e.id}">`, `<div class="demcard">🔑 Demande de nouveau mot de passe reçue le ${new Date(d.cree_le).toLocaleString('fr-CA', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}<button class="btn p sm" data-a="mdpcode" data-i="${i}">Créer le code</button></div><div class="ensact"><button class="btn sm outl" data-a="mfareset" data-i="${e.id}">`) });
+  return top + h;
+};
+const vDash13 = vDash;
+vDash = function () { const h = vDash13(); return (S.role === 'coord' && V3.dem.length ? `<div class="dembar" style="margin-bottom:14px"><span>🔑 <b>${V3.dem.length} demande${V3.dem.length > 1 ? 's' : ''} « mot de passe oublié »</b> en attente.</span><button class="btn sm" data-a="nav" data-v="ens">Traiter</button></div>` : '') + avisPurge() + h };
+const vMes13 = vMes;
+vMes = function () { return avisPurge() + vMes13() };
+const mdpcodeok13 = LIVE.mdpcodeok;
+if (mdpcodeok13) LIVE.mdpcodeok = async b => { const e = S.ens[+b.dataset.i]; const r = await mdpcodeok13(b); if (e) V3.dem = V3.dem.filter(d => d.user_id !== e.uid); V3.dem0 = V3.dem.length; return r };
+
+// ── Conservation des fiches archivées (0 à 12 mois) ──
+const moisConserv = () => +(DB.cfg && DB.cfg.retention_mois) || 0;
+const addMois = (d, m) => { const x = new Date(d + 'T12:00'); x.setMonth(x.getMonth() + m); return x };
+function avisPurge() {
+  const m = moisConserv(); if (!m || S.role === 'pol') return '';
+  const lim = Date.now() + 30 * 864e5, L = fichesVisibles().flatMap(f => (f.parts || [f]).filter(p => p.date && !p.enCorrection).map(p => ({ f, d: addMois(p.date, m) }))).filter(x => x.d.getTime() < lim);
+  if (!L.length) return '';
+  const d0 = new Date(Math.min(...L.map(x => x.d.getTime())));
+  return `<div class="purgebar"><span>⏳ <b>${L.length} fiche${L.length > 1 ? 's' : ''} ser${L.length > 1 ? 'ont' : 'a'} supprimée${L.length > 1 ? 's' : ''} définitivement</b> à partir du ${d0.toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' })} (conservation de ${m} mois réglée par la coordination). Téléchargez-les en PDF avant cette date si vous devez les garder.</span><button class="btn sm" data-a="nav" data-v="fic">Fiches reçues</button></div>`;
+}
+const vPar13 = vPar;
+vPar = function () {
+  const h = vPar13(), m = moisConserv();
+  const card = `<div class="card" id="conserv"><h3>Conservation des fiches archivées</h3><p class="mut" style="font-size:13.5px;margin:4px 0 10px">Après ce délai, les fiches transmises sont <b>supprimées définitivement</b> (loi 25 : ne garder que le temps nécessaire). Un avis apparaît 30 jours avant, pour la coordination et pour l’enseignant(e), afin de télécharger les PDF au besoin. La vérification se fait chaque jour automatiquement.</p>
+   <div class="row" style="gap:10px;flex-wrap:wrap"><label class="f" style="min-width:260px">Supprimer les fiches transmises après<select class="in" id="conservm">${Array.from({ length: 13 }, (_, i) => `<option value="${i}" ${i === m ? 'selected' : ''}>${i === 0 ? 'Jamais (aucune suppression automatique)' : i + ' mois'}</option>`).join('')}</select></label><button class="btn p" data-a="conservok" style="align-self:flex-end">Enregistrer</button></div></div>`;
+  const i = h.lastIndexOf('</div>'); return i > 0 ? h.slice(0, i) + card + h.slice(i) : h + card;
+};
+LIVE.conservok = () => {
+  const m = +($('#conservm')?.value || 0);
+  ui.modal = confirmBox('Durée de conservation', m ? `Les fiches transmises depuis plus de <b>${m} mois</b> seront supprimées définitivement, chaque jour automatiquement. Celles qui dépassent déjà ce délai seront supprimées lors de la prochaine vérification.` : 'Aucune fiche ne sera supprimée automatiquement.', `data-a="conservgo" data-m="${m}"`, 'Confirmer'); render();
+};
+LIVE.conservgo = async b => { const m = +b.dataset.m; await Q(sb.rpc('regler_conservation', { p_mois: m })); DB.cfg.retention_mois = m; ui.modal = null; toast(m ? 'Conservation : ' + m + ' mois' : 'Aucune suppression automatique'); render() };
+
+// ── Horaire : la période s'élargit seule pour montrer tous les quarts (aucun quart « caché ») ──
+const vHor13 = vHor;
+vHor = function () {
+  const a0 = DB.cfg.hdeb || '2027-01-18', z0 = DB.cfg.hfin || '2027-05-16', D = S.stu.flatMap(s => (s.q || []).map(q => q.d)).sort();
+  if (!D.length || (D[0] >= a0 && D[D.length - 1] <= z0)) return vHor13();
+  const sa = DB.cfg.hdeb, sz = DB.cfg.hfin; DB.cfg.hdeb = D[0] < a0 ? D[0] : a0; DB.cfg.hfin = D[D.length - 1] > z0 ? D[D.length - 1] : z0;
+  try { const e0 = DB.cfg.hdeb, e1 = DB.cfg.hfin; return `<div class="dembar" style="background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a"><span>↔ Certains quarts tombent hors de la période choisie (${fd(a0)} au ${fd(z0)}) : l’affichage est élargi du <b>${fd(DB.cfg.hdeb)}</b> au <b>${fd(DB.cfg.hfin)}</b> pour qu’aucun quart ne soit caché.</span></div>` + vHor13().replace(`id="hdeb" value="${e0}"`, `id="hdeb" value="${a0}"`).replace(`id="hfin" value="${e1}"`, `id="hfin" value="${z0}"`) }
+  finally { DB.cfg.hdeb = sa; DB.cfg.hfin = sz }
+};
+
+// ── Sélecteur d'heure « wow » (remplace les roulettes) ──
+const HP = { el: null, h: 7, m: 0 };
+function hpOuvrir(el) {
+  HP.el = el; const [h, m] = (el.value || '07:00').split(':').map(Number); HP.h = isNaN(h) ? 7 : h; HP.m = isNaN(m) ? 0 : m;
+  let o = document.getElementById('hp'); if (!o) { o = document.createElement('div'); o.id = 'hp'; document.body.appendChild(o) }
+  hpDessin(); o.hidden = false;
+}
+function hpDessin() {
+  const o = document.getElementById('hp'), lab = HP.el?.closest('label')?.childNodes[0]?.textContent?.trim() || 'Heure';
+  const pre = [['07:00', 'Jour'], ['15:00', 'Soir'], ['19:00', 'Nuit / CGA'], ['23:15', 'Nuit SPVQ'], ['04:00', 'Fin 4 h'], ['07:45', 'Fin 7 h 45']];
+  o.innerHTML = `<div class="hpbg" data-hp="x"></div><div class="hpbox" role="dialog" aria-label="Choisir l’heure"><div class="hpt">${esc(lab)}</div>
+   <div class="hpv"><span>${p2(HP.h)}</span><i>:</i><span>${p2(HP.m)}</span></div>
+   <div class="hpl">Heure</div><div class="hpg">${Array.from({ length: 24 }, (_, h) => `<button type="button" data-hph="${h}" class="${h === HP.h ? 'on' : ''}${h >= 7 && h < 19 ? ' jr' : ''}">${p2(h)}</button>`).join('')}</div>
+   <div class="hpl">Minutes</div><div class="hpm">${[0, 15, 30, 45].map(m => `<button type="button" data-hpm="${m}" class="${m === HP.m ? 'on' : ''}">${p2(m)}</button>`).join('')}<button type="button" data-hpd="-5">− 5</button><button type="button" data-hpd="5">+ 5</button></div>
+   <div class="hpl">Raccourcis</div><div class="hpp">${pre.map(([v, l]) => `<button type="button" data-hpv="${v}"><b>${v.replace(':', ' h ')}</b><span>${l}</span></button>`).join('')}</div>
+   <div class="hpf"><button type="button" class="btn" data-hp="x">Annuler</button><button type="button" class="btn p" data-hp="ok">OK · ${p2(HP.h)} h ${p2(HP.m)}</button></div></div>`;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-hph],[data-hpm],[data-hpd],[data-hpv],[data-hp]'); if (!t) return;
+  if (t.matches('input[data-hp]')) { e.preventDefault(); hpOuvrir(t); return }
+  if (t.dataset.hph != null) HP.h = +t.dataset.hph;
+  else if (t.dataset.hpm != null) HP.m = +t.dataset.hpm;
+  else if (t.dataset.hpd != null) { let v = HP.h * 60 + HP.m + +t.dataset.hpd; v = (v + 1440) % 1440; HP.h = Math.floor(v / 60); HP.m = v % 60 }
+  else if (t.dataset.hpv) { [HP.h, HP.m] = t.dataset.hpv.split(':').map(Number) }
+  else if (t.dataset.hp === 'ok') { if (HP.el) { HP.el.value = p2(HP.h) + ':' + p2(HP.m); HP.el.dispatchEvent(new Event('input', { bubbles: true })); HP.el.dispatchEvent(new Event('change', { bubbles: true })) } document.getElementById('hp').hidden = true; return }
+  else if (t.dataset.hp === 'x') { document.getElementById('hp').hidden = true; return }
+  hpDessin();
+}, true);
+document.addEventListener('keydown', e => { const o = document.getElementById('hp'); if (o && !o.hidden && e.key === 'Escape') { o.hidden = true; e.stopPropagation() } }, true);
+
+['photos', 'phsave', 'phdel', 'phdelall', 'phdelallok', 'demmdp', 'conservok', 'conservgo', 'mdpcodeok'].forEach(k => { const f = LIVE[k]; if (!f || f.__v13) return; const g = function () { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r }; g.__verrou = true; g.__v13 = true; LIVE[k] = g });
 
 }
