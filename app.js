@@ -3229,11 +3229,11 @@ const G_COORD = [
     'Calculées par Relève à partir des fiches reçues, sans IA externe. Réservées à la coordination.',
     '<b>Évolution d’une session à l’autre :</b> Relève conserve à chaque session un bilan <b>anonyme</b> (moyennes seulement). Dès la session suivante, chaque critère et chaque savoir affichent leur écart (▲ ou ▼, en points) : vous voyez si les activités mises en place ont porté fruit.'] },
   { id: 'g-auto', t: 'Autoévaluation de l’étudiant(e)', img: '24_auto', s: [
-    'Dans <b>Liste des étudiant(e)s</b>, touchez <b>« Autoéval. »</b> sur la ligne de l’étudiant(e) (ou « Autoévaluation » dans une fiche reçue), puis <b>« Créer le lien d’autoévaluation »</b>.',
+    'Dans <b>Liste des étudiant(e)s</b>, touchez le <b>pictogramme Autoévaluation</b> (planchette avec un visage, à gauche de « Retirer » ; son nom s’affiche au survol) sur la ligne de l’étudiant(e), ou « Autoévaluation » dans une fiche reçue, puis <b>« Créer le lien d’autoévaluation »</b>.',
     'Le lien personnel (valide 60 jours) s’affiche <b>une seule fois</b> : copiez-le, préparez un courriel ou faites scanner le code QR. Transmettez-le par MIO, Teams ou courriel.',
     'L’étudiant(e) se cote sur les mêmes critères que le policier, sur cellulaire ou ordinateur, sans compte. Ses réponses s’enregistrent au fur et à mesure ; une fois transmise, l’autoévaluation est verrouillée (« Rouvrir » au besoin).',
     'Dans la fiche reçue, la section <b>« Autoévaluation de l’étudiant(e) comparée à la fiche »</b> présente, critère par critère, la cote de l’étudiant(e), celle du policier et l’écart : <b>se surestime</b>, <b>se sous-estime</b> (15 points ou plus) ou <b>cohérent</b>. Idéal pour la rencontre de rétroaction.',
-    'Sur la ligne de l’étudiant(e), « ✓ Autoéval. » indique une autoévaluation transmise, « • Autoéval. » un lien en attente.'] },
+    'Sur le pictogramme, une <b>pastille verte ✓</b> indique une autoévaluation transmise et une <b>pastille orange</b> un lien envoyé, en attente.'] },
   { id: 'g-finses', t: 'Fin de session : rapport, revue des accès, dossier loi 25', img: '25_fin', s: [
     '<b>« Rapport de fin de session (PDF) »</b> (Tableau de bord, en haut à droite) : synthèse <b>anonymisée</b> pour le département ou la direction : taux de réponse, résultats par savoir et évolution depuis la session précédente, critères prioritaires, résultats par service (à partir de 3 fiches), qualité des fiches et avis des policiers.',
     '<b>Revue des accès :</b> en fin de session, un bandeau vous invite à la faire. Dans <b>Enseignant(e)s</b>, désactivez les comptes qui ne doivent plus avoir accès, puis touchez <b>« Je confirme la revue »</b> : la date est conservée et la confirmation inscrite au journal.',
@@ -4553,6 +4553,7 @@ Object.assign(LIVE, {
 addEventListener('change', e => { if (e.target.matches?.('[data-a="notif21"]')) LIVE.notif21(e.target) }, true);
 
 // ══════════ (8) Autoévaluation de l'étudiant(e) ══════════
+const PICTO_AE21 = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8.2 4.2H6.6A2.1 2.1 0 0 0 4.5 6.3v13.3a2.1 2.1 0 0 0 2.1 2.1h10.8a2.1 2.1 0 0 0 2.1-2.1V6.3a2.1 2.1 0 0 0-2.1-2.1h-1.6"/><rect x="8.2" y="2.4" width="7.6" height="3.6" rx="1.4" fill="currentColor" fill-opacity=".14"/><circle cx="12" cy="11.1" r="2.5"/><path d="M7.8 17.9c.7-2.2 2.3-3.4 4.2-3.4s3.5 1.2 4.2 3.4"/><path d="m14.6 8.3 1.2 1.2 2.4-2.6" stroke-width="1.9" opacity=".0"/></svg>`;
 const coteV21 = k => { const c = COTES.find(x => x.k === k); return c ? c.v : null };
 const coteL21 = k => { const c = COTES.find(x => x.k === k); return c ? c.l : '—' };
 const pastille21 = k => { const c = COTES.find(x => x.k === k); return c ? `<span class="cp21" style="background:${c.c};color:${c.t}">${esc(c.l)}</span>` : '<span class="mut">—</span>' };
@@ -4591,7 +4592,7 @@ Object.assign(LIVE, {
 });
 { const ve21b = vEtu; vEtu = function () {
   let h = ve21b.apply(this, arguments); if (!['coord', 'ens'].includes(S.role)) return h;
-  return h.replace(/<button class="btn ghost sm" data-a="delstu" data-r="([^"]+)"/g, (m, r) => { const s = stuOf(r), a = s && AUTO21[s.id]; const st = !a ? '' : a.statut === 'transmise' ? ' ok' : ' att'; return `<button class="btn ghost sm aev21b${st}" data-a="aev21" data-r="${r}" title="Autoévaluation de l’étudiant(e)${a ? (a.statut === 'transmise' ? ' : transmise' : ' : en attente') : ''}">Autoéval.</button>` + m });
+  return h.replace(/<button class="btn ghost sm" data-a="delstu" data-r="([^"]+)"/g, (m, r) => { const s = stuOf(r), a = s && AUTO21[s.id]; const st = !a ? '' : a.statut === 'transmise' ? ' ok' : ' att'; const t = 'Autoévaluation de l’étudiant(e)' + (a ? (a.statut === 'transmise' ? ' : transmise' : ' : lien envoyé, en attente') : ' : aucun lien'); const tip = 'Autoévaluation' + (a ? (a.statut === 'transmise' ? ' · transmise' : ' · en attente') : ''); return `<button class="aev21i${st}" data-a="aev21" data-r="${r}" data-tip="${tip}" aria-label="${t} — ${esc(s ? s.nom : '')}">${PICTO_AE21}</button>` + m });
 } }
 { const fm21 = ficheModal; ficheModal = function (ref) {
   const h = fm21.apply(this, arguments), s = stuOf(ref); if (!s || !['coord', 'ens'].includes(S.role)) return h;

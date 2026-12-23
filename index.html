@@ -808,7 +808,15 @@ html{scroll-padding-top:calc(var(--toph,50px) + 12px)}
 @media(max-width:700px){.rpb21{grid-template-columns:110px 1fr 46px}.rpb21 em{display:none}.ae21f,.dt21m{margin-left:10px;margin-right:10px}}
 .ae21p{background:none!important}.ae21prog,.ae21leg{width:100%;box-sizing:border-box}.ae21l a.btn,.sd21 a.btn{color:inherit!important;text-decoration:none!important}
 .etab .st .pill,.pill{text-align:center}.etab .st .pill{display:inline-flex!important;align-items:center;justify-content:center}
+.aev21i{position:relative;display:inline-grid;place-items:center;width:36px;height:36px;margin-right:4px;border-radius:11px;border:1px solid color-mix(in srgb,var(--g2,#1d5543) 22%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,#f2c744 16%,var(--pane)),var(--pane) 70%);color:var(--g2,#1d5543);cursor:pointer;vertical-align:middle;transition:transform .15s,box-shadow .15s,border-color .15s}
+.aev21i:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgb(11 29 51/.14);border-color:color-mix(in srgb,#c9a227 60%,transparent)}
+.aev21i::after{content:"";position:absolute;right:-4px;top:-4px;width:14px;height:14px;border-radius:50%;border:2px solid var(--pane);display:none;background-position:center;background-repeat:no-repeat;background-size:9px}
+.aev21i.att::after{display:block;background-color:#e8962e}
+.aev21i.ok{color:#127a52;border-color:color-mix(in srgb,#1f9d6b 45%,transparent);background:linear-gradient(160deg,color-mix(in srgb,#1f9d6b 14%,var(--pane)),var(--pane) 70%)}
+.aev21i.ok::after{display:block;background-color:#1f9d6b;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 5.2l2 2 4-4.4' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.aev21i::before{content:attr(data-tip);position:absolute;bottom:calc(100% + 9px);right:-4px;translate:0 4px;padding:6px 11px;border-radius:9px;background:#0b1d33;color:#fff;font:600 12.5px/1.2 Inter,sans-serif;white-space:nowrap;box-shadow:0 8px 20px rgb(11 29 51/.28);opacity:0;pointer-events:none;transition:opacity .12s,translate .12s;z-index:20}
+.aev21i:hover::before,.aev21i:focus-visible::before{opacity:1;translate:0 0}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
-<script src="app.js?v=3e23632a4a"></script>
+<script src="app.js?v=bb71aa4a37"></script>
 </body></html>
