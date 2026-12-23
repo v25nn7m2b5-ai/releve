@@ -3716,4 +3716,41 @@ associer = function (fn) {
 };
 Object.defineProperty(window, 'RVPH', { get: () => ({ associer: fn => associer(fn) }) });
 
+// ── Tableau de bord : « Liens en attente » cliquable → liste des liens actifs, avec suppression ──
+const vDash18 = vDash;
+vDash = function () {
+  let h = vDash18();
+  if (S.role === 'coord' && S.view === 'dash') h = h.replace('<div class="card kpi c3"><span>Liens en attente</span>', '<div class="card kpi c3 kpiclic" data-a="lienslist" role="button" tabindex="0" title="Voir et gérer les liens en attente"><span class="kpivoir">Voir ›</span><span>Liens en attente</span>');
+  return h;
+};
+function liensActifs() {
+  const D = destList(), now = Date.now();
+  return DB.liens.filter(l => !l.revoque_le && Date.parse(l.expire_le) > now).map(l => {
+    const d = D.find(x => x.sid === l.service_id && (x.pid || null) === (l.poste_id || null));
+    const v = Object.values(SVC).find(x => DB.svc[x.id] === l.service_id), pn = l.poste_id ? Object.keys(DB.poste).find(k => DB.poste[k]?.id === l.poste_id) : '';
+    const st = d ? d.n.filter(s => !S.fiches[s.ref]) : [];
+    return { l, key: l.service_id + ':' + (l.poste_id || ''), nom: (v ? v.nom : 'Service retiré') + (pn ? ' — ' + pn : ''), st, ouverts: st.filter(s => S.links[s.ref]?.st === 'ouv').length };
+  }).sort((a, b) => b.st.length - a.st.length);
+}
+function liensModal() {
+  const L = liensActifs(), nb = L.reduce((a, x) => a + x.st.length, 0);
+  return `<div class="mod wide"><header><div><h2>Liens en attente</h2><p class="mut" style="margin:4px 0 0">${L.length} lien${L.length > 1 ? 's' : ''} actif${L.length > 1 ? 's' : ''} · ${nb} stagiaire${nb > 1 ? 's' : ''} dont la fiche n’est pas encore transmise</p></div><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header>
+  <div class="bd">${L.length ? `<div style="display:grid;gap:10px">${L.map(x => `<div class="lnrow"><div style="min-width:0;flex:1"><b>${esc(x.nom)}</b>
+    <div class="mut" style="font-size:12.5px;margin-top:2px">Créé le ${fd(x.l.cree_le.slice(0, 10))} · expire le ${fd(x.l.expire_le.slice(0, 10))}${x.ouverts ? ` · <span style="color:var(--ok)">ouvert par le service</span>` : ''}</div>
+    <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">${x.st.length ? x.st.map(s => `<span class="pill">${esc(s.nom)}</span>`).join('') : '<span class="mut" style="font-size:13px">Toutes les fiches de ce lien sont reçues.</span>'}</div></div>
+    <button class="btn sm" data-a="liendel" data-i="${x.l.id}" data-k="${x.key}" data-n="${esc(x.nom)}" style="color:#b42318;border-color:#f2c4c0">Supprimer le lien</button></div>`).join('')}</div>`
+    : '<p class="mut">Aucun lien actif pour le moment.</p>'}
+  <p class="mut" style="font-size:12.5px;margin-top:14px">Supprimer un lien le rend inutilisable immédiatement : le service ne pourra plus l’ouvrir. Les fiches déjà transmises sont conservées. Vous pourrez en créer un nouveau dans « Envois aux services ».</p></div>
+  <footer>${L.length > 1 ? '<button class="btn" data-a="liendelall" style="color:#b42318">Supprimer tous les liens</button>' : ''}<span class="sp"></span><button class="btn p" data-a="close">Fermer</button></footer></div>`;
+}
+Object.assign(LIVE, {
+  lienslist: () => { ui.modal = liensModal(); render() },
+  liendel: b => { ui.modal = `<div class="mod"><header><h2>Supprimer ce lien ?</h2></header><div class="bd"><p><b>${esc(b.dataset.n)}</b> ne pourra plus ouvrir le lien. Les fiches déjà reçues restent intactes.</p></div><footer><button class="btn" data-a="lienslist">Annuler</button><button class="btn p" data-a="liendelok" data-i="${b.dataset.i}" data-k="${b.dataset.k}" style="background:#b42318;border-color:#b42318">Supprimer</button></footer></div>`; render() },
+  liendelok: async b => { await LIVE.revlien({ dataset: { i: b.dataset.i, k: b.dataset.k } }); ui.modal = liensModal(); render() },
+  liendelall: () => { const n = liensActifs().length; ui.modal = `<div class="mod"><header><h2>Supprimer les ${n} liens ?</h2></header><div class="bd"><p>Aucun service ne pourra plus ouvrir son lien. Les fiches déjà reçues restent intactes.</p></div><footer><button class="btn" data-a="lienslist">Annuler</button><button class="btn p" data-a="liendelallok" style="background:#b42318;border-color:#b42318">Tout supprimer</button></footer></div>`; render() },
+  liendelallok: async () => { const L = liensActifs(); for (const x of L) await Q(sb.from('liens').update({ revoque_le: new Date().toISOString() }).eq('id', x.l.id)); if (S.lv?.tok) L.forEach(x => delete S.lv.tok[x.key]); toast(L.length + ' lien(s) supprimé(s)'); await reload(); ui.modal = liensModal(); render() }
+});
+['liendelok', 'liendelallok'].forEach(k => { const f = LIVE[k]; const g = function () { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r }; g.__verrou = true; LIVE[k] = g });
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.kpiclic')) { e.preventDefault(); LIVE.lienslist() } });
+
 }

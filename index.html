@@ -662,7 +662,14 @@ img.avph,img.phbig{cursor:zoom-in}
 .hg thead th{position:sticky;top:0;z-index:3;background:var(--card,#fff)}
 .hg thead th:first-child{left:0;z-index:4}
 @media print{.hscroll{max-height:none;overflow:visible}}
+
+.kpiclic{cursor:pointer;position:relative;transition:transform .15s,box-shadow .15s}
+.kpiclic:hover{transform:translateY(-2px);box-shadow:0 14px 30px -14px rgb(0 0 0/.35)}
+.kpiclic:focus-visible{outline:3px solid #c9a227;outline-offset:2px}
+.kpiclic .kpivoir{position:absolute;right:58px;top:18px;font-size:12px;font-weight:700;color:#8a6a00;background:#fbf1d0;border-radius:999px;padding:3px 9px}
+.lnrow{display:flex;gap:14px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card,#fff)}
+@media(max-width:640px){.lnrow{flex-direction:column}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
-<script src="app.js?v=8b02eef874"></script>
+<script src="app.js?v=ca11a6d58d"></script>
 </body></html>
