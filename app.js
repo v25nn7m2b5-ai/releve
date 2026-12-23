@@ -3080,7 +3080,7 @@ async function waFacteurs() {
   return WA.facteur;
 }
 if (waNavig() && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(v => WA.dispo = v, () => WA.dispo = false);
-const waErr = e => { const m = String(e?.message || e || ''); return /abort|cancel|NotAllowed/i.test(m) ? 'Opération annulée.' : /disabled|not enabled|webauthn.*(off|disabled)|mfa_webauthn/i.test(m) ? 'Face ID n’est pas encore activé sur le serveur de Relève. Utilisez le code à 6 chiffres.' : /exists/i.test(m) ? 'Cet appareil est déjà enregistré.' : frErr(m) };
+const waErr = e => { const m = String(e?.message || e || ''); return /abort|cancel|NotAllowed/i.test(m) ? 'Opération annulée.' : /disabled|not enabled|webauthn.*(off|disabled)|mfa_webauthn/i.test(m) ? 'Face ID n’est pas encore activé sur le serveur de Relève. Utilisez le code à 6 chiffres. (détail : ' + m.slice(0, 140) + ')' : /exists/i.test(m) ? 'Cet appareil est déjà enregistré.' : frErr(m) + (frErr(m) === m ? '' : ' (détail : ' + m.slice(0, 140) + ')') };
 
 // ── Écran de vérification : bouton Face ID au-dessus du code ──
 const render14 = render;
