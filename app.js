@@ -3753,4 +3753,25 @@ Object.assign(LIVE, {
 ['liendelok', 'liendelallok'].forEach(k => { const f = LIVE[k]; const g = function () { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r }; g.__verrou = true; LIVE[k] = g });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.kpiclic')) { e.preventDefault(); LIVE.lienslist() } });
 
+// ── Rafraîchissement automatique sans secousse ──
+// 1. Pas d'actualisation de fond pendant que vous consultez (défilement, clic, clavier dans les 30 dernières secondes).
+// 2. Toute nouvelle peinture de la page garde la position de défilement des grilles (horaire, listes).
+let derniereAction19 = 0;
+['wheel', 'pointerdown', 'keydown', 'touchmove'].forEach(ev => addEventListener(ev, () => { derniereAction19 = Date.now() }, { passive: true, capture: true }));
+document.addEventListener('scroll', () => { derniereAction19 = Date.now() }, { passive: true, capture: true });
+const actualiser19 = actualiser;
+actualiser = function (force) { if (!force && Date.now() - derniereAction19 < 30000) return; return actualiser19(force) };
+const render19 = render;
+render = function () {
+  const v = S.view, pol = S.pol?.step, sel = '.scroll, .hscroll';
+  const pos = [...document.querySelectorAll(sel)].map(e => [e.scrollLeft, e.scrollTop]), y = scrollY;
+  render19();
+  if (S._pv19 === v && S.pol?.step === pol) {
+    const els = [...document.querySelectorAll(sel)];
+    if (els.length === pos.length) els.forEach((e, i) => { if (e.scrollLeft !== pos[i][0]) e.scrollLeft = pos[i][0]; if (e.scrollTop !== pos[i][1]) e.scrollTop = pos[i][1] });
+    if (Math.abs(scrollY - y) > 2 && !ui.modal) scrollTo(0, y);
+  }
+  S._pv19 = v;
+};
+
 }
