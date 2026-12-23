@@ -274,7 +274,7 @@ const CAT_SVC=[{"nom": "Sûreté du Québec", "f": "svc00.png"}, {"nom": "Servic
 const lgu=k=>{if(S.logos?.[k])return S.logos[k];if(k==='inst')return S.params.instLg?''+S.params.instLg:null;const v=svcOf(k);return v&&v.lg?''+v.lg:null};
 const courtOf=n=>/GRC/.test(n)?'GRC':/^Autre/.test(n)?'Autre':n.replace(/^(Service de police|Régie intermunicipale de police|Régie de police|Service de la sécurité publique|Sécurité publique|Corps de police)( de la Ville| de l’agglomération)?( de la| de l’| du| des| de| d’)?\s*/i,'').replace(/^(la |l’)/i,'')||n;
 const acro=n=>prefixeDe(n);
-const SECCOL={se:'#1d7a5a',sf:'#1f6f8b',sa:'#a0662a'};
+const SECCOL={se:'#059669',sf:'#2563eb',sa:'#c2620a'};
 const apprK=x=>x==null?null:APPR.find(a=>x>=a[0])[1];
 const coteOf=k=>{if(typeof k==='number'){const b=COTES.find(c=>c.k===apprK(k))||COTES[0];return{...b,v:k}}return COTES.find(c=>c.k===k)};
 function logoInst(sz=44){const u=lgu('inst');return u?`<img class="lg" src="${esc(u)}" alt="Logo de l’établissement" style="height:${sz}px">`:`<span class="lg ph inst" style="--s:${sz}px" role="img" aria-label="Logo de l’établissement">${esc(ini(S.params.inst.split(' — ')[0].replace('Cégep ','')))}</span>`}
@@ -304,7 +304,7 @@ function rose(cot,nums){const N=CRIT.length,cx=170,cy=170,r0=34,R=124;let out=''
  CRIT.forEach((c,i)=>{const a0=i/N*2*Math.PI-Math.PI/2+.025,a1=(i+1)/N*2*Math.PI-Math.PI/2-.025,co=coteOf(cot[c.id]),v=co?.v,r=v==null?R:r0+(R-r0)*v;
   const P=(rr,a)=>(cx+rr*Math.cos(a)).toFixed(1)+' '+(cy+rr*Math.sin(a)).toFixed(1);const se=c.id.slice(0,2);
   out+=`<path d="M${P(r0,a0)} L${P(r,a0)} A${r} ${r} 0 0 1 ${P(r,a1)} L${P(r0,a1)} A${r0} ${r0} 0 0 0 ${P(r0,a0)}Z" fill="${co&&v!=null?co.c:'none'}" stroke="${co&&v!=null?'var(--pane)':'var(--line)'}" stroke-dasharray="${v==null?'3 3':'0'}" stroke-width="1.2"><title>${i+1}) ${esc(c.nom)} : ${co?co.l:'non coté'}${nums&&v!=null?' · '+Math.round(v*100)+' %':''}</title></path>`;
-  const am=(a0+a1)/2;out+=`<path d="M${P(R+8,a0-.02)} A${R+8} ${R+8} 0 0 1 ${P(R+8,a1+.02)}" stroke="${SECCOL[se]}" stroke-width="5" fill="none"/><text x="${(cx+(R+24)*Math.cos(am)).toFixed(1)}" y="${(cy+(R+24)*Math.sin(am)+4).toFixed(1)}" text-anchor="middle" class="rl">${i+1}</text>`});
+  const am=(a0+a1)/2;out+=`<path d="M${P(R+8,a0-.02)} A${R+8} ${R+8} 0 0 1 ${P(R+8,a1+.02)}" stroke="${SECCOL[se]}" stroke-width="10" stroke-linecap="butt" fill="none"/><text x="${(cx+(R+24)*Math.cos(am)).toFixed(1)}" y="${(cy+(R+24)*Math.sin(am)+4).toFixed(1)}" text-anchor="middle" class="rl">${i+1}</text>`});
  return `<svg viewBox="0 0 340 340" class="rose" role="img" aria-label="Profil des ${CRIT.length} critères">${out}<circle cx="${cx}" cy="${cy}" r="${r0-4}" fill="var(--pane2)"/><text x="${cx}" y="${cy+5}" text-anchor="middle" class="rc">23</text></svg>`}
 function donut(cot){const cnt=COTES.map(c=>({c,n:CRIT.filter(x=>(typeof cot[x.id]==='number'?apprK(cot[x.id]):cot[x.id])===c.k).length})).filter(x=>x.n);const tot=cnt.reduce((a,b)=>a+b.n,0)||1;let a=-Math.PI/2,out='';
  cnt.forEach(({c,n})=>{const a1=a+n/tot*2*Math.PI-.03,R=62,r=40,P=(rr,an)=>(80+rr*Math.cos(an)).toFixed(1)+' '+(80+rr*Math.sin(an)).toFixed(1),lg=a1-a>Math.PI?1:0;
