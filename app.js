@@ -1983,7 +1983,7 @@ function combinerFiches(ref, parts, lu) {
     if (d) cot[c.id] = n / d; else if (ne) cot[c.id] = 'NE';
   });
   const last = parts[parts.length - 1];
-  return { ref, cot, parts, lu, multi: true, pol: { nom: parts.map(p => p.pol.nom).join(' · '), mat: '' }, comm: last.comm, quarts: [...new Set(parts.flatMap(p => p.quarts))].sort(), date: last.date, sig: last.sig };
+  return { ref, cot, parts, lu, multi: true, pol: { nom: [...new Set(parts.map(p => (p.pol.nom || '').trim()).filter(Boolean))].join(' · '), mat: [...new Set(parts.map(p => (p.pol.mat || '').trim()).filter(Boolean))].join(' · ') }, comm: last.comm, quarts: [...new Set(parts.flatMap(p => p.quarts))].sort(), date: last.date, sig: last.sig };
 }
 const ficheModal2 = ficheModal;
 ficheModal = function (ref) {
@@ -2629,7 +2629,7 @@ Object.assign(LIBS, {
   h2i: ['https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.js', 'sha384-Tha/42qsYmpYmQ07pX+nJzkKumO0BzKJxK/uzVc7xyBQxVCUgQBhQIG8L7vXK+9C', 'htmlToImage'],
   zip: ['https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js', 'sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG', 'JSZip']
 });
-const PDFX = { font: undefined };
+const PDFX = { font: undefined, pr: 2.4 };
 const sesLabel = () => { const s = String((DB.etab && DB.etab.session) || sessionCourante()).toLowerCase(), an = (s.match(/20\d\d/) || [''])[0]; return (/hiver|^h\s*\d/.test(s) ? 'hiver' : /automne|^a\s*\d/.test(s) ? 'automne' : 'été') + ' ' + an };
 const instCourt = () => String(S.params.inst || 'Établissement').split(/\s+[—–]\s+|\s+-\s+/)[0];
 const propre = s => String(s).replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim();
@@ -2660,32 +2660,32 @@ async function rendreCanvas(ref) {
   try { await document.fonts.ready } catch (e) { }
   await Promise.all([...el.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r })));
   if (PDFX.font === undefined) { try { const css = await H.getFontEmbedCSS(el); PDFX.font = (css.match(/@font-face\s*{[^}]*}/g) || []).filter(b => !/unicode-range/.test(b) || /U\+0000-00FF/i.test(b)).join('\n') } catch (e) { PDFX.font = '' } }
-  const top0 = el.getBoundingClientRect().top; PDFX.coupes = [...el.querySelectorAll('.pd-f')].map(s => Math.round((s.getBoundingClientRect().top - top0) * 1.6) - 4);
-  try { return await H.toCanvas(el, { pixelRatio: 1.6, backgroundColor: '#ffffff', fontEmbedCSS: PDFX.font || undefined, skipFonts: !PDFX.font }) }
+  const top0 = el.getBoundingClientRect().top; PDFX.coupes = [...el.querySelectorAll('.pd-f')].map(s => Math.round((s.getBoundingClientRect().top - top0) * PDFX.pr) - 6);
+  try { return await H.toCanvas(el, { pixelRatio: PDFX.pr, backgroundColor: '#ffffff', fontEmbedCSS: PDFX.font || undefined, skipFonts: !PDFX.font }) }
   finally { z.innerHTML = '' }
 }
 
 // ── Mise en pages A4 : coupe dans les espaces blancs, jamais au milieu d’une ligne ──
 function paginer(c, titre) {
-  const PW = 1240, PH = 1754, M = 58, CW = PW - 2 * M, FOOT = 70, CH = PH - 2 * M - FOOT, k = CW / c.width, hSrc = Math.floor(CH / k);
+  const PW = 2480, PH = 3508, M = 116, CW = PW - 2 * M, FOOT = 140, CH = PH - 2 * M - FOOT, k = CW / c.width, hSrc = Math.floor(CH / k);
   const x = c.getContext('2d', { willReadFrequently: true }), pages = [];
-  const blanc = r => { const d = x.getImageData(0, r, c.width, 1).data; for (let i = 0; i < d.length; i += 12) if (d[i] < 246 || d[i + 1] < 246 || d[i + 2] < 246) return false; return true };
-  const uni = r => { const d = x.getImageData(0, r, c.width, 1).data, a = d[0], b = d[1], e = d[2]; for (let i = 0; i < d.length; i += 12) if (Math.abs(d[i] - a) + Math.abs(d[i + 1] - b) + Math.abs(d[i + 2] - e) > 30) return false; return true };
+  const blanc = r => { const d = x.getImageData(0, r, c.width, 1).data; for (let i = 0; i < d.length; i += 16) if (d[i] < 246 || d[i + 1] < 246 || d[i + 2] < 246) return false; return true };
+  const uni = r => { const d = x.getImageData(0, r, c.width, 1).data, a = d[0], b = d[1], e = d[2]; for (let i = 0; i < d.length; i += 16) if (Math.abs(d[i] - a) + Math.abs(d[i + 1] - b) + Math.abs(d[i + 2] - e) > 30) return false; return true };
   let y = 0;
   while (y < c.height - 4) {
     let fin = Math.min(c.height, y + hSrc);
     const force = (PDFX.coupes || []).find(b => b > y + hSrc * .45 && b < fin);
     if (force) fin = force; else
-    if (fin < c.height) { let best = -1; for (let r = fin; r > y + hSrc * .55; r -= 2) if (blanc(r)) { best = r; break } if (best < 0) for (let r = fin; r > y + hSrc * .55; r -= 2) if (uni(r)) { best = r; break } if (best > 0) fin = best }
+    if (fin < c.height) { let best = -1; for (let r = fin; r > y + hSrc * .55; r -= 3) if (blanc(r)) { best = r; break } if (best < 0) for (let r = fin; r > y + hSrc * .55; r -= 3) if (uni(r)) { best = r; break } if (best > 0) fin = best }
     const p = document.createElement('canvas'); p.width = PW; p.height = PH; const g = p.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, PW, PH);
     g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, y, c.width, fin - y, M, M, CW, (fin - y) * k); pages.push(p);
-    y = fin; let n = 0; while (y < c.height && n < 60 && blanc(y)) { y++; n++ }
+    y = fin; let n = 0; while (y < c.height && n < 120 && blanc(y)) { y++; n++ }
   }
   pages.forEach((p, i) => {
-    const g = p.getContext('2d'); g.strokeStyle = '#e2e8f0'; g.lineWidth = 2; g.beginPath(); g.moveTo(M, PH - M - 30); g.lineTo(PW - M, PH - M - 30); g.stroke();
-    g.fillStyle = '#475569'; g.font = '600 20px Inter, Arial, sans-serif'; g.textAlign = 'left'; g.fillText(titre, M, PH - M);
+    const g = p.getContext('2d'); g.strokeStyle = '#e2e8f0'; g.lineWidth = 4; g.beginPath(); g.moveTo(M, PH - M - 60); g.lineTo(PW - M, PH - M - 60); g.stroke();
+    g.fillStyle = '#475569'; g.font = '600 40px Inter, Arial, sans-serif'; g.textAlign = 'left'; g.fillText(titre, M, PH - M);
     g.textAlign = 'right'; g.fillText('Page ' + (i + 1) + ' / ' + pages.length, PW - M, PH - M);
-    g.fillStyle = '#94a3b8'; g.font = '16px Inter, Arial, sans-serif'; g.textAlign = 'center'; g.fillText('© Stéphane Lessard · Relève · Tous droits réservés', PW / 2, PH - M + 30);
+    g.fillStyle = '#94a3b8'; g.font = '32px Inter, Arial, sans-serif'; g.textAlign = 'center'; g.fillText('© Stéphane Lessard · Relève · Tous droits réservés', PW / 2, PH - M + 60);
   });
   return pages;
 }
@@ -2703,7 +2703,7 @@ function pdfDe(pages, titre) {
   obj(2, ['<< /Type /Pages /Count ' + n + ' /Kids [' + pages.map((_, i) => (4 + 3 * i) + ' 0 R').join(' ') + '] >>']);
   obj(3, ['<< /Title ' + u16(titre) + ' /Author ' + u16(instCourt()) + ' /Creator (Releve) /Producer (Releve) >>']);
   pages.forEach((p, i) => {
-    const jpg = bin(p.toDataURL('image/jpeg', .88).split(',')[1]), cs = 'q ' + W + ' 0 0 ' + H + ' 0 0 cm /Im0 Do Q';
+    const jpg = bin(p.toDataURL('image/jpeg', .9).split(',')[1]), cs = 'q ' + W + ' 0 0 ' + H + ' 0 0 cm /Im0 Do Q';
     obj(4 + 3 * i, ['<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources << /XObject << /Im0 ' + (6 + 3 * i) + ' 0 R >> >> /Contents ' + (5 + 3 * i) + ' 0 R >>']);
     obj(5 + 3 * i, ['<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream']);
     obj(6 + 3 * i, ['<< /Type /XObject /Subtype /Image /Width ' + p.width + ' /Height ' + p.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>\nstream\n', jpg, '\nendstream']);
@@ -3218,7 +3218,7 @@ async function pdfCopiePol(ref) {
   try { await document.fonts.ready } catch (e) { }
   await Promise.all([...el.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r })));
   if (PDFX.font === undefined) { try { const css = await H.getFontEmbedCSS(el); PDFX.font = (css.match(/@font-face\s*{[^}]*}/g) || []).filter(b => !/unicode-range/.test(b) || /U\+0000-00FF/i.test(b)).join('\n') } catch (e) { PDFX.font = '' } }
-  let c; try { c = await H.toCanvas(el, { pixelRatio: 1.6, backgroundColor: '#ffffff', fontEmbedCSS: PDFX.font || undefined, skipFonts: !PDFX.font }) } finally { z.innerHTML = '' }
+  let c; try { c = await H.toCanvas(el, { pixelRatio: PDFX.pr, backgroundColor: '#ffffff', fontEmbedCSS: PDFX.font || undefined, skipFonts: !PDFX.font }) } finally { z.innerHTML = '' }
   PDFX.coupes = [];
   return pdfDe(paginer(c, 'Copie du policier · ' + stuOf(ref).nom), 'Copie du policier – ' + stuOf(ref).nom);
 }
@@ -3279,6 +3279,46 @@ LIVE.mkallre = async () => {
   await reload(); ui.modal = envoisModal(D.map(d => d.key)); render(); toast(D.length + ' lien(s) recréé(s) : choisissez comment les envoyer');
 };
 { const f = LIVE.mkallre; const g = function () { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r }; g.__verrou = true; LIVE.mkallre = g }
+
+
+// ── Fiches reçues : notification instantanée (temps réel) + vérification de secours sur toutes les pages ──
+let autoEnCours18 = false;
+actualiser = async function (force) {
+  if (autoEnCours18 || !S.role || S.role === 'pol' || S.lv?.scr !== 'app' || (typeof IMP !== 'undefined' && IMP.enCours)) return;
+  if (!force && document.hidden) return;
+  const a = document.activeElement, saisie = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && !a.readOnly;
+  autoEnCours18 = true; const n0 = compteFiches(), y = scrollY, mod = ui.modal;
+  try {
+    if (mod || saisie) {
+      // fenêtre ouverte ou saisie en cours : on ne redessine pas la page, on met seulement à jour le compteur
+      const { data } = await sb.from('fiches').select('id', { count: 'exact', head: false }).eq('statut', 'transmise');
+      const n = (data || []).length; if (n > n0) { toast('📥 Nouvelle fiche reçue : fermez cette fenêtre pour la voir'); marquerNav(n - n0) }
+    } else {
+      await reload(); const d = compteFiches() - n0;
+      if (d > 0) { toast('📥 ' + d + ' nouvelle' + (d > 1 ? 's' : '') + ' fiche' + (d > 1 ? 's' : '') + ' reçue' + (d > 1 ? 's' : '') + ' — voyez « Fiches reçues »'); marquerNav(0) }
+      if (Math.abs(scrollY - y) > 2) scrollTo(0, y);
+    }
+  } catch (e) { console.warn(e) } finally { autoEnCours18 = false }
+};
+function marquerNav(extra) {
+  const b = document.querySelector('.nav [data-v="fic"]'); if (!b) return;
+  b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash');
+  if (extra > 0) { let p = b.querySelector('.pill'); if (!p) { b.insertAdjacentHTML('beforeend', '<span class="pill au">0</span>'); p = b.querySelector('.pill') } p.textContent = (+p.textContent || 0) + extra }
+}
+setInterval(() => actualiser(false), 20000);
+window.addEventListener('focus', () => actualiser(false));
+let rtCanal = null, rtMinuterie = null;
+function brancherTempsReel() {
+  if (rtCanal || !sb.channel || !S.role || S.role === 'pol' || S.lv?.scr !== 'app') return;
+  try {
+    rtCanal = sb.channel('releve-fiches').on('postgres_changes', { event: '*', schema: 'public', table: 'fiches' }, p => {
+      const st = p.new && p.new.statut; if (st !== 'transmise' && !(p.old && p.eventType === 'DELETE')) return;
+      clearTimeout(rtMinuterie); rtMinuterie = setTimeout(() => actualiser(true), 1500);
+    }).subscribe();
+  } catch (e) { console.warn(e); rtCanal = null }
+}
+const render18 = render;
+render = function () { render18(); if (!rtCanal && S.role && S.role !== 'pol' && S.lv?.scr === 'app') setTimeout(brancherTempsReel, 500) };
 
 // ══════════ Finition visuelle « wow » : icônes des indicateurs, compteurs animés, états vides illustrés ══════════
 const KPI_IC = [[/fiches reçues/i, 'fic'], [/liens/i, 'env'], [/résultat|moyenne/i, 'dash'], [/dossiers|incomplet/i, 'etu'], [/double auth/i, 'lock'], [/comptes/i, 'ens'], [/liens actifs/i, 'env']];
