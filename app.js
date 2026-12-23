@@ -4175,4 +4175,14 @@ function recoPeda20() {
   const k = h.lastIndexOf('</div></div>'); return k > 0 ? h.slice(0, k) + r + h.slice(k) : h + r;
 } }
 
+// ══════════ Copie envoyée au responsable de stage : jamais de photo de l'étudiant(e), une silhouette à la place ══════════
+// (l'enseignant(e) et la coordination continuent de voir la fiche avec la photo)
+const SIL20 = sz => `<svg class="sil20" viewBox="0 0 64 64" width="${sz}" height="${sz}" role="img" aria-label="Silhouette (photo retirée)" style="width:${sz}px;height:${sz}px;border-radius:50%;background:#e8edf2;flex:none"><circle cx="32" cy="25" r="11" fill="#a9b6c3"/><path d="M12 56c2-11 10-17 20-17s18 6 20 17z" fill="#a9b6c3"/></svg>`;
+{ const cp20 = copiePolHTML; copiePolHTML = function (ref) {
+  let h = cp20.apply(this, arguments);
+  h = h.replace(/<img[^>]*class="(?:avph|phbig)"[^>]*>/g, m => { const w = (m.match(/width:\s*(\d+)px/) || [0, 40])[1]; return SIL20(+w) });
+  h = h.replace(/<img[^>]*src="data:image\/(?:webp|jpeg|jpg)[^"]*"[^>]*>/g, SIL20(56));
+  return h.replace('<div class="pd-hi">', SIL20(84) + '<div class="pd-hi">');
+} }
+
 }
