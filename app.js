@@ -3144,7 +3144,7 @@ const G_COORD = [
     'La carte <b>« Liens en attente »</b> est cliquable (« Voir › ») : elle affiche les liens envoyés dont la fiche n’est pas encore revenue, et permet de <b>supprimer</b> un lien (il cesse aussitôt de fonctionner).',
     'Astuce : sur cellulaire, ajoutez Relève à l’écran d’accueil (Safari : Partager → « Sur l’écran d’accueil ») pour l’ouvrir comme une application. Le menu principal défile alors avec la page.'] },
   { id: 'g-faceid', t: 'Face ID, Touch ID ou Windows Hello', img: '21_connexion', s: [
-    'Après une connexion complète (mot de passe <b>et</b> code à 6 chiffres), un bandeau propose <b>« Activer Face ID »</b> (ou Touch ID, Windows Hello selon l’appareil). Touchez-le et confirmez avec votre visage ou votre empreinte.',
+    'Après une connexion complète (mot de passe <b>et</b> code à 6 chiffres), une fenêtre propose <b>« Activer Face ID »</b> (ou Touch ID, Windows Hello selon l’appareil). Touchez-le et confirmez avec votre visage ou votre empreinte.',
     'Aux connexions suivantes, sur <b>cet appareil</b>, touchez <b>« Se connecter avec Face ID »</b> : un seul geste remplace le mot de passe et le code. Le bouton n’apparaît que sur un appareil où Face ID a déjà été activé (son nom s’adapte : Face ID, Touch ID, Windows Hello ou « clé d’accès »).',
     'Votre visage ou votre empreinte ne quittent jamais l’appareil. Le mot de passe et le code restent toujours valides. Activez Face ID sur chaque appareil (cellulaire, portable) séparément.',
     '<b>« Se déconnecter »</b> et la déconnexion automatique après 30 minutes d’inactivité ne ferment que l’appareil utilisé. Si une session prend fin malgré tout, Relève affiche l’écran de connexion avec un message clair : reconnectez-vous simplement.'] },
@@ -3169,7 +3169,8 @@ const G_COORD = [
     'Vérifiez les fiches <b>encadrées en orange</b> (décochez un quart erroné, comparez avec l’image originale), puis touchez <b>« Tout placer »</b>.',
     'Après le placement, Relève relit la base et affiche la <b>contre-vérification</b> (ex. « 42 / 42 quarts retrouvés · 0 doublon »). Une erreur ? <b>« Annuler cet import »</b> remet tout comme avant.',
     'Réimporter le même fichier ne crée jamais de doublon. Deux étudiant(e)s du même nom ? Relève vous le demande et ajoute un code distinct, ex. « Léa Roy (2) ».',
-    'Pour ajouter une personne à la main, touchez <b>« + Ajouter un(e) étudiant(e) »</b>.'] },
+    'Pour ajouter une personne à la main, touchez <b>« + Ajouter un(e) étudiant(e) »</b>.',
+    '<b>Colonne « État » :</b> <i>… manquants</i> (orange) = une information manque ; <b>Complet</b> (vert) = tout est rempli, mais aucun lien actif n’a été envoyé au poste ; <b>Lien envoyé · fiche à venir</b> = le policier peut remplir la fiche ; <b>Fiche reçue</b> = la fiche est transmise.'] },
   { id: 'g-photos', t: 'Photos des étudiant(e)s', img: '06_photos', s: [
     'Dans « Liste des étudiant(e)s », touchez <b>« Photos »</b> et déposez toutes les photos d’un coup.',
     'Nommez chaque fichier avec le nom de l’étudiant(e) (ex. « TP_Léa Tremblay.jpg ») : l’association est automatique, même avec une petite faute d’orthographe, un accent manquant ou un préfixe.',
@@ -3195,7 +3196,9 @@ const G_COORD = [
     'Chaque fiche transmise arrive ici automatiquement, avec une notification « 📥 nouvelle fiche reçue ».',
     '<b>« Télécharger cette fiche »</b> crée un PDF complet (tableau de bord + fiche) nommé « Étudiant – Service (Poste).pdf ».',
     '<b>« Télécharger toutes ces fiches »</b> enregistre tous les PDF dans le dossier « Cégep … Session hiver 2027 » (ou un fichier .zip selon le navigateur).',
-    'Plusieurs policiers peuvent évaluer le même stagiaire : le résultat combiné est pondéré par le nombre de quarts évalués.'] },
+    'Plusieurs policiers peuvent évaluer le même stagiaire : le résultat combiné est pondéré par le nombre de quarts évalués.',
+    '<b>Supprimer une fiche reçue</b> (coordination) : touchez <b>« Supprimer cette fiche »</b> sur sa ligne, téléchargez le PDF au besoin, puis tapez le nom de l’étudiant(e) pour confirmer. L’étudiant(e), son horaire et le lien du poste sont conservés ; le policier peut remplir une nouvelle fiche à partir de zéro. L’enseignant(e) ne voit plus la fiche.',
+    '<b>Erreur ?</b> Touchez <b>« Annuler »</b> dans le message qui s’affiche (15 secondes), ou <b>« Restaurer »</b> dans la section « Fiches supprimées » au bas de l’onglet, pendant 30 jours.'] },
   { id: 'g-fiche', t: 'Lire une fiche, l’imprimer, la rouvrir', img: '12_fiche', s: [
     'Touchez « Ouvrir » : onglet <b>Tableau de bord</b> (anneaux, barres, profil des 23 critères), onglet <b>Fiche</b>, onglet <b>Journal des changements</b>.',
     '« Imprimer » produit une mise en page A4 soignée ; « Télécharger le PDF » enregistre le fichier.',
@@ -3203,7 +3206,12 @@ const G_COORD = [
   { id: 'g-sec', t: 'Sécurité et journal d’activités', img: '13_sec', s: [
     'Le journal indique qui a fait quoi et quand. « Exporter » produit un fichier Excel.',
     'Touchez <b>« Protections en place »</b> : version simple et version détaillée pour un service informatique (TI).',
-    'Les cartes du haut résument les liens actifs, la double authentification (exigée) et les comptes. L’activation de Face ID et la suppression des liens sont inscrites au journal.'] },
+    'Les cartes du haut résument les liens actifs, la double authentification (exigée) et les comptes. L’activation de Face ID, la suppression des liens et la suppression ou la restauration des fiches sont inscrites au journal.'] },
+  { id: 'g-reco', t: 'Recommandations pédagogiques', img: '22_reco', s: [
+    'Au <b>Tableau de bord</b>, sous l’analyse de la cohorte, Relève présente pour <b>chacun des trois savoirs</b> (savoir-être, savoir-faire, savoir) les <b>3 critères les moins bien réussis</b> par l’ensemble des étudiant(e)s.',
+    'Chaque critère indique sa moyenne, la répartition des cotes faibles et une <b>activité concrète à mettre en place en classe</b>.',
+    '<b>Pistes d’ensemble</b> : savoir sous le seuil « Bon », étudiant(e)s à suivre individuellement (3 critères faibles ou plus, nom cliquable) et service de police nettement sous la moyenne.',
+    'Calculées par Relève à partir des fiches reçues, sans IA externe. Réservées à la coordination.'] },
   { id: 'g-par', t: 'Paramètres et réglages', img: '14_par', s: [
     'Barème des cotes, critères et pondérations (total de 100), logos, nom de l’établissement et durée de validité des liens.',
     '<b>Conservation des fiches archivées :</b> de « Jamais » à 12 mois. Après ce délai, les fiches sont supprimées automatiquement ; un avis apparaît 30 jours avant pour la coordination et l’enseignant(e).'] }
@@ -3227,7 +3235,9 @@ const G_POL = [
     'Tant qu’aucun quart terminé n’est confirmé, la grille et les cotes restent <b>verrouillées</b> (étapes grisées) : on ne peut pas coter un stage qui n’a pas eu lieu.'] },
   { id: 'g-p4', t: 'Grille, portrait et envoi', img: '18_pol_grille', mob: true, s: [
     'Il cote les 23 critères (les critères oubliés sont encadrés en rouge), écrit ses commentaires, voit le portrait de l’étudiant(e), signe et transmet. La fiche est alors verrouillée.',
-    'Il peut <b>« Télécharger une copie (PDF) »</b> ou toucher <b>« ✉ Envoyer au responsable de stage »</b> : le PDF est préparé et le courriel du responsable du poste (ou du service) est rempli d’avance. Sur cellulaire, le partage joint le PDF directement ; sur ordinateur, le PDF est téléchargé et le courriel s’ouvre, il reste à joindre le fichier.'] }
+    '<b>Dernière étape obligatoire :</b> toucher <b>« ✉ Envoyer au responsable de stage »</b>. La fiche est jointe au courriel en PDF (fenêtre de partage : choisir Mail ou Outlook). Sur un ordinateur qui ne permet pas le partage, le PDF est téléchargé et le courriel s’ouvre déjà adressé : il reste à y glisser le fichier.',
+    'La fiche envoyée au responsable ne contient <b>aucun résultat chiffré</b> (seulement les cotes, les commentaires et la signature) et la photo de l’étudiant(e) est remplacée par une silhouette. Seuls l’enseignant(e) et la coordination voient les résultats chiffrés et la photo.',
+    'Tant que la fiche n’est pas envoyée au responsable, Relève empêche de revenir à la liste des stagiaires sans répondre « Envoyer maintenant » ou « Je l’ai déjà envoyée ».'] }
 ];
 function gSection(x, i) {
   return `<section class="gsec" id="${x.id}"><div class="gsh"><span class="gnum">${i}</span><h2>${x.t}</h2></div><div class="gbody${x.mob ? ' mob' : ''}"><ol class="gsteps">${x.s.map(s => `<li>${s}</li>`).join('')}</ol><figure class="gfig"><img loading="lazy" src="guide-${x.img}.jpg" alt="Capture d’écran : ${esc(x.t.replace(/<[^>]+>/g, ''))}"></figure></div></section>`;
