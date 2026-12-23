@@ -3740,7 +3740,9 @@ function liensActifs() {
   return DB.liens.filter(l => !l.revoque_le && Date.parse(l.expire_le) > now).map(l => {
     const d = D.find(x => x.sid === l.service_id && (x.pid || null) === (l.poste_id || null));
     const v = Object.values(SVC).find(x => DB.svc[x.id] === l.service_id), pn = l.poste_id ? Object.keys(DB.poste).find(k => DB.poste[k]?.id === l.poste_id) : '';
-    const st = d ? d.n.filter(s => !S.fiches[s.ref]) : [];
+    // stagiaires couverts par ce lien dont la fiche n'est pas encore transmise (même règle que le tableau de bord)
+    const st = S.stu.filter(s => DB.svc[s.svc] === l.service_id && ((DB.poste[s.poste]?.id || null) === (l.poste_id || null) || (!l.poste_id && s.svc !== 'SQ'))
+      && S.links[s.ref] && ['env', 'ouv'].includes(S.links[s.ref].st));
     return { l, key: l.service_id + ':' + (l.poste_id || ''), nom: (v ? v.nom : 'Service retiré') + (pn ? ' — ' + pn : ''), st, ouverts: st.filter(s => S.links[s.ref]?.st === 'ouv').length };
   }).sort((a, b) => b.st.length - a.st.length);
 }
@@ -3749,7 +3751,7 @@ function liensModal() {
   return `<div class="mod wide"><header><div><h2>Liens en attente</h2><p class="mut" style="margin:4px 0 0">${L.length} lien${L.length > 1 ? 's' : ''} actif${L.length > 1 ? 's' : ''} · ${nb} stagiaire${nb > 1 ? 's' : ''} dont la fiche n’est pas encore transmise</p></div><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header>
   <div class="bd">${L.length ? `<div style="display:grid;gap:10px">${L.map(x => `<div class="lnrow"><div style="min-width:0;flex:1"><b>${esc(x.nom)}</b>
     <div class="mut" style="font-size:12.5px;margin-top:2px">Créé le ${fd(x.l.cree_le.slice(0, 10))} · expire le ${fd(x.l.expire_le.slice(0, 10))}${x.ouverts ? ` · <span style="color:var(--ok)">ouvert par le service</span>` : ''}</div>
-    <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">${x.st.length ? x.st.map(s => `<span class="pill">${esc(s.nom)}</span>`).join('') : '<span class="mut" style="font-size:13px">Toutes les fiches de ce lien sont reçues.</span>'}</div></div>
+    <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">${x.st.length ? x.st.map(s => `<span class="pill">${esc(s.nom)}</span>`).join('') : '<span class="mut" style="font-size:13px">Aucune fiche en attente pour ce lien.</span>'}</div></div>
     <button class="btn sm" data-a="liendel" data-i="${x.l.id}" data-k="${x.key}" data-n="${esc(x.nom)}" style="color:#b42318;border-color:#f2c4c0">Supprimer le lien</button></div>`).join('')}</div>`
     : '<p class="mut">Aucun lien actif pour le moment.</p>'}
   <p class="mut" style="font-size:12.5px;margin-top:14px">Supprimer un lien le rend inutilisable immédiatement : le service ne pourra plus l’ouvrir. Les fiches déjà transmises sont conservées. Vous pourrez en créer un nouveau dans « Envois aux services ».</p></div>
