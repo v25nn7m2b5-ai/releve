@@ -2923,7 +2923,7 @@ Object.assign(LIVE, {
   phdelallok: async () => { await Q(sb.from('photos').delete().eq('etab_id', DB.etab.id)); V3.photos = {}; ui.modal = null; toast('Toutes les photos ont été retirées'); render() }
 });
 const vEtu13 = vEtu;
-vEtu = function () { const h = vEtu13(); return S.role === 'coord' ? h.replace(/(<h1>Liste des étudiant\(e\)s<\/h1>[\s\S]*?<\/div>)/, `$1<button class="btn" data-a="photos" style="margin-left:auto">📷 Photos</button>`) : h };
+vEtu = function () { const h = vEtu13(); return S.role === 'coord' ? h.replace(/(<h1>Liste des étudiant\(e\)s<\/h1>[\s\S]*?<\/div>)/, `$1<button class="btn" data-a="photos" style="margin-left:auto"><span class="phico" aria-hidden="true">📷</span> Photos</button>`) : h };
 
 // ── Mot de passe oublié : demande envoyée à la coordination ──
 const DEM_HTML = `<div class="demb"><b>Pas encore de code ?</b> Inscrivez votre courriel ci-dessus, puis envoyez une demande : la coordination recevra une notification et vous transmettra un code par courriel.<button type="button" class="btn sm" data-a="demmdp" style="margin-top:8px">Envoyer une demande à la coordination</button></div>`;
