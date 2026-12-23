@@ -3728,6 +3728,11 @@ const vDash18 = vDash;
 vDash = function () {
   let h = vDash18();
   if (S.role === 'coord' && S.view === 'dash') h = h.replace('<div class="card kpi c3"><span>Liens en attente</span>', '<div class="card kpi c3 kpiclic" data-a="lienslist" role="button" tabindex="0" title="Voir et gérer les liens en attente"><span class="kpivoir">Voir ›</span><span>Liens en attente</span>');
+  if (S.role === 'coord' && S.view === 'dash') {
+    // le chiffre = nombre de liens actifs (comme dans la liste « Voir »), le détail = stagiaires sans fiche
+    const L = liensActifs(), nb = L.reduce((t, x) => t + x.st.length, 0);
+    h = h.replace(/(<span>Liens en attente<\/span>)(<b[^>]*>)[^<]*(<\/b>)<span>[^<]*<\/span>/, (m0, a1, b1, b2) => a1 + b1.replace(/data-n="[^"]*"/, 'data-n="' + L.length + '"') + L.length + b2 + '<span>' + (L.length > 1 ? 'liens actifs' : 'lien actif') + ' · ' + nb + ' stagiaire' + (nb > 1 ? 's' : '') + ' sans fiche transmise</span>');
+  }
   return h;
 };
 function liensActifs() {
