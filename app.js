@@ -4155,7 +4155,7 @@ function recoPeda20() {
   const suivi = D.L.map(x => ({ x, n: CRIT.filter(c => { const co = coteOf(x.f.cot[c.id]); return co && (co.k === 'I' || co.k === 'A') }).length })).filter(y => y.n >= 3).sort((a, b) => b.n - a.n);
   const moy = cMoy(D.g), svcs = SVC.map(v => { const xs = D.L.filter(x => x.s.svc === v.id).map(x => x.r.p); return { v, n: xs.length, m: cMoy(xs) } }).filter(x => x.n >= 3 && x.m != null && moy - x.m >= 0.1);
   const li = [];
-  cand.forEach(x => li.push(`<div class="rpi"><div class="rph"><span class="rpn">${CRIT.indexOf(x.c) + 1}</span><b>${esc(x.c.nom)}</b><span class="sp"></span><span class="pill ${x.m < 0.75 ? 'warn' : ''}">moyenne ${p20(x.m)} %</span></div>
+  cand.forEach(x => li.push(`<div class="rpi"><div class="rph"><span class="rpn">${CRIT.indexOf(x.c) + 1}</span><b>${esc(x.c.nom)}</b><span class="rpm ${x.m < 0.75 ? 'bas' : ''}"><b>${p20(x.m)}&nbsp;%</b><small>moyenne</small></span></div>
     <p class="mut rpd">Sur ${x.n} étudiant(e)s coté(e)s : ${['I', 'A', 'B'].filter(k => x.dist[k]).map(k => x.dist[k] + ' « ' + coteOf(k).l + ' »').join(', ') || 'aucune cote faible'}</p><p class="rpt">${esc(RECO20[x.c.id] || 'Prévoir une activité ciblée sur ce critère avant le prochain stage.')}</p></div>`));
   const glob = [];
   secs.forEach(x => glob.push(`<li><b>${esc(x.se.nom)}</b> sous le seuil « Bon » (moyenne ${p20(x.m)} %) : prévoir un bloc de cours ou un atelier de révision consacré à ce savoir avant le prochain stage.</li>`));
