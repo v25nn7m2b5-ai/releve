@@ -2915,7 +2915,7 @@ render = function () {
   if (S.lv?.pol && S.lv.tok && !V3.polPh) { V3.polPh = true; sb.rpc('pol_photos', { p_jeton: S.lv.tok }).then(r => { if (r.data && r.data.length) { r.data.forEach(x => V3.photos[x.stagiaire_id] = x.img); render() } }, () => { }) }
   const f = document.querySelector('form[data-form="lv-forgot"]'); if (f && !f.querySelector('.demb')) { const c = f.querySelector('#lcode')?.closest('label'); if (c) c.insertAdjacentHTML('beforebegin', DEM_HTML) }
   if (S.role === 'coord' && V3.dem.length) { const n = document.querySelector('.nav [data-v="ens"]'); if (n && !n.querySelector('.pill')) n.insertAdjacentHTML('beforeend', `<span class="pill bad" title="Demandes « mot de passe oublié »">${V3.dem.length}</span>`) }
-  const COURT = { dash: 'Tableau de bord', ens: 'Enseignants', svc: 'Services', etu: 'Étudiants', hor: 'Horaire', env: 'Envois', fic: 'Fiches reçues', sec: 'Sécurité', par: 'Paramètres' };
+  const COURT = { dash: 'Tableau de bord', ens: 'Enseignants', svc: 'Services', etu: 'Étudiants', hor: 'Horaire', env: 'Envois', fic: 'Fiches reçues', sec: 'Sécurité', par: 'Paramètres', guide: 'Guide' };
   document.querySelectorAll('.side .nav button[data-v]').forEach(b => { if (!b.dataset.court) b.dataset.court = S.role === 'ens' && b.dataset.v === 'dash' ? 'Mes stagiaires' : (COURT[b.dataset.v] || b.textContent.trim()) });
   if (innerWidth <= 820) { const nv = document.querySelector('.side .nav'), a = nv && nv.querySelector('[aria-current="page"]'); if (a && (a.offsetLeft < nv.scrollLeft || a.offsetLeft + a.offsetWidth > nv.scrollLeft + nv.clientWidth)) nv.scrollLeft = a.offsetLeft - 14 }
   document.querySelectorAll('table.stack').forEach(tb => { const H = [...tb.querySelectorAll('thead th')].map(th => th.textContent.trim()); tb.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => { if (!td.hasAttribute('data-l')) td.setAttribute('data-l', H[i] || '') })) });
@@ -3102,5 +3102,98 @@ LIVE.waonok = async () => {
   } catch (e) { console.warn(e); toast(waErr(e)) }
 };
 ['wauth', 'waon', 'waonok', 'walater'].forEach(k => { const f = LIVE[k]; const g = function () { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r }; g.__verrou = true; LIVE[k] = g });
+
+// ══════════ Guide d'utilisation illustré (mis à jour à chaque version) ══════════
+const GUIDE_MAJ = '22 décembre 2026';
+const G_COORD = [
+  { id: 'g-debut', t: 'Premiers pas', img: '01_dash', s: [
+    'Ouvrez Relève et connectez-vous avec votre courriel, votre mot de passe et le code à 6 chiffres de votre application d’authentification (double authentification obligatoire).',
+    'Le <b>Tableau de bord</b> résume la session : fiches reçues, liens en attente, résultat moyen, dossiers incomplets et la carte « À faire maintenant ».',
+    'Le graphique « en direct » et l’« Analyse de la cohorte » se mettent à jour seuls toutes les 30 secondes : inutile de recharger la page.',
+    'Astuce : sur cellulaire, ajoutez Relève à l’écran d’accueil (Safari : Partager → « Sur l’écran d’accueil ») pour l’ouvrir comme une application.'] },
+  { id: 'g-ens', t: 'Enseignant(e)s', img: '02_ens', s: [
+    'Touchez <b>« + Inviter »</b>, inscrivez le nom et le courriel (une personne par ligne). Relève crée un <b>code d’invitation</b> que vous envoyez avec votre propre messagerie.',
+    'La personne ouvre Relève, crée son compte avec ce code, puis lie son cellulaire (double authentification).',
+    '<b>Mot de passe oublié :</b> l’enseignant(e) envoie une demande depuis l’écran de connexion. Une pastille rouge apparaît sur « Enseignant(e)s » : touchez <b>« Créer le code »</b> et envoyez-le-lui par courriel.',
+    '<b>Cellulaire perdu :</b> touchez « Réinitialiser la 2FA » sur sa fiche ; elle ou il liera un nouveau cellulaire à la prochaine connexion.',
+    'Désactivez un compte avec l’interrupteur « Compte actif » : la personne perd aussitôt tout accès.'] },
+  { id: 'g-svc', t: 'Services de police et postes', img: '03_svc', s: [
+    'Les postes de la Sûreté du Québec sont triés du plus proche au plus loin de votre établissement, avec leur courriel déjà inscrit.',
+    'Ajoutez un autre service avec <b>« + Ajouter un service de police »</b> (logo choisi dans la bibliothèque ou téléversé).',
+    'Inscrivez le <b>responsable des stages</b> et son <b>courriel</b> : c’est à cette adresse que partira le lien des fiches.',
+    'Touchez la pastille « N stagiaires » pour voir la liste des stagiaires du service et leurs quarts faits / prévus.'] },
+  { id: 'g-etu', t: 'Liste des étudiant(e)s et import automatique', img: '05_import', s: [
+    'Touchez <b>« ✨ Importer et placer automatiquement »</b> et déposez les horaires reçus : Excel, Word, PDF (même numérisé) ou photo. Tout est lu <b>dans votre navigateur</b> (loi 25).',
+    'Relève reconnaît les noms, le service, le poste SQ et chaque quart, puis fait des contre-vérifications : année, jour de la semaine, durée, chevauchements, repos, doublons, comparaison avec l’horaire existant.',
+    'Vérifiez les fiches <b>encadrées en orange</b> (décochez un quart erroné, comparez avec l’image originale), puis touchez <b>« Tout placer »</b>.',
+    'Après le placement, Relève relit la base et affiche la <b>contre-vérification</b> (ex. « 42 / 42 quarts retrouvés · 0 doublon »). Une erreur ? <b>« Annuler cet import »</b> remet tout comme avant.',
+    'Réimporter le même fichier ne crée jamais de doublon. Deux étudiant(e)s du même nom ? Relève vous le demande et ajoute un code distinct, ex. « Léa Roy (2) ».'] },
+  { id: 'g-photos', t: 'Photos des étudiant(e)s', img: '06_photos', s: [
+    'Dans « Liste des étudiant(e)s », touchez <b>« 📷 Photos »</b> et déposez toutes les photos d’un coup.',
+    'Nommez chaque fichier avec le nom de l’étudiant(e) (ex. « Léa Tremblay.jpg ») : l’association est automatique. Sinon, choisissez la personne dans la liste.',
+    'Les photos sont réduites et compressées (environ 25 Ko), visibles seulement par la coordination, l’enseignant(e) et le policier du poste. Obtenez le consentement des étudiant(e)s.'] },
+  { id: 'g-hor', t: 'Horaire', img: '08_quart', s: [
+    'Les étudiant(e)s sont classé(e)s de celui ou celle qui termine son stage le plus tôt à celui ou celle qui le termine le plus tard.',
+    'Touchez une case pour <b>ajouter, modifier ou retirer un quart</b> : choisissez le type (Jour, Soir, Nuit, CGA), puis les <b>heures de début et de fin</b>, qui varient d’un service à l’autre.',
+    'Si des quarts tombent hors de la période choisie, l’affichage s’élargit tout seul pour n’en cacher aucun.'] },
+  { id: 'g-heure', t: 'Choisir une heure', img: '09_heure', s: [
+    'Touchez un champ d’heure : deux <b>roulettes</b> (heures et minutes, par 5 minutes) s’ouvrent. Faites-les tourner ou touchez une valeur.',
+    'Les <b>raccourcis</b> (7 h, 15 h, 19 h, 23 h 15…) remplissent l’heure d’un seul geste. Touchez « OK » pour confirmer.'] },
+  { id: 'g-env', t: 'Envois aux services', img: '10_env', s: [
+    'Touchez <b>« Préparer les envois »</b> : un seul lien sécurisé par poste SQ et par service, avec seulement les dossiers complets.',
+    '<b>Ouvrez Outlook d’abord.</b> Puis choisissez : « Courriel (Outlook) », « Outlook Web » (compte du cégep), « Gmail » ou « Copier le message ». Le message est déjà rédigé : vérifiez-le et touchez « Envoyer ».',
+    'Pour des raisons de sécurité, un lien n’est affiché qu’à sa création. Pour le renvoyer, touchez « Recréer » : l’ancien cesse de fonctionner et les brouillons sont conservés.'] },
+  { id: 'g-fic', t: 'Fiches reçues et PDF', img: '11_fic', s: [
+    'Chaque fiche transmise arrive ici automatiquement, avec une notification « 📥 nouvelle fiche reçue ».',
+    '<b>« Télécharger cette fiche »</b> crée un PDF complet (tableau de bord + fiche) nommé « Étudiant – Service (Poste).pdf ».',
+    '<b>« Télécharger toutes ces fiches »</b> enregistre tous les PDF dans le dossier « Cégep … Session hiver 2027 » (ou un fichier .zip selon le navigateur).',
+    'Plusieurs policiers peuvent évaluer le même stagiaire : le résultat combiné est pondéré par le nombre de quarts évalués.'] },
+  { id: 'g-fiche', t: 'Lire une fiche, l’imprimer, la rouvrir', img: '12_fiche', s: [
+    'Touchez « Ouvrir » : onglet <b>Tableau de bord</b> (anneaux, barres, profil des 23 critères), onglet <b>Fiche</b>, onglet <b>Journal des changements</b>.',
+    '« Imprimer » produit une mise en page A4 soignée ; « Télécharger le PDF » enregistre le fichier.',
+    '<b>« Rouvrir »</b> (après confirmation) permet au policier de corriger sa fiche avec le lien de son poste. Elle reste visible avec la mention « En correction » ; les changements apparaissent ensuite dans le journal.'] },
+  { id: 'g-sec', t: 'Sécurité et journal d’activités', img: '13_sec', s: [
+    'Le journal indique qui a fait quoi et quand. « Exporter » produit un fichier Excel.',
+    'Touchez <b>« Protections en place »</b> : version simple et version détaillée pour un service informatique (TI).'] },
+  { id: 'g-par', t: 'Paramètres et réglages', img: '14_par', s: [
+    'Barème des cotes, critères et pondérations (total de 100), logos, nom de l’établissement et durée de validité des liens.',
+    '<b>Conservation des fiches archivées :</b> de « Jamais » à 12 mois. Après ce délai, les fiches sont supprimées automatiquement ; un avis apparaît 30 jours avant pour la coordination et l’enseignant(e).'] }
+];
+const G_ENS = [
+  { id: 'g-e1', t: 'Pour les enseignant(e)s', img: '11_fic', s: [
+    'Vous voyez seulement <b>vos</b> stagiaires : suivi des quarts, fiches reçues et analyse de cohorte de votre groupe.',
+    'Téléchargez une fiche ou toutes vos fiches en PDF depuis « Fiches reçues ».',
+    'Mot de passe oublié ? Sur l’écran de connexion, touchez « Mot de passe oublié », puis « Envoyer une demande à la coordination ». Vous recevrez un code par courriel.'] }
+];
+const G_POL = [
+  { id: 'g-p1', t: 'Le policier : ouvrir le lien', img: '15_pol_liste', mob: true, s: [
+    'Le responsable reçoit un lien par courriel et le transmet au policier moniteur. Aucun compte ni mot de passe.',
+    'Le policier touche la carte de son stagiaire (photo, quarts prévus, état de la fiche).'] },
+  { id: 'g-p2', t: 'Identification (obligatoire)', img: '16_pol_id', mob: true, s: [
+    'Le policier inscrit son <b>nom complet</b> et son <b>matricule</b> : impossible de continuer sans eux.'] },
+  { id: 'g-p3', t: 'Quarts accompagnés', img: '17_pol_quarts', mob: true, s: [
+    'Il coche les quarts <b>terminés</b> qu’il a faits avec le stagiaire. Horaire changé ? « + Ajouter un quart », ou modifier / supprimer un quart.'] },
+  { id: 'g-p4', t: 'Grille, portrait et envoi', img: '18_pol_grille', mob: true, s: [
+    'Il cote les 23 critères (les critères oubliés sont encadrés en rouge), écrit ses commentaires, voit le portrait de l’étudiant(e), signe et transmet. La fiche est alors verrouillée.'] }
+];
+function gSection(x, i) {
+  return `<section class="gsec" id="${x.id}"><div class="gsh"><span class="gnum">${i}</span><h2>${x.t}</h2></div><div class="gbody${x.mob ? ' mob' : ''}"><ol class="gsteps">${x.s.map(s => `<li>${s}</li>`).join('')}</ol><figure class="gfig"><img loading="lazy" src="guide-${x.img}.jpg" alt="Capture d’écran : ${esc(x.t.replace(/<[^>]+>/g, ''))}"></figure></div></section>`;
+}
+function vGuide() {
+  const L = S.role === 'ens' ? [...G_ENS, ...G_POL] : [...G_COORD, ...G_POL];
+  return `<div class="vh fade"><div><h1>Guide d’utilisation</h1><p>Étape par étape, avec des images. Mis à jour le ${GUIDE_MAJ}, à chaque nouvelle version de Relève. Les captures montrent des données fictives.</p></div><button class="btn" data-a="gprint">Imprimer le guide</button></div>
+   <div class="gwrap fade"><nav class="gtoc" aria-label="Sommaire">${L.map((x, i) => `<a href="#${x.id}" data-a="gto" data-id="${x.id}"><span>${i + 1}</span>${x.t}</a>`).join('')}</nav><div class="glist">${L.map((x, i) => gSection(x, i + 1)).join('')}
+   <section class="gsec"><div class="gsh"><span class="gnum">?</span><h2>Besoin d’aide</h2></div><p style="margin:0 0 0 4px">Un problème ou une suggestion : écrivez à la coordination des stages. Relève ne transmet aucun renseignement à une IA externe et héberge les données au Canada.</p></section></div></div>`;
+}
+Object.assign(LIVE, {
+  gto: b => { const e = document.getElementById(b.dataset.id); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }) },
+  gprint: () => { let z = document.getElementById('printzone'); if (!z) { z = document.createElement('div'); z.id = 'printzone'; document.body.appendChild(z) } z.innerHTML = `<div class="pdfdoc gprint">${vGuide()}</div>`; document.body.classList.add('printing'); const fin = () => { document.body.classList.remove('printing'); z.innerHTML = ''; removeEventListener('afterprint', fin) }; addEventListener('afterprint', fin); setTimeout(() => print(), 400) }
+});
+// Menu + affichage
+I.guide = '<path d="M5 3.5A2.5 2.5 0 0 1 7.5 1H20v18H7.5a1.5 1.5 0 0 0 0 3H20v1H7.5A2.5 2.5 0 0 1 5 20.5zM8 5v2h9V5zm0 4v2h7V9z"/>';
+if (!NAV.coord.some(x => x[0] === 'guide')) NAV.coord.push(['guide', 'Guide d’utilisation']);
+if (!NAV.ens.some(x => x[0] === 'guide')) NAV.ens.push(['guide', 'Guide d’utilisation']);
+const vDash15 = vDash; vDash = function () { return S.view === 'guide' ? vGuide() : vDash15() };
+const vMes15 = vMes; vMes = function () { return S.view === 'guide' ? vGuide() : vMes15() };
 
 }
