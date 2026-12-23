@@ -3590,4 +3590,13 @@ vPol = function () {
   return h;
 };
 
+// ── Import : avertir avant d'ajouter un nouveau service de police à la liste ──
+const impModal18b = impModal;
+impModal = function () {
+  let h = impModal18b(); if (!IMP.res) return h;
+  const nv = [...new Set(IMP.res.filter(x => x.on && !x.exclu && x.svc).map(x => x.svc))].filter(n => !SVC.some(v => v.nom === n));
+  if (nv.length) h = h.replace('<details class="impver">', `<div class="impsum warn">＋ <b>${nv.map(esc).join(', ')}</b> ${nv.length > 1 ? 'ne sont pas' : 'n’est pas'} dans vos services : ${nv.length > 1 ? 'ils seront ajoutés' : 'il sera ajouté'} à la liste au placement. Si c’est une erreur de lecture, changez le service de l’étudiant(e) ci-dessous.</div><details class="impver">`);
+  return h;
+};
+
 }
