@@ -4118,4 +4118,61 @@ function envoiModal20(R, mode, nom, lien) {
   </div><footer>${R.courriel ? `<button class="btn" data-a="copiemail" data-m="${esc(R.courriel)}">Copier l’adresse</button>` : ''}<span class="sp"></span><button class="btn p" data-a="close">Fermer</button></footer></div>`;
 }
 
+// ══════════ Recommandations pédagogiques (coordination) : calculées dans Relève à partir de toutes les fiches reçues ══════════
+// Aucune IA externe : règles fixes appliquées aux cotes (loi 25).
+const RECO20 = {
+  se0: 'Avant le stage, faire préparer à chaque étudiant(e) 5 questions à poser au moniteur par quart ; en retour de stage, discussion en classe sur ce qui les a le plus intéressés.',
+  se1: 'Rappeler l’exigence d’arriver 15 minutes avant le quart (préparation, trajet, stationnement) et la faire signer dans un engagement de stage ; valoriser la ponctualité dans les cours pratiques.',
+  se2: 'Revoir en classe la structure hiérarchique d’un service de police et les règles du stagiaire observateur ; mises en situation sur la façon de recevoir une consigne.',
+  se3: 'Ateliers de communication professionnelle : vouvoiement, formules de politesse, présentation au citoyen ; jeux de rôle filmés avec rétroaction.',
+  se4: 'Préciser par écrit le code vestimentaire du stage (photo exemple) et faire une vérification de tenue avant le premier quart.',
+  se5: 'Exercices de gestion du stress (respiration tactique, débriefing après une scène difficile) et simulations avec élément stressant en laboratoire.',
+  se6: 'Faire remplir une autoévaluation avant et après le stage, puis comparer avec la fiche du moniteur lors d’une rencontre individuelle.',
+  se7: 'Pratiquer la réception de rétroaction : après chaque simulation, l’étudiant(e) reformule le commentaire reçu et nomme l’ajustement qu’il fera.',
+  se8: 'Étude de cas sur la confidentialité et l’éthique policière (réseaux sociaux, discussion avec les proches) ; rappel de l’engagement de confidentialité signé.',
+  sf0: 'Présentations orales courtes et comptes rendus verbaux structurés (qui, quoi, où, quand) en classe, avec rétroaction sur le vocabulaire professionnel.',
+  sf1: 'Exercices d’écoute active : reformulation, questions ouvertes, résumé d’un témoignage en jeu de rôle.',
+  sf2: 'Activités d’équipe et discussions sur la place du stagiaire dans une équipe de patrouille ; rappel de l’importance de saluer et de se présenter à chaque quart.',
+  sf3: 'Mises en situation sur le moment opportun pour poser une question et sur les limites du rôle d’observateur (n’intervenir que sur invitation).',
+  sf4: 'Dresser avec les étudiant(e)s une liste des tâches permises à l’observateur (préparer le véhicule, consulter la documentation, etc.) pour qu’ils offrent leur aide.',
+  sf5: 'Préparer les étudiant(e)s aux imprévus : simulations avec changement de scénario en cours de route et discussion sur la flexibilité attendue.',
+  sf6: 'Exercices d’observation (description d’une personne, d’un véhicule, d’un lieu) avec validation des détails ; carnet d’observation à remplir pendant le stage.',
+  sf7: 'Exercices de rédaction de notes et de rapports à partir de vidéos d’intervention ; correction axée sur la clarté, la précision et la structure.',
+  sf8: 'Revoir les consignes de sécurité du stagiaire (dossard, rester dans le véhicule, distance) avec un court test avant le premier quart.',
+  sa0: 'Retour en classe sur le rôle et la mission du policier (Loi sur la police) à partir d’exemples vécus pendant le stage.',
+  sa1: 'Révision ciblée du cadre légal (Charte, arrestation, fouille, droits de la personne) à l’aide d’études de cas tirées des interventions observées.',
+  sa2: 'Ateliers sur les protocoles et la terminologie policière (codes radio, déroulement d’une interpellation) ; glossaire à maîtriser avant le stage.',
+  sa3: 'Avant le stage, faire préparer une fiche sur le service d’accueil : territoire, organisation, ressources et partenaires du milieu.',
+  sa4: 'Journal réflexif de stage : pour chaque quart, lier une situation observée à une notion vue en classe ; retour collectif après le stage.'
+};
+const p20 = v => Math.round(v * 100);
+function recoPeda20() {
+  const D = cohorte(); if (!D.L.length) return '';
+  const faibles = c => { let n = 0, f = 0; D.L.forEach(x => { const co = coteOf(x.f.cot[c.id]); if (!co || co.v == null) return; n++; if (co.k === 'I' || co.k === 'A') f++ }); return { n, f } };
+  const cand = D.crit.filter(x => x.m != null).map(x => { const w = faibles(x.c); return { ...x, ...w, part: w.n ? w.f / w.n : 0, prio: (0.85 - x.m) + (w.n ? w.f / w.n : 0) * 0.5 } })
+    .filter(x => x.m < 0.8 || x.part >= 0.25).sort((a, b) => b.prio - a.prio).slice(0, 5);
+  const secs = SECTIONS.map(se => ({ se, m: cMoy(D.sec(se.id)) })).filter(x => x.m != null && x.m < 0.75);
+  const suivi = D.L.map(x => ({ x, n: CRIT.filter(c => { const co = coteOf(x.f.cot[c.id]); return co && (co.k === 'I' || co.k === 'A') }).length })).filter(y => y.n >= 3).sort((a, b) => b.n - a.n);
+  const moy = cMoy(D.g), svcs = SVC.map(v => { const xs = D.L.filter(x => x.s.svc === v.id).map(x => x.r.p); return { v, n: xs.length, m: cMoy(xs) } }).filter(x => x.n >= 3 && x.m != null && moy - x.m >= 0.1);
+  const li = [];
+  cand.forEach(x => li.push(`<div class="rpi"><div class="rph"><span class="rpn">${CRIT.indexOf(x.c) + 1}</span><b>${esc(x.c.nom)}</b><span class="sp"></span><span class="pill ${x.m < 0.75 ? 'warn' : ''}">moyenne ${p20(x.m)} %</span></div>
+    <p class="mut rpd">Sur ${x.n} étudiant(e)s coté(e)s : ${['I', 'A', 'B'].filter(k => x.dist[k]).map(k => x.dist[k] + ' « ' + coteOf(k).l + ' »').join(', ') || 'aucune cote faible'}</p><p class="rpt">${esc(RECO20[x.c.id] || 'Prévoir une activité ciblée sur ce critère avant le prochain stage.')}</p></div>`));
+  const glob = [];
+  secs.forEach(x => glob.push(`<li><b>${esc(x.se.nom)}</b> sous le seuil « Bon » (moyenne ${p20(x.m)} %) : prévoir un bloc de cours ou un atelier de révision consacré à ce savoir avant le prochain stage.</li>`));
+  if (suivi.length) glob.push(`<li><b>Suivi individuel suggéré</b> pour ${suivi.length} étudiant(e)${suivi.length > 1 ? 's' : ''} ayant au moins 3 critères « À améliorer » ou « Insuffisant » : ${suivi.slice(0, 8).map(y => `<button class="lnk" data-a="open" data-r="${y.x.s.ref}">${esc(y.x.s.nom)}</button> (${y.n})`).join(', ')}${suivi.length > 8 ? '…' : ''}. Une rencontre avec l’enseignant(e) responsable permettrait d’établir un plan d’amélioration.</li>`);
+  svcs.forEach(x => glob.push(`<li>Les étudiant(e)s du <b>${esc(x.v.court || x.v.nom)}</b> ont une moyenne de ${p20(x.m)} %, soit ${p20(moy - x.m)} points sous la cohorte : vérifier avec ce milieu les attentes et la préparation des stagiaires (la différence peut aussi venir d’une façon de coter plus exigeante).</li>`));
+  const peu = D.L.length < 5 ? `<p class="mut" style="font-size:12.5px;margin:6px 0 0">Seulement ${D.L.length} fiche${D.L.length > 1 ? 's' : ''} reçue${D.L.length > 1 ? 's' : ''} : ces recommandations sont indicatives et se préciseront avec les prochaines fiches.</p>` : '';
+  const corps = li.length || glob.length
+    ? `${li.length ? `<h4 class="rp4">Critères à travailler en priorité</h4><div class="rpg">${li.join('')}</div>` : ''}${glob.length ? `<h4 class="rp4">Pistes d’ensemble</h4><ul class="rpu">${glob.join('')}</ul>` : ''}`
+    : `<p style="margin:10px 0 0">Aucun critère n’est sous le seuil « Bon » : la cohorte répond bien aux attentes. Pour aller plus loin, misez sur des activités d’enrichissement (études de cas complexes, retour réflexif après le stage).</p>`;
+  return `<div class="card c12 coh recop"><div class="row" style="flex-wrap:wrap;gap:8px"><h3>${ic('spark')} Recommandations pédagogiques</h3><span class="sp"></span><span class="mut" style="font-size:12.5px">Calculées par Relève à partir des ${D.L.length} fiche${D.L.length > 1 ? 's' : ''} reçue${D.L.length > 1 ? 's' : ''} · aucune IA externe</span></div>
+   <p class="mut" style="margin:4px 0 0;font-size:13.5px">Critères dont la moyenne est sous 80 % ou dont au moins le quart des étudiant(e)s ont reçu « À améliorer » ou « Insuffisant », classés par priorité.</p>${peu}${corps}</div>`;
+}
+{ const vc20 = vCohorte; vCohorte = function () {
+  const h = vc20.apply(this, arguments);
+  if (S.role !== 'coord') return h;
+  const r = recoPeda20(); if (!r) return h;
+  const k = h.lastIndexOf('</div></div>'); return k > 0 ? h.slice(0, k) + r + h.slice(k) : h + r;
+} }
+
 }
