@@ -3644,4 +3644,55 @@ async function lireDocx(f) {
   return rows;
 }
 
+// ── Nom tiré du nom du fichier : tolère tous les formats courants ──
+// « 7210_BERNARD, Mathias_Horaire stage SQ.docx », « 7210_BERNARD__Mathias… », « ÉQ.1_Danick_Demers_-_horaire_ST-FOY (1).docx »,
+// « Horaire stage SQ - Adam Drouin.docx », « Fiche Mathias Bernard H2027.pdf »… et d'abord les étudiant(e)s déjà dans votre liste.
+const nomDuFichier0 = nomDuFichier;
+const BRUIT_FN = /^(horaires?|stages?|stagiaires?|sq|spvq|spvl|cga|eq|equipe|centrale|st|ste|foy|sainte|saint|hiver|ete|automne|printemps|session|fiche|fiches|evaluation|eval|poste|mrc|copie|copy|final|version|v\d+|h|a|e|tp|techniques?|policieres?|police|annexe|horaire|de|du|des|la|le|les|et|scan|img|image|photo|document|doc|pdf|docx)$/;
+nomDuFichier = function (fn) {
+  let b = String(fn || '').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/^[0-9a-f]{8}-/i, '').replace(/\s*\(\d+\)\s*$/, '').replace(/[–—]/g, '-');
+  const k = ' ' + sig(b.replace(/[_.,]/g, ' ')) + ' ';
+  // 1. un(e) étudiant(e) de votre liste dont le nom figure dans le nom du fichier (dans un ordre ou l'autre)
+  const conn = (S.stu || []).filter(s => { const p = sig(s.prenom || ''), n = sig(s.nomf || s.nom.replace(s.prenom || '', '') || ''); return p && n && (k.includes(' ' + p + ' ' + n + ' ') || k.includes(' ' + n + ' ' + p + ' ')) });
+  if (conn.length === 1) return { prenom: conn[0].prenom, nom: conn[0].nomf || conn[0].nom.replace(conn[0].prenom, '').trim() };
+  // 2. NOM en majuscules suivi du prénom : « BERNARD, Mathias », « BERNARD__Mathias », « BERNARD Mathias »
+  let m = b.replace(/_/g, ' ').match(/(?:^|[\s\-\d])([A-ZÀ-ÖØ-Ý][A-ZÀ-ÖØ-Ý'’-]{1,}(?:\s+[A-ZÀ-ÖØ-Ý][A-ZÀ-ÖØ-Ý'’-]{1,})?)\s*,?\s+([A-ZÀ-ÖØ-Ý][a-zà-öø-ÿ'’]+(?:-[A-ZÀ-ÖØ-Ý]?[a-zà-öø-ÿ'’]+)?)/);
+  if (m && !BRUIT_FN.test(sig(m[1])) && !/^(SQ|SPVQ|SPVL|CGA|TP|MRC|ÉQ|EQ)$/.test(m[1])) { const nom = m[1].toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (x, a, c) => a + c.toUpperCase()); if (estNom(m[2] + ' ' + nom)) return { prenom: m[2], nom } }
+  const r0 = nomDuFichier0(fn); if (r0) return r0;
+  // 3. la plus longue suite de 2–3 mots à majuscule initiale qui ne sont pas des mots du gabarit
+  const mots = b.replace(/[_.,()\[\]]/g, ' ').split(/\s+|\s-\s/).map(w => w.replace(/^-+|-+$/g, '')).filter(Boolean);
+  let best = null;
+  for (let i = 0; i < mots.length; i++) for (let L = 3; L >= 2; L--) {
+    const seg = mots.slice(i, i + L); if (seg.length < L) continue;
+    if (!seg.every(w => /^[A-ZÀ-ÖØ-Ý][a-zà-öø-ÿ'’]+(?:-[A-ZÀ-ÖØ-Ý][a-zà-öø-ÿ'’]+)?$/.test(w) && !BRUIT_FN.test(sig(w)))) continue;
+    if (estNom(seg.join(' ')) && (!best || L > best.length)) best = seg;
+  }
+  if (best) return { prenom: best[0], nom: best.slice(1).join(' ') };
+  return null;
+};
+const analyserFichier18b = analyserFichier;
+analyserFichier = function (rows, fn, D, opt) {
+  const R = analyserFichier18b(rows, fn, D, opt), f = nomDuFichier(fn || '');
+  if (f && R.length) { let t = ''; try { t = ' ' + sig(JSON.stringify(rows)) + ' ' } catch (e) { }
+    R.forEach(x => { if (sig(x.prenom + ' ' + x.nom) === sig(f.prenom + ' ' + f.nom) && !t.includes(' ' + sig(x.nom) + ' ') && !(x.warn || []).some(w => /nom du fichier/.test(w))) x.warn = [...(x.warn || []), 'Nom tiré du nom du fichier (absent du document) : vérifiez l’orthographe'] }) }
+  return R;
+};
+
+// ── Un fichier qui contient des quarts mais aucun nom (ni dans le document ni dans son nom) n'est jamais écarté en silence ──
+const analyserSansNom = analyser;
+analyser = function (rows, fichiers) {
+  const R = analyserSansNom(rows, fichiers);
+  if (!fichiers || !fichiers.length) return R;
+  const D = dico();
+  fichiers.forEach(f => {
+    if (!f.rows || f.rows.variantes || R.some(x => x.src === f.nom)) return;
+    try { if (analyserFichier(f.rows, f.nom, D, {}).some(x => x.prenom || x.nom)) return } catch (e) { return }
+    const sv = nomDuFichier; let L = [];
+    try { nomDuFichier = () => ({ prenom: 'Àcompléter', nom: 'Nomàcompléter' }); L = analyserFichier(f.rows, f.nom, D, {}) } catch (e) { } finally { nomDuFichier = sv }
+    L.filter(x => (x.quarts || []).length).forEach(x => { x.prenom = ''; x.nom = ''; x.on = false; x.src = x.src || f.nom;
+      x.warn = (x.warn || []).filter(w => !/nom du fichier/i.test(w)).concat('Aucun nom d’étudiant(e) dans « ' + f.nom + ' » ni dans le nom du fichier : inscrivez le prénom et le nom ci-dessus, puis cochez la fiche'); R.push(x) });
+  });
+  return R;
+};
+
 }
