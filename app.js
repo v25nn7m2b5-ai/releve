@@ -3217,7 +3217,7 @@ const G_ENS = [
     'Dans l’Horaire, touchez un nom ou une date pour garder la ligne ou la colonne en surbrillance ; les pastilles donnent le nombre de quarts.'] }
 ];
 const G_POL = [
-  { id: 'g-p1', t: 'Le policier : ouvrir le lien', img: '15_pol_liste', mob: true, s: [
+  { id: 'g-p1', t: 'Le policier : ouvrir le lien', img: '15_pol_liste2', mob: true, s: [
     'Le responsable reçoit un lien par courriel et le transmet au policier moniteur. Aucun compte ni mot de passe.',
     'Le policier touche la carte de son stagiaire (photo, quarts prévus, état de la fiche).'] },
   { id: 'g-p2', t: 'Identification (obligatoire)', img: '16_pol_id', mob: true, s: [
@@ -3851,7 +3851,7 @@ function pkErrModal(e) {
 // Bandeau d'activation : seulement dans une session complète (pas déjà connecté par Face ID)
 const waBandeau19 = waBandeau;
 waBandeau = function () {
-  try { const t = JSON.parse(atob((sbJeton19 || '').split('.')[1] || 'e30=')); if (t.aal !== 'aal2') return '' } catch (e) { }
+  try { let b = (sbJeton19 || '').split('.')[1] || 'e30='; b = b.replace(/-/g, '+').replace(/_/g, '/'); b += '='.repeat((4 - b.length % 4) % 4); const t = JSON.parse(atob(b)); if (t.aal !== 'aal2') return '' } catch (e) { }
   return waBandeau19();
 };
 let sbJeton19 = '';
@@ -3973,5 +3973,149 @@ document.addEventListener('click', e => {
   t.querySelectorAll('.hcsel').forEach(x => x.classList.remove('hcsel'));
   if (ui.hcol) t.querySelectorAll('tr').forEach(tr => { const c = tr.children[i]; if (c) c.classList.add('hcsel') });
 });
+
+// ══════════ Fiches reçues : supprimer une fiche (coordination), avec annulation possible pendant 30 jours ══════════
+const SUP20 = { liste: [], nom: '', fiche: null, ref: null };
+async function chargerSupprimees20() {
+  if (S.role !== 'coord') { SUP20.liste = []; return }
+  try { const { data } = await sb.rpc('fiches_supprimees_liste'); SUP20.liste = Array.isArray(data) ? data : [] } catch (e) { SUP20.liste = [] }
+}
+{ const la20 = loadAll; loadAll = async function () { const r = await la20.apply(this, arguments); await chargerSupprimees20(); return r } }
+const ficheModal20 = ficheModal;
+ficheModal = function (ref) {
+  let h = ficheModal20(ref); const f = S.fiches[ref];
+  if (S.role !== 'coord' || !f) return h;
+  const t = ui.tab || 'perf', multi = f.multi && f.parts && f.parts.length > 1;
+  const pi = multi && t.startsWith('p') && t !== 'perf' ? +t.slice(1) : (multi ? -1 : 0);
+  const P = f.parts ? f.parts[pi] : null, fid = (P && P.id) || (!multi ? (f.id || '?') : null);
+  const btn = fid ? `<button class="btn ghost sm supf" data-a="ficsup" data-f="${fid}" data-r="${ref}">Supprimer ${multi ? 'cette fiche' : 'la fiche'}</button>`
+    : (multi ? '<span class="mut" style="font-size:12.5px">Pour supprimer une fiche, ouvrez son onglet « Fiche N ».</span>' : '');
+  const i = h.lastIndexOf('</footer>'); if (i < 0) return h;
+  const j = h.lastIndexOf('<footer>', i);
+  return h.slice(0, j + 8) + h.slice(j + 8, i).replace(/(<button[^>]*data-a="rouvrirf?"[^>]*>[^<]*<\/button>|<span style="margin-right:auto"><\/span>)/, `$1${btn}`) + h.slice(i);
+};
+LIVE.ficsup = async b => {
+  const ref = b.dataset.r, s = stuOf(ref); SUP20.fiche = b.dataset.f;
+  if (!SUP20.fiche || SUP20.fiche === '?' || SUP20.fiche === 'undefined') { const L = await Q(sb.from('fiches').select('id').eq('stagiaire_id', s.id)); if (!L || L.length !== 1) { toast('Ouvrez l’onglet de la fiche à supprimer'); return } SUP20.fiche = L[0].id } SUP20.ref = ref; SUP20.nom = s ? s.nom : '';
+  const f = S.fiches[ref], P = f && f.parts ? f.parts.find(p => p.id === SUP20.fiche) : null;
+  ui.modal = `<div class="mod"><header><h2>Supprimer la fiche reçue ?</h2><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header><div class="bd" style="display:grid;gap:12px;line-height:1.5">
+   <p style="margin:0">La fiche de <b>${esc(SUP20.nom)}</b>${P && P.pol && P.pol.nom ? ` remplie par <b>${esc(P.pol.nom)}</b>` : ''} sera retirée : cotes, commentaires, signature et quarts évalués.</p>
+   <ul style="margin:0;padding-left:20px"><li>L’étudiant(e), son horaire et le lien du poste sont <b>conservés</b> : le policier peut remplir une nouvelle fiche à partir de zéro.</li><li>Vous pourrez <b>annuler</b> la suppression pendant 30 jours (section « Fiches supprimées » de cet onglet).</li></ul>
+   <div class="row" style="gap:8px"><button class="btn sm" data-a="ficdl" data-r="${ref}">Télécharger le PDF d’abord</button></div>
+   <label class="f">Pour confirmer, tapez le nom de l’étudiant(e) : <b>${esc(SUP20.nom)}</b><input class="in" id="supnom" autocomplete="off" placeholder="${esc(SUP20.nom)}"></label></div>
+   <footer><button class="btn" data-a="close">Annuler</button><span class="sp"></span><button class="btn p danger" data-a="ficsupok" id="supok" disabled>Supprimer la fiche</button></footer></div>`;
+  render(); setTimeout(() => document.getElementById('supnom')?.focus(), 50);
+};
+const norm20 = x => String(x || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
+document.addEventListener('input', e => { if (e.target && e.target.id === 'supnom') { const ok = document.getElementById('supok'); if (ok) ok.disabled = norm20(e.target.value) !== norm20(SUP20.nom) } });
+LIVE.ficsupok = async () => {
+  const inp = document.getElementById('supnom'); if (!inp || norm20(inp.value) !== norm20(SUP20.nom)) return;
+  const fid = SUP20.fiche, nom = SUP20.nom;
+  await Q(sb.rpc('supprimer_fiche', { p_fiche: fid }));
+  ui.modal = null; await reload(); render();
+  annulerBar20(fid, nom);
+};
+function annulerBar20(fid, nom) {
+  const z = document.getElementById('toast'); if (!z) return;
+  clearTimeout(ui.toastT);
+  z.innerHTML = `<div class="toast undo20" role="status"><i></i><span>Fiche de ${esc(nom)} supprimée.</span><button class="btn sm" data-a="ficrest" data-f="${fid}">Annuler</button></div>`;
+  ui.toastT = setTimeout(() => { z.innerHTML = '' }, 15000);
+}
+LIVE.ficrest = async b => {
+  const fid = b.dataset.f; b.disabled = true;
+  try { await Q(sb.rpc('restaurer_fiche', { p_fiche: fid })); await reload(); render(); toast('✓ Fiche restaurée') }
+  finally { b.disabled = false }
+};
+const vFic20 = vFic;
+vFic = function () {
+  let h = vFic20();
+  if (S.role !== 'coord' || !SUP20.liste.length) return h;
+  const sec = `<div class="card fade supsec" style="margin-top:16px"><div class="row"><h3>Fiches supprimées</h3><span class="sp"></span><span class="mut" style="font-size:13px">restaurables pendant 30 jours</span></div>
+   <div style="display:grid;margin-top:8px">${SUP20.liste.map(x => { const s = S.stu.find(y => y.id === x.stagiaire_id); const j = Math.max(0, 30 - Math.floor((Date.now() - new Date(x.supprimee_le)) / 864e5));
+     return `<div class="row suprow"><div style="min-width:0;flex:1"><b>${esc(s ? s.nom : 'Étudiant(e) retiré(e)')}</b>${x.policier_nom ? ` <span class="mut">· ${esc(x.policier_nom)}</span>` : ''}<div class="mut" style="font-size:12.5px">Supprimée le ${new Date(x.supprimee_le).toLocaleString('fr-CA', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}${x.supprimee_par ? ' par ' + esc(x.supprimee_par) : ''} · encore ${j} jour${j > 1 ? 's' : ''}</div></div><button class="btn sm" data-a="ficrest" data-f="${x.id}">Restaurer</button></div>` }).join('')}</div></div>`;
+  const k = h.lastIndexOf('</div>'); return k > 0 ? h.slice(0, k) + sec + h.slice(k) : h + sec;
+};
+['ficsupok', 'ficrest'].forEach(k => { const f = LIVE[k]; const g = function () { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r }; g.__verrou = true; LIVE[k] = g });
+
+// ══════════ Policier : la fiche transmise doit être envoyée au responsable de stage avant de quitter ══════════
+const PEND20 = new Set(), ENV20 = new Set(); let ABORT20 = false;
+try { if (navigator.share) { const sh20 = navigator.share.bind(navigator); navigator.share = d => sh20(d).catch(e => { ABORT20 = true; throw e }) } } catch (e) { }
+const aEnvoyer20 = () => S.role === 'pol' && S.polCur && S.pol && S.pol.sent && PEND20.has(S.polCur) && !ENV20.has(S.polCur);
+{ const r20 = render; render = function () {
+  if (S.role === 'pol' && S.polCur && S.pol && !S.pol.sent) PEND20.add(S.polCur);
+  const out = r20.apply(this, arguments);
+  if (aEnvoyer20()) { const b = document.querySelector('[data-a="polenvoi"]'); if (b && !document.querySelector('.envoblig')) b.closest('.row')?.insertAdjacentHTML('beforebegin', '<p class="envoblig"><b>Dernière étape obligatoire :</b> envoyez la fiche au responsable de stage de votre poste.</p>') }
+  return out } }
+{ const ev20 = LIVE.polenvoi; LIVE.polenvoi = async function (b) { const ref = S.polCur; ABORT20 = false; const r = await ev20.apply(this, arguments); if (ref && !ABORT20 && ui.modal && /Envoyer au responsable de stage/.test(ui.modal)) { ENV20.add(ref); render() } return r } }
+{ const pb20 = LIVE.polback; LIVE.polback = function () {
+  if (aEnvoyer20()) {
+    ui.modal = `<div class="mod"><header><h2>Avant de continuer</h2><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header><div class="bd" style="display:grid;gap:10px;line-height:1.5">
+      <p style="margin:0">La fiche est bien transmise au cégep, mais elle <b>n’a pas encore été envoyée au responsable de stage</b> de votre poste.</p>
+      <p style="margin:0">Touchez « Envoyer maintenant » : le PDF est préparé et le courriel du responsable est rempli d’avance.</p></div>
+      <footer><button class="btn ghost sm" data-a="polenvdeja">Je l’ai déjà envoyée</button><span class="sp"></span><button class="btn p" data-a="polenvoi">✉ Envoyer maintenant</button></footer></div>`;
+    render(); return;
+  }
+  return pb20.apply(this, arguments) } }
+LIVE.polenvdeja = () => { if (S.polCur) ENV20.add(S.polCur); ui.modal = null; render(); return LIVE.polback() };
+window.addEventListener('beforeunload', e => { if (aEnvoyer20()) { e.preventDefault(); e.returnValue = '' } });
+
+// ══════════ Face ID : proposé activement (fenêtre) après une connexion complète, une fois par session ══════════
+{ const r21 = render; render = function () {
+  const out = r21.apply(this, arguments);
+  try {
+    if (S.lv && S.lv.scr === 'app' && ['coord', 'ens'].includes(S.role) && !ui.modal && !sessionStorage.getItem('rv_waprop') && waBandeau()) {
+      sessionStorage.setItem('rv_waprop', '1');
+      ui.modal = `<div class="mod"><header><h2>Activer ${esc(waNomBio())} ?</h2><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header><div class="bd" style="display:grid;gap:10px;line-height:1.5">
+        <p style="margin:0"><span class="wai" style="display:inline-grid;vertical-align:middle;margin-right:8px">${waIcone()}</span>Aux prochaines connexions sur <b>cet appareil</b>, un seul geste remplacera le mot de passe <b>et</b> le code à 6 chiffres.</p>
+        <p class="mut" style="margin:0;font-size:13.5px">Votre visage ou votre empreinte ne quittent jamais l’appareil. Le mot de passe et le code restent toujours valides.</p></div>
+        <footer><button class="btn ghost sm" data-a="close">Plus tard</button><span class="sp"></span><button class="btn p" data-a="waonok">Activer ${esc(waNomBio())}</button></footer></div>`;
+      r21.apply(this, arguments);
+    }
+  } catch (e) { }
+  return out } }
+
+// ══════════ Policier → responsable de stage : le courriel contient toujours la fiche (sans résultats chiffrés) ══════════
+// 1) Partout où l'appareil le permet (iPhone, Android, Windows, Mac) : feuille de partage → le PDF est JOINT au courriel.
+// 2) Sinon (ordinateur sans partage) : le PDF est téléchargé et le courriel s'ouvre, prêt à recevoir la pièce jointe.
+LIVE.polenvoi = async b => {
+  const ref = S.polCur, s = stuOf(ref), t = b ? b.textContent : ''; if (b) { b.disabled = true; b.textContent = 'Préparation…' }
+  try {
+    const { data: R, error } = await sb.rpc('pol_responsable', { p_jeton: S.lv.tok });
+    if (error) throw error;
+    const blob = await pdfCopiePol(ref), nom = nomCopiePol(ref);
+    const objet = 'Fiche d’appréciation de stage — ' + s.nom;
+    const signe = `${S.pol.nom || ''}${S.pol.mat ? ' (matricule ' + S.pol.mat + ')' : ''}`;
+    const fichier = new File([blob], nom, { type: 'application/pdf' });
+    let partage = false;
+    try { partage = !!(navigator.canShare && navigator.canShare({ files: [fichier] })) } catch (e) { }
+    if (partage) {
+      const corps = `Bonjour${R.nom ? ' ' + R.nom : ''},\n\nVous trouverez ci-joint la fiche d’appréciation de stage de ${s.nom} (fichier « ${nom} »), que je viens de transmettre au cégep.\n\nMerci,\n${signe}`;
+      try { await navigator.clipboard.writeText(R.courriel || '') } catch (e) { }
+      ui.modal = envoiModal20(R, 'partage', nom); render();
+      ABORT20 = false;
+      try { await navigator.share({ files: [fichier], title: objet, text: corps }) }
+      catch (e) { if (/abort|cancel/i.test(String(e?.name || '') + String(e?.message || ''))) { ui.modal = null; render(); toast('Envoi annulé : la fiche n’a pas été envoyée au responsable'); return } throw e }
+      ENV20.add(ref); ui.modal = envoiModal20(R, 'partage-ok', nom); render(); return;
+    }
+    // Ordinateur sans partage de fichiers : le PDF est téléchargé, puis joint au courriel déjà rédigé
+    const lien = '';
+    telecharger(blob, nom);
+    const corps = `Bonjour${R.nom ? ' ' + R.nom : ''},\n\nVoici la fiche d’appréciation de stage de ${s.nom}, que je viens de transmettre au cégep.\n\nFichier joint : « ${nom} »\n\nMerci,\n${signe}`;
+    if (R.courriel) location.href = 'mailto:' + encodeURIComponent(R.courriel) + '?subject=' + encodeURIComponent(objet) + '&body=' + encodeURIComponent(corps);
+    ENV20.add(ref); ui.modal = envoiModal20(R, 'courriel', nom, lien); render();
+  } catch (e) { if (!/abort|cancel/i.test(String(e?.message || e))) { console.error(e); toast('Envoi impossible : ' + frErr(e.message || String(e))) } }
+  finally { if (b) { b.disabled = false; b.textContent = t } }
+};
+{ const f = LIVE.polenvoi; const g = function () { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r }; g.__verrou = true; LIVE.polenvoi = g }
+function envoiModal20(R, mode, nom, lien) {
+  const adr = R.courriel ? `<b>${esc(R.courriel)}</b>${R.nom ? ' (' + esc(R.nom) + ')' : ''}` : '<b>aucune adresse inscrite</b> : demandez-la à la coordination du cégep';
+  const txt = mode === 'partage' ? '<p style="margin:0">Dans la fenêtre de partage, choisissez <b>Mail</b> ou <b>Outlook</b> : la fiche PDF est <b>déjà jointe</b>. L’adresse du responsable a été copiée : collez-la dans « À ».</p>'
+    : mode === 'partage-ok' ? '<p style="margin:0">✓ La fiche PDF a été remise à votre application de courriel, <b>en fichier joint</b>. Vérifiez que le courriel est bien parti.</p>'
+    : `<p style="margin:0">1. La fiche <b>${esc(nom || '')}</b> vient d’être téléchargée.<br>2. Votre courriel s’est ouvert, déjà adressé au responsable : <b>glissez-y le fichier PDF</b> (dossier Téléchargements), puis envoyez.</p>${lien ? '<p class="mut" style="margin:0;font-size:13px">Par sécurité, le courriel contient aussi un lien vers la même fiche (valide 30 jours).</p>' : ''}`;
+  return `<div class="mod"><header><h2>Envoyer au responsable de stage</h2><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header><div class="bd" style="display:grid;gap:10px">
+  <p style="margin:0">Responsable : ${adr}</p>${txt}
+  <p class="mut" style="margin:0;font-size:12.5px">La fiche envoyée ne contient aucun résultat chiffré : seulement vos cotes, vos commentaires et votre signature.</p>
+  </div><footer>${R.courriel ? `<button class="btn" data-a="copiemail" data-m="${esc(R.courriel)}">Copier l’adresse</button>` : ''}<span class="sp"></span><button class="btn p" data-a="close">Fermer</button></footer></div>`;
+}
 
 }
