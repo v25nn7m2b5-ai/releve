@@ -2923,7 +2923,7 @@ Object.assign(LIVE, {
   phdelallok: async () => { await Q(sb.from('photos').delete().eq('etab_id', DB.etab.id)); V3.photos = {}; ui.modal = null; toast('Toutes les photos ont été retirées'); render() }
 });
 const vEtu13 = vEtu;
-vEtu = function () { const h = vEtu13(); return S.role === 'coord' ? h.replace(/(<h1>Liste des étudiant\(e\)s<\/h1>[\s\S]*?<\/div>)/, `$1<button class="btn" data-a="photos" style="margin-left:auto"><span class="phico" aria-hidden="true">📷</span> Photos</button>`) : h };
+vEtu = function () { const h = vEtu13(); return S.role === 'coord' ? h.replace(/(<h1>Liste des étudiant\(e\)s<\/h1>[\s\S]*?<\/div>)/, `$1<button class="btn" data-a="photos" style="margin-left:auto"><span class="phico" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5A1.5 1.5 0 0 1 5 7h2.2l1.4-2h6.8l1.4 2H19a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/><circle cx="12" cy="12.8" r="3.4"/><circle cx="17.2" cy="9.9" r=".6" fill="currentColor" stroke="none"/></svg></span>Photos</button>`) : h };
 
 // ── Mot de passe oublié : demande envoyée à la coordination ──
 const DEM_HTML = `<div class="demb"><b>Pas encore de code ?</b> Inscrivez votre courriel ci-dessus, puis envoyez une demande : la coordination recevra une notification et vous transmettra un code par courriel.<button type="button" class="btn sm" data-a="demmdp" style="margin-top:8px">Envoyer une demande à la coordination</button></div>`;
