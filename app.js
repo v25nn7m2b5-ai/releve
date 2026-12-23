@@ -1434,7 +1434,7 @@ function analyserFichier(rows, fn, D, opt = {}) {
     // étiquette « Libellé : valeur »
     // « Nom et prénom du stagiaire | Meynckens, Ashley » (sans deux-points, souvent lu par OCR)
     const mn = tout.match(/^(.*?)\bnom (?:et prenom )?(?:du|de la|de l) (?:stagiaire|etudiant e?|etudiante)\b/);
-    if (mn && mn[1].length < 12) { labelNom = true; nouveau(); const brut = cells.join(' | ').replace(/^.*?stagiaire|^.*?[ée]tudiant\(?e?\)?/i, ''); const nm = nomV(brut.replace(/^[\s|:)0-9D]+/, '')); if (nm) cur.noms.push(nm); return }
+    if (mn && mn[1].length < 12) { labelNom = true; nouveau(); const brut = cells.join(' | ').replace(/^.*?stagiaire|^.*?[ée]tudiant\(?e?\)?/i, ''); const nm = nomV(brut.replace(/^(?:[\s|:)0-9]|DA\b)+/, '')); if (nm) cur.noms.push(nm); return }
     if (cells[0].startsWith('§FEUILLE§')) { H = null; cur = null; return }
     if (!labelNom && /^(equipe|groupe|releve)\s*\d+\b/.test(low[0]) && !lireDate(cells.join(' '))) { nouveau(); return }
     // Rôles et rubriques sans deux-points : jamais un stagiaire
@@ -3420,6 +3420,7 @@ const lireFichier18 = lireFichier;
 lireFichier = async function (f, prog) {
   IMP.nomsCibles = [];
   if (/\.(doc|rtf)$/i.test(f.name)) return lireDocAncien(f);
+  if (/\.docx$/i.test(f.name)) { try { const r = await lireDocx(f); if (r && r.length) return r } catch (e) { console.warn('lecteur docx interne', e) } }
   const out = await lireFichier18(f, prog);
   if (out && out.variantes && IMP.nomsCibles.length) out.nomsCibles = IMP.nomsCibles.slice();
   return out;
@@ -3433,7 +3434,7 @@ function svcEcrit(f, D) {
   return best && best.nom;
 }
 analyserVariantes = function (f, D) {
-  const R = analyserVariantes19(f, D), s = svcEcrit(f, D);
+  const R = analyserVariantes19(f, D); let s = svcEcrit(f, D); if (!s) { try { if (estSPVQ(JSON.stringify(f.rows.variantes))) s = 'Service de police de la Ville de Québec' } catch (e) { } }
   if (s) R.forEach(x => { if (x.svc !== s) { if (x.svc) x.warn = [...(x.warn || []), 'Service corrigé selon le formulaire : ' + s]; if (x.svc) x.poste = null; x.svc = s } });
   return R;
 };
@@ -3598,5 +3599,49 @@ impModal = function () {
   if (nv.length) h = h.replace('<details class="impver">', `<div class="impsum warn">＋ <b>${nv.map(esc).join(', ')}</b> ${nv.length > 1 ? 'ne sont pas' : 'n’est pas'} dans vos services : ${nv.length > 1 ? 'ils seront ajoutés' : 'il sera ajouté'} à la liste au placement. Si c’est une erreur de lecture, changez le service de l’étudiant(e) ci-dessous.</div><details class="impver">`);
   return h;
 };
+
+// ── Formulaires du SPVQ : le nom du service n'est que dans le logo (image). On le reconnaît à ses repères écrits ──
+const SPVQ = 'Service de police de la Ville de Québec';
+function estSPVQ(t) {
+  t = ' ' + sig(t) + ' ';
+  if (/ spvq | service de police de la ville de quebec /.test(t)) return true;
+  const qc = / quebec quebec /.test(t), rep = [/ arrondissements? de (la cite|sainte foy|charlesbourg|beauport|les rivieres|la haute saint charles)/, / centre de vigie et de soutien operationnel /, / cvso /, / boulevard louis xiv /, / module formation et emploi de la force /].filter(r => r.test(t)).length;
+  return (qc && rep >= 1) || rep >= 2;
+}
+const analyserFichier18 = analyserFichier;
+analyserFichier = function (rows, fn, D, opt) {
+  const R = analyserFichier18(rows, fn, D, opt);
+  let t = ''; try { t = JSON.stringify(rows) } catch (e) { }
+  if (estSPVQ(t)) R.forEach(x => { if (x.svc !== SPVQ) { if (x.svc) x.warn = [...(x.warn || []), 'Service corrigé : formulaire du SPVQ (« ' + x.svc + ' » lu par erreur)']; x.svc = SPVQ; x.poste = null; x.posteBrut = '' } });
+  return R;
+};
+
+// ── Lecteur .docx intégré : tableaux, paragraphes ET zones de texte (les formulaires SPVQ sont entièrement dans une zone de texte) ──
+async function lireDocx(f) {
+  const Z = await lib('zip'), z = await Z.loadAsync(await f.arrayBuffer()), rows = [];
+  const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const xml = async n => { const e = z.file(n); return e ? new DOMParser().parseFromString(await e.async('string'), 'application/xml') : null };
+  const texte = el => { const o = []; const go = n => { for (const c of n.childNodes) { if (c.nodeType !== 1) continue; const l = c.localName;
+    if (l === 'Fallback' || l === 'instrText' || l === 'delText') continue;
+    if (l === 't') o.push(c.textContent); else if (l === 'tab' || l === 'br' || l === 'cr') o.push(' '); else { go(c); if (l === 'p' || l === 'tc') o.push(' ') } } }; go(el); return o.join('').replace(/\s+/g, ' ').trim() };
+  const bloc = n => { for (const c of n.childNodes) { if (c.nodeType !== 1) continue; const l = c.localName;
+    if (l === 'Fallback') continue;
+    if (l === 'tbl') { for (const tr of c.childNodes) { if (tr.nodeType !== 1 || tr.localName !== 'tr') continue; const cells = [...tr.childNodes].filter(x => x.nodeType === 1 && x.localName === 'tc');
+        // une cellule qui contient un tableau imbriqué : on garde ses lignes à part
+        const imb = cells.some(tc => [...tc.getElementsByTagNameNS(W, 'tbl')].length);
+        if (imb) cells.forEach(tc => bloc(tc)); else { const r = cells.map(texte); if (r.some(Boolean)) rows.push(r) } } continue }
+    if (l === 'p') { const tb = [...c.getElementsByTagNameNS(W, 'txbxContent')].filter(x => !x.closest || !x.closest('Fallback'));
+      // texte du paragraphe hors zones de texte
+      const cl = c.cloneNode(true); [...cl.getElementsByTagNameNS(W, 'txbxContent')].forEach(x => x.parentNode.removeChild(x));
+      [...cl.getElementsByTagName('*')].filter(x => x.localName === 'Fallback').forEach(x => x.parentNode && x.parentNode.removeChild(x));
+      const t = texte(cl); if (t) rows.push(cut(t));
+      const vus = new Set(); tb.forEach(x => { let a = x.parentNode, dans = false; while (a) { if (a.localName === 'Fallback') { dans = true; break } a = a.parentNode } if (!dans && !vus.has(x)) { vus.add(x); bloc(x) } });
+      continue }
+    bloc(c) } };
+  const doc = await xml('word/document.xml'); if (!doc) throw new Error('docx sans document');
+  bloc(doc.documentElement);
+  for (const n of Object.keys(z.files).filter(n => /^word\/(header|footer)\d*\.xml$/.test(n))) { const d = await xml(n); if (d) { const t = texte(d.documentElement); if (t) rows.push([t]) } }
+  return rows;
+}
 
 }
