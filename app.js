@@ -3222,9 +3222,14 @@ async function pdfCopiePol(ref) {
   PDFX.coupes = [];
   return pdfDe(paginer(c, 'Copie du policier · ' + stuOf(ref).nom), 'Copie du policier – ' + stuOf(ref).nom);
 }
+function nomCopiePol(ref) {
+  const s = stuOf(ref), sig = String(s.ref || '').split('-')[0] || S.params.prefix || '', ses = sessionCourante(), an = (ses.match(/20\d\d/) || [''])[0];
+  const L = /hiver/.test(ses) ? 'H' : /automne/.test(ses) ? 'A' : 'É';
+  return propre(`${sig} ${L}-${an} ${s.nom}`) + '.pdf';
+}
 LIVE.polpdf = async b => {
   const r = S.polCur, t = b.textContent; b.disabled = true; b.textContent = 'Préparation du PDF…';
-  try { telecharger(await pdfCopiePol(r), propre('Copie policier – ' + stuOf(r).nom) + '.pdf'); toast('Copie PDF téléchargée') }
+  try { telecharger(await pdfCopiePol(r), nomCopiePol(r)); toast('Copie PDF téléchargée : ' + nomCopiePol(r)) }
   catch (e) { console.error(e); toast('PDF impossible : ' + frErr(e.message || String(e))) }
   finally { b.disabled = false; b.textContent = t }
 };
