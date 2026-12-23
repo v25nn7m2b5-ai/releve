@@ -3899,4 +3899,42 @@ function envoiModal(R, mobile, nom) {
 LIVE.copiemail = b => { try { navigator.clipboard.writeText(b.dataset.m).then(() => toast('Adresse copiée')) } catch (e) { } };
 { const f = LIVE.polenvoi; const g = function () { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r }; g.__verrou = true; LIVE.polenvoi = g }
 
+// ══════════ Session : se déconnecter ne touche que CET appareil ; session perdue → retour clair à la connexion ══════════
+// Avant : signOut() de Supabase fermait les sessions de TOUS les appareils (portable, iPhone…). Une déconnexion
+// (ou la déconnexion automatique après 30 min) sur un appareil coupait les autres, qui affichaient ensuite
+// « action non permise… » à chaque actualisation.
+{ const so20 = sb.auth.signOut.bind(sb.auth); sb.auth.signOut = o => so20({ scope: 'local', ...(o || {}) }) }
+let finEnCours20 = false;
+async function finSession20() {
+  if (finEnCours20) return; finEnCours20 = true;
+  try { await sb.auth.signOut() } catch (e) { }
+  try { sessionStorage.removeItem('rv_tok'); sessionStorage.setItem('rv_fin', '1') } catch (e) { }
+  location.reload();
+}
+async function sessionPerdue20(error, status) {
+  if (finEnCours20) return true;
+  if (S.role === 'pol' || !S.lv || S.lv.scr !== 'app') return false;
+  const m = String(error?.message || '') + ' ' + String(error?.code || '');
+  if (!(status === 401 || /JWT|PGRST30\d|42501|permission denied|session/i.test(m))) return false;
+  try { const { data, error: e2 } = await sb.auth.getUser(); if (!e2 && data && data.user) return false } catch (e) { }
+  finSession20(); return true;
+}
+Q = async function (p, quiet) {
+  const r = await p, data = r && r.data, error = r && r.error;
+  if (error) {
+    let perdue = false; try { perdue = await sessionPerdue20(error, r.status) } catch (e) { }
+    if (!perdue && !quiet) toast('Erreur : ' + frErr(error.message));
+    throw error;
+  }
+  return data;
+};
+// Déconnexion volontaire : pas de message « session terminée »
+{ const out20 = LIVE.lvout; LIVE.lvout = function () { finEnCours20 = true; return out20.apply(this, arguments) } }
+// Message affiché à l'écran de connexion après une session perdue
+const render20 = render;
+render = function () {
+  try { if (S.lv && S.lv.scr === 'login' && sessionStorage.getItem('rv_fin')) { sessionStorage.removeItem('rv_fin'); S.lv.msg = 'Votre session a pris fin (déconnexion sur un autre appareil, ou session expirée). Reconnectez-vous pour continuer.' } } catch (e) { }
+  return render20.apply(this, arguments);
+};
+
 }
