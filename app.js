@@ -4189,4 +4189,22 @@ const SIL20 = sz => `<svg class="sil20" viewBox="0 0 64 64" width="${sz}" height
   return h.replace('<div class="pd-hi">', SIL20(84) + '<div class="pd-hi">');
 } }
 
+// ══════════ Liste des étudiant(e)s : « Complet » tant qu'aucun lien actif ne permet au policier de remplir la fiche ══════════
+function lienActif20(s) {
+  const now = Date.now(), sid = DB.svc && DB.svc[s.svc], pid = s.poste && DB.poste && DB.poste[s.poste] ? DB.poste[s.poste].id : null;
+  return (DB.liens || []).some(l => !l.revoque_le && Date.parse(l.expire_le) > now && l.service_id === sid && ((l.poste_id || null) === pid || (!l.poste_id && s.svc !== 'SQ')));
+}
+{ const ve20 = vEtu; vEtu = function () {
+  const h = ve20.apply(this, arguments);
+  if (S.role !== 'coord') return h;
+  return h.split('<tr ').map((ch, i) => {
+    if (!i) return ch;
+    const m = ch.match(/data-sel="([^"]+)"/); if (!m || m[1] === 'all') return ch;
+    const s = stuOf(m[1]); if (!s) return ch;
+    return ch.replace('<span class="pill" title="Service, poste et superviseur(e) assignés">Prêt · fiche à venir</span>',
+      lienActif20(s) ? '<span class="pill" title="Un lien actif permet au policier de remplir la fiche">Lien envoyé · fiche à venir</span>'
+                     : '<span class="pill ok" title="Toutes les informations requises sont présentes. Aucun lien actif : créez-le dans « Envois aux services ».">Complet</span>');
+  }).join('<tr ');
+} }
+
 }
