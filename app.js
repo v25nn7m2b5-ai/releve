@@ -3122,8 +3122,15 @@ LIVE.waonok = async () => {
     if (error) throw error;
     try { localStorage.setItem(waCle(), 'oui') } catch (e) { }
     toast('✓ ' + waNomBio() + ' activé : à la prochaine connexion, un seul geste suffira'); render();
-  } catch (e) { console.warn(e); toast(waErr(e)) }
+  } catch (e) { console.warn(e); waErrModal(e) }
 };
+function waErrModal(e) {
+  const brut = [e?.name, e?.code, e?.status, e?.message].filter(Boolean).join(' · ') || String(e);
+  ui.modal = `<div class="mod"><header><h2>${esc(waNomBio())} n’a pas pu être activé</h2></header><div class="bd"><p>${esc(waErr(e).replace(/ \(détail.*$/, ''))}</p>
+  <p class="mut" style="font-size:13px;margin-top:12px">Détail technique (à transmettre au besoin) :</p><pre id="waerr" style="white-space:pre-wrap;word-break:break-word;background:#f6f3ea;border-radius:10px;padding:10px;font-size:12.5px">${esc(brut)}</pre></div>
+  <footer><button class="btn" data-a="wacopie">Copier le détail</button><span class="sp"></span><button class="btn p" data-a="close">Fermer</button></footer></div>`; render();
+}
+LIVE.wacopie = () => { const t = document.getElementById('waerr')?.textContent || ''; try { navigator.clipboard.writeText(t).then(() => toast('Détail copié')) } catch (e) { } };
 ['wauth', 'waon', 'waonok', 'walater'].forEach(k => { const f = LIVE[k]; const g = function () { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r }; g.__verrou = true; LIVE[k] = g });
 
 // ══════════ Guide d'utilisation illustré (mis à jour à chaque version) ══════════
