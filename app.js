@@ -3343,4 +3343,156 @@ render = function () {
   m.querySelectorAll('.empty').forEach(e => { if (!e.querySelector('.emptyic')) e.insertAdjacentHTML('afterbegin', `<span class="emptyic" aria-hidden="true"><svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5 9 10.5v11c0 10 6.4 18.4 15 21.5 8.6-3.1 15-11.5 15-21.5v-11z"/><path d="m17.5 24 4.5 4.5 8.5-9"/></svg></span>`) });
 };
 
+// ══════════ Import : lecture ciblée du nom (photos / PDF numérisés) + anciens fichiers Word (.doc) ══════════
+
+// ── 1. Nom ciblé : on repère « … du stagiaire », on découpe la case du nom, on l'agrandit et on la relit seule ──
+const grisA18 = grisA;
+grisA = function (src, W) { const c = grisA18.apply(this, arguments); if (W === 2200) { IMP.srcOCR = src; IMP.c1 = c; c.__p1 = true } return c };
+const ocrTravailleur18 = ocrTravailleur;
+ocrTravailleur = async function () {
+  const w = await ocrTravailleur18();
+  if (w && !w.__rv18) { const r0 = w.recognize.bind(w); w.recognize = async (img, o, out) => { const res = await r0(img, o, out); if (img && img.__p1 && res && res.data) IMP.tsv1 = res.data.tsv || ''; return res }; w.__rv18 = true }
+  return w;
+};
+function nomDeLigne(t) {
+  t = String(t || '').split(/[|\[\]{}]/)[0].replace(/[’`]/g, "'").replace(/[^A-Za-zÀ-ÖØ-öø-ÿ'\-, ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const m = t.match(/^([A-ZÀ-ÖØ-Ý][A-Za-zÀ-ÖØ-öø-ÿ'\-]+(?: [A-ZÀ-ÖØ-Ý][A-Za-zÀ-ÖØ-öø-ÿ'\-]+)?)\s*,\s*([A-ZÀ-ÖØ-Ý][a-zà-öø-ÿ'A-ZÀ-ÖØ-Ý]+(?:-[A-ZÀ-ÖØ-Ý][a-zà-öø-ÿ']+)?)/);
+  if (!m || m[1].length < 2 || m[2].length < 2) return null;
+  const cap = s => s.split(/([ \-'])/).map(p => /^[A-Za-zÀ-ÿ]/.test(p) ? p[0].toUpperCase() + p.slice(1).toLowerCase() : p).join('');
+  return { nom: cap(m[1]), prenom: cap(m[2]) };
+}
+function etirer(cv, seuil) {
+  const x = cv.getContext('2d', { willReadFrequently: true }), im = x.getImageData(0, 0, cv.width, cv.height), d = im.data; let lo = 255, hi = 0;
+  for (let i = 0; i < d.length; i += 4) { const g = (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000; d[i] = g; if (g < lo) lo = g; if (g > hi) hi = g }
+  const k = 255 / Math.max(1, hi - lo);
+  for (let i = 0; i < d.length; i += 4) { let g = (d[i] - lo) * k; if (seuil) g = g > seuil ? 255 : 0; d[i] = d[i + 1] = d[i + 2] = g }
+  x.putImageData(im, 0, 0); return cv;
+}
+async function nomCible() {
+  const src = IMP.srcOCR, c1 = IMP.c1, tsv = IMP.tsv1; IMP.tsv1 = ''; if (!src || !c1 || !tsv) return null;
+  const L = tsv.split('\n').map(l => l.split('\t')).filter(r => r.length >= 12 && r[11]);
+  const lab = L.find(r => /stagia/i.test(r[11])); if (!lab) return null;
+  const s = c1.width / src.width, [lx, ty, lw, lh] = [6, 7, 8, 9].map(i => +lab[i] / s);
+  const x0 = Math.round(lx + lw + lh * 0.6), x1 = Math.round(src.width * 0.97), y0 = Math.round(Math.max(0, ty - lh * 0.9)), y1 = Math.round(Math.min(src.height, ty + lh * 2));
+  if (x1 - x0 < 40 || y1 - y0 < 8) return null;
+  const k = 42 / lh, w = await ocrTravailleur(), lus = [];
+  for (const seuil of [0, 150]) {
+    const cv = document.createElement('canvas'); cv.width = Math.round((x1 - x0) * k); cv.height = Math.round((y1 - y0) * k);
+    const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, x0, y0, x1 - x0, y1 - y0, 0, 0, cv.width, cv.height); etirer(cv, seuil);
+    try { const { data } = await w.recognize(cv); const n = nomDeLigne(data.text); if (n) lus.push(n) } catch (e) { }
+  }
+  if (!lus.length) return null;
+  const cle = n => sig(n.prenom + ' ' + n.nom), cpt = {}; lus.forEach(n => cpt[cle(n)] = (cpt[cle(n)] || 0) + 1);
+  return lus.sort((a, b) => cpt[cle(b)] - cpt[cle(a)])[0];
+}
+const ocrVariantes18 = ocrVariantes;
+ocrVariantes = async function (src, prog) {
+  IMP.srcOCR = null; IMP.c1 = null; IMP.tsv1 = '';
+  const out = await ocrVariantes18(src, prog);
+  try { const n = await nomCible(); if (n) (IMP.nomsCibles ||= []).push(n) } catch (e) { console.warn(e) }
+  return out;
+};
+const lireFichier18 = lireFichier;
+lireFichier = async function (f, prog) {
+  IMP.nomsCibles = [];
+  if (/\.(doc|rtf)$/i.test(f.name)) return lireDocAncien(f);
+  const out = await lireFichier18(f, prog);
+  if (out && out.variantes && IMP.nomsCibles.length) out.nomsCibles = IMP.nomsCibles.slice();
+  return out;
+};
+const analyserVariantes18 = analyserVariantes;
+analyserVariantes = function (f, D) {
+  const N = f.rows && f.rows.nomsCibles;
+  if (!N || N.length !== 1) return analyserVariantes18(f, D);
+  const sauve = nomDuFichier; nomDuFichier = () => ({ prenom: N[0].prenom, nom: N[0].nom });
+  try {
+    const R = analyserVariantes18(f, D);
+    R.forEach(x => { if (sig(x.prenom + ' ' + x.nom) === sig(N[0].prenom + ' ' + N[0].nom)) x.warn = (x.warn || []).filter(w => !/Nom tiré du nom du fichier|Nom lu une seule fois/.test(w)) });
+    // un seul stagiaire par formulaire : on écarte les « noms » parasites lus ailleurs sur la page
+    const bon = R.filter(x => sig(x.prenom + ' ' + x.nom) === sig(N[0].prenom + ' ' + N[0].nom));
+    if (bon.length) { const garde = bon; garde.verif = R.verif; return garde }
+    return R;
+  } finally { nomDuFichier = sauve }
+};
+
+// ── 2. Anciens fichiers Word (.doc, Word 97-2003) et RTF, lus dans le navigateur ──
+async function lireDocAncien(f) {
+  const buf = new Uint8Array(await f.arrayBuffer());
+  const debut = new TextDecoder('latin1').decode(buf.slice(0, 64));
+  if (/^\{\\rtf/.test(debut)) return rtfEnLignes(new TextDecoder('latin1').decode(buf));
+  if (/<html|<table/i.test(new TextDecoder('latin1').decode(buf.slice(0, 2000)))) { // .doc enregistré en HTML
+    const d = new DOMParser().parseFromString(new TextDecoder('utf-8').decode(buf), 'text/html'), rows = [];
+    d.querySelectorAll('tr').forEach(tr => rows.push([...tr.children].map(td => td.textContent.replace(/\s+/g, ' ').trim())));
+    d.body.innerText.split(/\n/).forEach(l => { if (l.trim() && !rows.some(r => r.join(' ').includes(l.trim()))) rows.push([l.trim()]) });
+    return rows;
+  }
+  const texte = docTexte(buf);
+  if (!texte) throw new Error('aucun texte lisible dans ce .doc (enregistrez-le en .docx)');
+  return docEnLignes(texte);
+}
+function cfbLire(u8) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  if (dv.getUint32(0, true) !== 0xE011CFD0) throw new Error('fichier .doc illisible (enregistrez-le en .docx)');
+  const ss = 1 << dv.getUint16(0x1E, true), mss = 1 << dv.getUint16(0x20, true), nFat = dv.getUint32(0x2C, true), dir0 = dv.getUint32(0x30, true), cut = dv.getUint32(0x38, true), mf0 = dv.getUint32(0x3C, true);
+  let difat = []; for (let i = 0; i < 109; i++) difat.push(dv.getUint32(0x4C + i * 4, true));
+  let ds = dv.getUint32(0x44, true), nd = dv.getUint32(0x48, true);
+  const off = s => (s + 1) * ss;
+  while (nd-- > 0 && ds < 0xFFFFFFFA) { for (let i = 0; i < ss / 4 - 1; i++) difat.push(dv.getUint32(off(ds) + i * 4, true)); ds = dv.getUint32(off(ds) + ss - 4, true) }
+  difat = difat.slice(0, nFat).filter(s => s < 0xFFFFFFFA);
+  const fat = []; difat.forEach(s => { for (let i = 0; i < ss / 4; i++) fat.push(dv.getUint32(off(s) + i * 4, true)) });
+  const chaine = s => { const r = []; let n = 0; while (s < 0xFFFFFFFA && n++ < 1e6) { r.push(s); s = fat[s] } return r };
+  const lireCh = (s, taille) => { const out = new Uint8Array(chaine(s).length * ss); chaine(s).forEach((x, i) => out.set(u8.subarray(off(x), off(x) + ss), i * ss)); return taille == null ? out : out.subarray(0, taille) };
+  const dir = lireCh(dir0), dd = new DataView(dir.buffer), ents = [];
+  for (let o = 0; o + 128 <= dir.length; o += 128) { const nl = dd.getUint16(o + 0x40, true); if (!nl) continue; ents.push({ nom: new TextDecoder('utf-16le').decode(dir.subarray(o, o + nl - 2)), type: dir[o + 0x42], s: dd.getUint32(o + 0x74, true), t: dd.getUint32(o + 0x78, true) }) }
+  const root = ents.find(e => e.type === 5), mini = root ? lireCh(root.s, root.t) : new Uint8Array(0);
+  const mfat = []; if (mf0 < 0xFFFFFFFA) { const m = lireCh(mf0), mv = new DataView(m.buffer); for (let i = 0; i < m.length / 4; i++) mfat.push(mv.getUint32(i * 4, true)) }
+  return { get(nom) {
+    const e = ents.find(x => x.nom === nom && x.type === 2); if (!e) return null;
+    if (e.t >= cut) return lireCh(e.s, e.t).slice();
+    const out = new Uint8Array(e.t); let s = e.s, i = 0; while (s < 0xFFFFFFFA && i < e.t) { const n = Math.min(mss, e.t - i); out.set(mini.subarray(s * mss, s * mss + n), i); i += n; s = mfat[s] } return out;
+  } };
+}
+function docTexte(buf) {
+  const C = cfbLire(buf), wd = C.get('WordDocument'); if (!wd) throw new Error('fichier .doc illisible (enregistrez-le en .docx)');
+  const dv = new DataView(wd.buffer, wd.byteOffset, wd.byteLength); if (dv.getUint16(0, true) !== 0xA5EC) throw new Error('fichier .doc illisible');
+  const flags = dv.getUint16(0x0A, true), tbl = C.get((flags & 0x0200) ? '1Table' : '0Table'); if (!tbl) throw new Error('fichier .doc illisible');
+  const fcClx = dv.getUint32(0x01A2, true), lcbClx = dv.getUint32(0x01A6, true), tv = new DataView(tbl.buffer, tbl.byteOffset, tbl.byteLength);
+  let p = fcClx, texte = ''; const fin = fcClx + lcbClx;
+  while (p < fin) {
+    const t = tbl[p];
+    if (t === 0x01) { p += 3 + tv.getUint16(p + 1, true); continue }
+    if (t !== 0x02) break;
+    const lcb = tv.getUint32(p + 1, true), base = p + 5, n = (lcb - 4) / 12;
+    for (let i = 0; i < n; i++) {
+      const cp0 = tv.getUint32(base + i * 4, true), cp1 = tv.getUint32(base + (i + 1) * 4, true), pcd = base + (n + 1) * 4 + i * 8, fc = tv.getUint32(pcd + 2, true), nb = cp1 - cp0;
+      if (fc & 0x40000000) { const o = (fc & 0x3FFFFFFF) / 2; texte += new TextDecoder('windows-1252').decode(wd.subarray(o, o + nb)) }
+      else texte += new TextDecoder('utf-16le').decode(wd.subarray(fc, fc + nb * 2));
+    }
+    break;
+  }
+  return texte;
+}
+function docEnLignes(t) {
+  // champs Word : on garde le résultat affiché (entre \x14 et \x15), on retire le code (entre \x13 et \x14)
+  t = t.replace(/\x13[^\x13\x14\x15]*\x14([^\x15]*)\x15/g, '$1').replace(/\x13[^\x15]*\x15/g, '').replace(/[\x01\x08]/g, '').replace(/\x0b|\x0c/g, '\r');
+  const rows = []; let cel = '', ligne = [], prec = '';
+  for (const ch of t) {
+    if (ch === '\x07') { if (prec === '\x07' && cel === '') { if (ligne.length) rows.push(ligne); ligne = [] } else { ligne.push(cel.replace(/\s+/g, ' ').trim()); cel = '' } }
+    else if (ch === '\r') { if (ligne.length || /\S/.test(cel)) cel += ' '; else { if (cel.trim()) rows.push([cel.trim()]); cel = '' } }
+    else cel += ch;
+    prec = ch;
+  }
+  if (ligne.length) rows.push(ligne); if (cel.trim()) rows.push([cel.replace(/\s+/g, ' ').trim()]);
+  return rows.map(r => r.filter((c, i) => c !== '' || i < r.length - 1)).filter(r => r.some(c => c));
+}
+function rtfEnLignes(s) {
+  s = s.replace(/\\'([0-9a-f]{2})/gi, (m, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\u(-?\d+)\??/g, (m, n) => String.fromCharCode((+n + 65536) % 65536));
+  s = s.replace(/\{\\\*[^{}]*\}/g, '').replace(/\{\\(fonttbl|colortbl|stylesheet|info)[\s\S]*?\}\s*\}/g, '');
+  s = s.replace(/\\cell\b/g, '\x07').replace(/\\row\b/g, '\x07\x07').replace(/\\(par|line)\b/g, '\r').replace(/\\tab\b/g, ' ').replace(/\\[a-z]+-?\d* ?/gi, '').replace(/[{}]/g, '');
+  return docEnLignes(s.replace(/\x07\x07/g, '\x07\x07'));
+}
+document.addEventListener('focusin', e => { if (e.target && e.target.id === 'impfile' && !/\.doc[,\s]/.test(e.target.accept + ',')) e.target.accept = e.target.accept.replace('.docx', '.docx,.doc,.rtf') });
+const impModal18 = impModal;
+impModal = function () { return impModal18().replace('accept=".xlsx,.xlsm,.xls,.ods,.csv,.docx,', 'accept=".xlsx,.xlsm,.xls,.ods,.csv,.docx,.doc,.rtf,').replace('Excel · CSV · Word (.docx) · PDF', 'Excel · CSV · Word (.docx et .doc) · PDF') };
+
 }
