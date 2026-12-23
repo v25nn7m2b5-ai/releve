@@ -1023,7 +1023,7 @@ vHor = function () {
   return `<div class="vh fade"><div><h1>Horaire</h1><p>Jour 7 h–19 h · Soir 15 h–0 h · Nuit 19 h–4 h · CGA (jamais proposé au moniteur). ${coord ? 'Touchez une case pour ajouter, modifier ou retirer un quart (une confirmation est demandée).' : ''}</p></div></div>
  ${coord ? `<div class="card fade" style="margin-bottom:16px"><div class="row"><label class="f" style="width:170px">Du<input class="in" type="date" id="hdeb" value="${a}"></label><label class="f" style="width:170px">Au<input class="in" type="date" id="hfin" value="${z}"></label><button class="btn sm" data-a="hrange" style="align-self:flex-end">Appliquer</button><span class="sp"></span><button class="btn sm" data-a="hall" style="align-self:flex-end">${all ? 'Fins de semaine seulement' : 'Afficher tous les jours'}</button></div><p class="mut" style="font-size:13px;margin:10px 0 0">Les horaires se remplissent seuls avec « ✨ Importer » dans Étudiant(e)s.</p></div>` : ''}
  <div class="card fade"><div class="scroll"><table class="hg"><thead><tr><th></th>${cols.map(d => `<th>${dt(d).getDate()} ${M[dt(d).getMonth()].slice(0, 3)}<br><span class="mut">${J[dt(d).getDay()].slice(0, 3)}</span></th>`).join('')}</tr></thead><tbody>
- ${S.stu.filter(s => s.svc).map(s => `<tr><td class="n"><div class="row" style="flex-wrap:nowrap;gap:8px">${logoSvc(s.svc, 24)}${esc(s.nom)}</div></td>${cols.map(d => { const q = s.q.find(x => x.d === d); const cell = q ? `<span class="hc ${q.c}${q.m ? ' qmod' : ''}" title="${fdl(d)} · ${q.h}–${q.f}${q.m ? ' · modifié par ' + esc(q.m) : ''}">${q.c}</span>` : '<span class="hc"></span>'; return `<td>${coord ? `<button class="hbtn" data-a="hcell" data-r="${s.ref}" data-d="${d}" aria-label="${esc(s.nom)}, ${fdl(d)}">${cell}</button>` : cell}</td>` }).join('')}</tr>`).join('') || `<tr><td class="mut" style="padding:20px">Assignez d’abord un service aux étudiant(e)s.</td></tr>`}</tbody></table></div></div>`
+ ${S.stu.filter(s => s.svc).map(s => `<tr data-hr="${s.ref}" class="${ui.hsel === s.ref ? 'hsel' : ''}"><td class="n" title="Cliquez sur le nom pour garder la ligne en surbrillance"><div class="row" style="flex-wrap:nowrap;gap:8px">${logoSvc(s.svc, 24)}${esc(s.nom)}</div></td>${cols.map(d => { const q = s.q.find(x => x.d === d); const cell = q ? `<span class="hc ${q.c}${q.m ? ' qmod' : ''}" title="${fdl(d)} · ${q.h}–${q.f}${q.m ? ' · modifié par ' + esc(q.m) : ''}">${q.c}</span>` : '<span class="hc"></span>'; return `<td>${coord ? `<button class="hbtn" data-a="hcell" data-r="${s.ref}" data-d="${d}" aria-label="${esc(s.nom)}, ${fdl(d)}">${cell}</button>` : cell}</td>` }).join('')}</tr>`).join('') || `<tr><td class="mut" style="padding:20px">Assignez d’abord un service aux étudiant(e)s.</td></tr>`}</tbody></table></div></div>`
 };
 
 vSec = function () {
@@ -1270,7 +1270,7 @@ function dico() {
   CAT_GEO.svc.forEach(v => {
     const al = new Set([sig(v.nom)]);
     if (v.court && v.court !== v.nom) al.add(sig(v.court));
-    const ac = sig(v.nom).split(' ').filter(w => !STOP.has(w)).map(w => w[0]).join(''); if (ac.length >= 2) al.add(ac);
+    const ac = sig(v.nom).split(' ').filter(w => !STOP.has(w)).map(w => w[0]).join(''); if (ac.length >= 3) al.add(ac); // 2 lettres (« pe » = Police Essipit) : trop de faux positifs dans le texte lu par OCR
     const core = sig(courtOf(v.nom)); if (core.length > 3) al.add(core);
     svc.push({ nom: v.nom, al: [...al].filter(a => a.length >= 2) });
   });
@@ -1358,11 +1358,34 @@ function lireQuart(cells, paires) {
 // « Le stage se compose de 2 blocs : 2 jours (samedi et dimanche) et 2 nuits (vendredi à samedi…) » : un quart manquant d'un bloc est déduit et signalé
 function deduireBlocs(quarts, texte, warn) {
   const att = [...new Set([...texte.matchAll(/bloc de (\d) (jours|nuits)/g)].map(m => m[0]))].reduce((a, m) => a + +m.match(/\d/)[0], 0); if (!att) return;
+  if (blocsStricts(quarts, texte, warn)) return;
   const add = (d, c, ref) => { if (!quarts.some(q => q.d === d && q.c === c)) { const q = { d, c, h: ref.h, f: ref.f, doute: 'Ajouté par déduction (bloc de 2 ' + (c === 'J' ? 'jours' : 'nuits') + ') : vérifiez avec le document', deduit: true }; quarts.push(q); warn.push('Quart du ' + fdl(d) + ' déduit du bloc : vérifiez') } };
   const J = quarts.filter(q => q.c === 'J'), N = quarts.filter(q => q.c === 'N'), dow = d => new Date(d + 'T12:00').getDay();
   if (/bloc de 2 jours/.test(texte) && J.length === 1) { const q = J[0], w = dow(q.d); if (w === 6) add(add1(q.d, 1), 'J', q); else if (w === 0) add(add1(q.d, -1), 'J', q) }
   if (/bloc de 2 nuits/.test(texte) && N.length === 1) { const q = N[0], w = dow(q.d); const P = pairesDe([[texte]]); if (w === 5) add(add1(q.d, 1), 'N', { h: '19:00', f: P['19:00'] || '07:00' }); else if (w === 6) add(add1(q.d, -1), 'N', { h: '23:15', f: P['23:15'] || '07:45' }) }
   if (quarts.filter(q => q.c !== 'CGA').length < att) warn.push(att + ' quarts attendus selon le document, ' + quarts.filter(q => q.c !== 'CGA').length + ' trouvés : comparez avec l’original');
+}
+// Formulaire SPVQ : exactement 2 jours (samedi + dimanche) et 2 nuits (vendredi→samedi 23 h 15, samedi→dimanche 19 h).
+// On retient le bloc le mieux appuyé par les lectures, on complète ce qui manque et on écarte les dates mal lues.
+function blocsStricts(quarts, texte, warn) {
+  if (!/bloc de 2 jours/.test(texte) || !/bloc de 2 nuits/.test(texte) || !/samedi et dimanche/.test(texte) || !/vendredi a samedi/.test(texte)) return false;
+  const dow = d => new Date(d + 'T12:00').getDay(), poids = q => (q.n || 1) * (q.doute ? 1 : 2) * (q.corr ? .9 : 1), vJ = {}, vN = {};
+  quarts.forEach(q => { const w = dow(q.d);
+    if (q.c === 'J') { const a = w === 6 ? q.d : w === 0 ? add1(q.d, -1) : null; if (a) vJ[a] = (vJ[a] || 0) + poids(q) }
+    if (q.c === 'N') { const a = w === 5 ? q.d : w === 6 ? add1(q.d, -1) : null; if (a) vN[a] = (vN[a] || 0) + poids(q) } });
+  const cj = new Set(Object.keys(vJ)), cn = new Set(Object.keys(vN)); [...cj].forEach(a => cn.add(add1(a, 6))); [...cn].forEach(a => cj.add(add1(a, -6)));
+  if (!Object.keys(vJ).length && !Object.keys(vN).length) return false;
+  let best = null; cj.forEach(aJ => cn.forEach(aN => { const sc = (vJ[aJ] || 0) + (vN[aN] || 0) + (aN === add1(aJ, 6) ? 1.5 : 0) - (Math.abs(new Date(aN) - new Date(aJ)) > 864e6 * 3 ? 5 : 0); if (!best || sc > best.sc) best = { aJ, aN, sc } }));
+  const P = pairesDe([[texte]]), cible = [
+    { d: best.aJ, c: 'J', h: '07:00', f: '19:00' }, { d: add1(best.aJ, 1), c: 'J', h: '07:00', f: '19:00' },
+    { d: best.aN, c: 'N', h: '23:15', f: P['23:15'] || '07:45' }, { d: add1(best.aN, 1), c: 'N', h: '19:00', f: P['19:00'] || '07:00' }];
+  const garde = quarts.filter(q => q.c === 'CGA');
+  cible.forEach(t => { const q = quarts.find(x => x.d === t.d && x.c === t.c);
+    if (q) { if (q.doute && /1 passe/.test(q.doute) && (vJ[best.aJ] || 0) + (vN[best.aN] || 0) >= 4) delete q.doute; garde.push(q) }
+    else { garde.push({ ...t, doute: 'Ajouté selon les 2 blocs décrits dans le document : vérifiez', deduit: true }); warn.push('Quart du ' + fdl(t.d) + ' déduit des 2 blocs du document : vérifiez') } });
+  quarts.filter(q => q.c !== 'CGA' && !garde.includes(q)).forEach(q => warn.push('Quart du ' + fdl(q.d) + ' écarté : ne correspond pas aux 2 blocs du document (date probablement mal lue)'));
+  quarts.splice(0, quarts.length, ...garde);
+  return true;
 }
 const add1 = (d, n) => { const x = new Date(d + 'T12:00'); x.setDate(x.getDate() + n); return x.getFullYear() + '-' + p2(x.getMonth() + 1) + '-' + p2(x.getDate()) };
 function verifierJours(quarts, warn, ref) {
@@ -1502,7 +1525,7 @@ function analyserVariantes(f, D) {
     const Q = {}; g.items.forEach(x => (x.quarts || []).forEach(q => { const k = q.d + q.c; (Q[k] ||= { q, n: 0, hs: {} }).n++; const hk = q.h + '-' + q.f; Q[k].hs[hk] = (Q[k].hs[hk] || 0) + 1 }));
     const warn = [...new Set(g.items.flatMap(x => x.warn || []))].filter(w => !/Aucun quart daté/.test(w));
     const q15 = x => { const [a, b] = x.split(':').map(Number), m = Math.round(b / 15) * 15; return p2((a + (m === 60 ? 1 : 0)) % 24) + ':' + p2(m % 60) };
-    const quarts = Object.values(Q).map(({ q, n, hs }) => { const [h, fz] = Object.entries(hs).sort((a, b) => b[1] - a[1])[0][0].split('-'); const r = { ...q, h: q15(h), f: q15(fz) }; if (V.length > 1 && n < 2 && !q.doute) r.doute = 'Lu dans 1 passe sur ' + V.length + ' : comparez avec l’image'; return r }).sort((a, b) => a.d.localeCompare(b.d));
+    const quarts = Object.values(Q).map(({ q, n, hs }) => { const [h, fz] = Object.entries(hs).sort((a, b) => b[1] - a[1])[0][0].split('-'); const r = { ...q, h: q15(h), f: q15(fz), n }; if (V.length > 1 && n < 2 && !q.doute) r.doute = 'Lu dans 1 passe sur ' + V.length + ' : comparez avec l’image'; return r }).sort((a, b) => a.d.localeCompare(b.d));
     deduireBlocs(quarts, sig(V.flat(2).join(' ')), warn); quarts.sort((a, b) => a.d.localeCompare(b.d));
     if (!quarts.length) warn.push('Aucun quart lisible : ajoutez-les à la main ou envoyez une photo plus nette');
     if (g.vs.size < 2 && !g.fichier) warn.push('Nom lu une seule fois : vérifiez l’orthographe');
@@ -2240,7 +2263,7 @@ vPol = function () {
     const R = S.pol.reqMiss || {};
     h = h.replace('<label class="f">Votre nom complet<input class="in" id="pnom"', `<label class="f${R.nom ? ' reqmiss' : ''}">Votre nom complet <em class="req">obligatoire</em><input class="in" id="pnom" required aria-required="true"`)
          .replace('<label class="f">Matricule<input class="in" id="pmat"', `<label class="f${R.mat ? ' reqmiss' : ''}">Matricule <em class="req">obligatoire</em><input class="in" id="pmat" required aria-required="true"`);
-    if (R.nom || R.mat) h = h.replace('<div class="grid g2" style="margin-top:18px">', `<div class="missbar" role="alert" style="margin-top:16px;position:static">⚠ <b>${[R.nom && 'Votre nom complet', R.mat && 'votre matricule'].filter(Boolean).join(' et ')}</b> ${R.nom && R.mat ? 'sont obligatoires' : 'est obligatoire'} pour continuer.</div><div class="grid g2" style="margin-top:18px">`);
+    if (R.nom || R.mat) h = h.replace('<div class="grid g2" style="margin-top:18px">', `<div class="missbar" role="alert" style="margin-top:16px;position:static;display:block">⚠ <b>${[R.nom && 'Votre nom complet', R.mat && 'votre matricule'].filter(Boolean).join(' et ')}</b> ${R.nom && R.mat ? 'sont obligatoires' : 'est obligatoire'} pour continuer.</div><div class="grid g2" style="margin-top:18px">`);
   }
   return h;
 };
@@ -3402,7 +3425,19 @@ lireFichier = async function (f, prog) {
   return out;
 };
 const analyserVariantes18 = analyserVariantes;
+// Le nom complet d'un service écrit en toutes lettres sur le formulaire l'emporte sur les déductions partielles
+function svcEcrit(f, D) {
+  const t = ' ' + sig((f.rows.variantes || []).flat(2).join(' ')) + ' '; let best = null;
+  (D.svc || []).forEach(v => { const k = sig(v.nom); if (k.split(' ').length >= 3 && t.includes(' ' + k + ' ') && (!best || k.length > best.len)) best = { nom: v.nom, len: k.length } });
+  if (!best && / spvq /.test(t)) best = { nom: 'Service de police de la Ville de Québec' };
+  return best && best.nom;
+}
 analyserVariantes = function (f, D) {
+  const R = analyserVariantes19(f, D), s = svcEcrit(f, D);
+  if (s) R.forEach(x => { if (x.svc !== s) { if (x.svc) x.warn = [...(x.warn || []), 'Service corrigé selon le formulaire : ' + s]; if (x.svc) x.poste = null; x.svc = s } });
+  return R;
+};
+function analyserVariantes19(f, D) {
   const N = f.rows && f.rows.nomsCibles;
   if (!N || N.length !== 1) return analyserVariantes18(f, D);
   const sauve = nomDuFichier; nomDuFichier = () => ({ prenom: N[0].prenom, nom: N[0].nom });
@@ -3414,7 +3449,7 @@ analyserVariantes = function (f, D) {
     if (bon.length) { const garde = bon; garde.verif = R.verif; return garde }
     return R;
   } finally { nomDuFichier = sauve }
-};
+}
 
 // ── 2. Anciens fichiers Word (.doc, Word 97-2003) et RTF, lus dans le navigateur ──
 async function lireDocAncien(f) {
@@ -3444,11 +3479,14 @@ function cfbLire(u8) {
   const chaine = s => { const r = []; let n = 0; while (s < 0xFFFFFFFA && n++ < 1e6) { r.push(s); s = fat[s] } return r };
   const lireCh = (s, taille) => { const out = new Uint8Array(chaine(s).length * ss); chaine(s).forEach((x, i) => out.set(u8.subarray(off(x), off(x) + ss), i * ss)); return taille == null ? out : out.subarray(0, taille) };
   const dir = lireCh(dir0), dd = new DataView(dir.buffer), ents = [];
-  for (let o = 0; o + 128 <= dir.length; o += 128) { const nl = dd.getUint16(o + 0x40, true); if (!nl) continue; ents.push({ nom: new TextDecoder('utf-16le').decode(dir.subarray(o, o + nl - 2)), type: dir[o + 0x42], s: dd.getUint32(o + 0x74, true), t: dd.getUint32(o + 0x78, true) }) }
-  const root = ents.find(e => e.type === 5), mini = root ? lireCh(root.s, root.t) : new Uint8Array(0);
+  for (let o = 0; o + 128 <= dir.length; o += 128) { const nl = dd.getUint16(o + 0x40, true); if (!nl) continue; ents.push({ nom: new TextDecoder('utf-16le').decode(dir.subarray(o, o + nl - 2)), type: dir[o + 0x42], s: dd.getUint32(o + 0x74, true), t: dd.getUint32(o + 0x78, true), g: dd.getUint32(o + 0x44, true), d: dd.getUint32(o + 0x48, true), c: dd.getUint32(o + 0x4C, true), i: o / 128 }) }
+  const parI = new Map(ents.map(e => [e.i, e])), racine = [], vus = new Set();
+  const root = ents.find(e => e.type === 5);
+  (function arbre(i) { if (i >= 0xFFFFFFFA || vus.has(i) || !parI.has(i)) return; vus.add(i); const e = parI.get(i); racine.push(e); arbre(e.g); arbre(e.d) })(root ? root.c : 0xFFFFFFFF);
+  const root0 = root, mini = root ? lireCh(root.s, root.t) : new Uint8Array(0);
   const mfat = []; if (mf0 < 0xFFFFFFFA) { const m = lireCh(mf0), mv = new DataView(m.buffer); for (let i = 0; i < m.length / 4; i++) mfat.push(mv.getUint32(i * 4, true)) }
   return { get(nom) {
-    const e = ents.find(x => x.nom === nom && x.type === 2); if (!e) return null;
+    const e = (racine.find(x => x.nom === nom && x.type === 2)) || ents.find(x => x.nom === nom && x.type === 2); if (!e) return null;
     if (e.t >= cut) return lireCh(e.s, e.t).slice();
     const out = new Uint8Array(e.t); let s = e.s, i = 0; while (s < 0xFFFFFFFA && i < e.t) { const n = Math.min(mss, e.t - i); out.set(mini.subarray(s * mss, s * mss + n), i); i += n; s = mfat[s] } return out;
   } };
@@ -3495,5 +3533,61 @@ function rtfEnLignes(s) {
 document.addEventListener('focusin', e => { if (e.target && e.target.id === 'impfile' && !/\.doc[,\s]/.test(e.target.accept + ',')) e.target.accept = e.target.accept.replace('.docx', '.docx,.doc,.rtf') });
 const impModal18 = impModal;
 impModal = function () { return impModal18().replace('accept=".xlsx,.xlsm,.xls,.ods,.csv,.docx,', 'accept=".xlsx,.xlsm,.xls,.ods,.csv,.docx,.doc,.rtf,').replace('Excel · CSV · Word (.docx) · PDF', 'Excel · CSV · Word (.docx et .doc) · PDF') };
+
+// ── Horaire : cliquer sur une ligne la garde en surbrillance (pratique en défilant vers la droite) ──
+document.addEventListener('click', e => {
+  const tr = e.target.closest && e.target.closest('table.hg tr[data-hr]'); if (!tr || e.target.closest('.hbtn')) return;
+  const r = tr.dataset.hr; ui.hsel = ui.hsel === r ? null : r;
+  tr.closest('table').querySelectorAll('tr[data-hr]').forEach(x => x.classList.toggle('hsel', x.dataset.hr === ui.hsel));
+});
+
+// ── Photo d'un(e) étudiant(e) : un clic l'agrandit, partout dans l'application ──
+function zoomPhoto(img) {
+  const v = document.createElement('div'); v.className = 'phzoom'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', img.alt || 'Photo');
+  const nom = (img.alt || '').replace(/^Photo de /, '') || (img.closest('tr,.row,.card,.srow,.srow2,.who')?.querySelector('b,h2')?.textContent || '');
+  v.innerHTML = `<figure><img src="${img.src}" alt="${esc(img.alt || nom)}"><figcaption>${esc(nom)}</figcaption></figure><button class="phx" aria-label="Fermer">✕</button>`;
+  const fermer = () => { v.classList.remove('on'); setTimeout(() => v.remove(), 180); document.removeEventListener('keydown', esc1, true) };
+  const esc1 = e => { if (e.key === 'Escape') { e.stopPropagation(); fermer() } };
+  v.addEventListener('click', fermer); document.addEventListener('keydown', esc1, true);
+  document.body.appendChild(v); requestAnimationFrame(() => v.classList.add('on'));
+}
+document.addEventListener('click', e => {
+  const img = e.target.closest && e.target.closest('img.avph, img.phbig'); if (!img || img.closest('.phzoom')) return;
+  e.preventDefault(); e.stopPropagation(); zoomPhoto(img);
+}, true);
+
+// ── Policier : aucune cote tant qu'aucun quart terminé n'est confirmé (même en sautant des étapes par le haut) ──
+function quartsConfirmes() {
+  const P = S.pol; if (!P || !S.polCur) return true; const s = polStu(); if (!s) return true;
+  const auj = new Date(), ajd = auj.getFullYear() + '-' + p2(auj.getMonth() + 1) + '-' + p2(auj.getDate());
+  return (P.quarts || []).some(d => { const q = (s.q || []).find(x => x.d === d && x.c !== 'CGA'); return q ? quartFini(q) : d < ajd });
+}
+function refusSansQuart() {
+  const s = polStu(), fut = (s?.q || []).filter(q => q.c !== 'CGA' && !quartFini(q)).length;
+  toast(fut && fut === (s.q || []).filter(q => q.c !== 'CGA').length
+    ? 'Aucun quart n’est encore terminé : la grille et l’évaluation s’ouvriront après votre premier quart avec l’étudiant(e).'
+    : 'Confirmez d’abord au moins un quart terminé fait avec l’étudiant(e) : la grille s’ouvre ensuite.');
+}
+const pstep18 = LIVE.pstep;
+LIVE.pstep = b => {
+  const P = S.pol, v = +b.dataset.v;
+  if (P && !P.sent && v >= 2 && !quartsConfirmes()) {
+    if (P.step === 0) pstep18({ dataset: { v: '1' } }); else if (P.step !== 1) { go(() => { S.pol.step = 1 }); scrollTo({ top: 0, behavior: 'smooth' }) }
+    if (S.pol.step === 1) refusSansQuart();
+    return;
+  }
+  return pstep18(b);
+};
+LIVE.cote = b => { if (S.pol && !S.pol.sent && !quartsConfirmes()) { go(() => { S.pol.step = 1 }); refusSansQuart(); return } return act0('cote', b) };
+const vPol18 = vPol;
+vPol = function () {
+  const P = S.pol;
+  if (S.polCur && P && !P.sent && P.step >= 2 && !quartsConfirmes()) P.step = 1;
+  let h = vPol18();
+  if (S.polCur && P && !P.sent && !quartsConfirmes()) {
+    [2, 3, 4].forEach(i => { h = h.replace(`<button data-a="pstep" data-v="${i}" `, `<button data-a="pstep" data-v="${i}" aria-disabled="true" title="Confirmez d’abord au moins un quart terminé" style="opacity:.45;cursor:not-allowed" `) });
+  }
+  return h;
+};
 
 }
