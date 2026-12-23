@@ -4247,4 +4247,35 @@ const kmTxt20 = v => { if (!v || v.id === 'SQ') return ''; const k = kmSvc(v.nom
   return h;
 } }
 
+// ══════════ Protection des photos des étudiant(e)s ══════════
+// Un navigateur ne peut pas bloquer totalement une capture d'écran du système ; on rend la copie difficile
+// et toute fuite traçable : pas de clic droit, pas de glisser, pas d'enregistrement, flou quand la fenêtre
+// perd le focus (outils de capture), photos masquées à l'impression, filigrane nominatif sur l'agrandissement.
+const PHSEL20 = 'img.avph, img.phbig, .phzoom img, .phc img, .phg img, img[src^="data:image/webp"], img[src^="data:image/jpeg"], img[src^="blob:"]';
+const estPhoto20 = t => t && t.closest && t.closest(PHSEL20 + ', .phzoom, .phwrap20');
+['contextmenu', 'dragstart', 'copy', 'selectstart'].forEach(ev => document.addEventListener(ev, e => { if (estPhoto20(e.target)) { e.preventDefault(); e.stopPropagation() } }, true));
+const masque20 = on => document.documentElement.classList.toggle('phmask', !!on);
+addEventListener('blur', () => masque20(true)); addEventListener('focus', () => masque20(false));
+document.addEventListener('visibilitychange', () => masque20(document.hidden));
+let prtT20 = 0;
+document.addEventListener('keydown', e => {
+  const k = (e.key || '').toLowerCase(), mod = e.ctrlKey || e.metaKey;
+  if (k === 'printscreen' || (mod && e.shiftKey && ['s', '3', '4', '5'].includes(k)) || (e.metaKey && e.shiftKey)) {
+    masque20(true); clearTimeout(prtT20); prtT20 = setTimeout(() => { if (document.hasFocus()) masque20(false) }, 2500);
+    if (mod && e.shiftKey && k === 's') e.preventDefault();
+  }
+  if (mod && k === 's' && !e.shiftKey && document.querySelector('.phzoom')) e.preventDefault();
+}, true);
+document.addEventListener('keyup', e => { if ((e.key || '').toLowerCase() === 'printscreen') { try { navigator.clipboard.writeText('Capture des photos non permise — Relève (loi 25)') } catch (x) { } masque20(true); clearTimeout(prtT20); prtT20 = setTimeout(() => masque20(false), 2500) } }, true);
+// Agrandissement : photo en fond (non téléchargeable par « Enregistrer l'image ») + filigrane nominatif
+{ const zp20 = zoomPhoto; zoomPhoto = function (img) {
+  zp20.apply(this, arguments);
+  const v = document.querySelector('.phzoom:last-of-type'), im = v && v.querySelector('figure img'); if (!im) return;
+  const qui = (DB.me && (DB.me.courriel || DB.me.nom)) || 'Relève', quand = new Date().toLocaleString('fr-CA', { dateStyle: 'short', timeStyle: 'short' });
+  const w = document.createElement('div'); w.className = 'phwrap20'; w.setAttribute('role', 'img'); w.setAttribute('aria-label', im.alt || 'Photo');
+  w.style.backgroundImage = `url("${im.src}")`;
+  w.innerHTML = `<div class="phwm20">${Array(48).fill(`<span>${esc(qui)} · ${esc(quand)} · confidentiel</span>`).join('')}</div>`;
+  im.replaceWith(w);
+} }
+
 }
