@@ -2228,11 +2228,14 @@ vSec = function () {
  <div class="bento fade"><div class="card kpi hl c4"><span>Liens actifs</span><b>${act}</b><span>expirent ${S.params.expire} jours après leur création</span></div><div class="card kpi c4"><span>Double authentification</span><b>Exigée</b><span>coordination et enseignant(e)s</span></div><div class="card kpi c4"><span>Comptes</span><b>${S.ens.filter(e => e.actif).length}</b><span>actifs · ${DB.inv.length} invitation(s) en attente</span></div>
  <div class="card"><div class="row"><h3>Journal d’activités</h3><span class="sp"></span><button class="btn sm" data-a="export">Exporter la liste et les résultats (CSV)</button></div>${S.audit.length ? `<div class="scroll" style="margin-top:8px"><table class="jtab jlog"><thead><tr><th>Date et heure</th><th>Qui</th><th>Action</th></tr></thead><tbody>${S.audit.slice(0, 300).map(a => `<tr><td class="mut">${esc(a[0])}</td><td><b>${esc(a[1])}</b></td><td>${esc(a[2])}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">Aucune activité pour l’instant.</p>'}</div></div>`;
 };
+function secPoints(t) {
+  return String(t).split(/\s*;\s*|(?<=[a-zà-ÿ0-9)»%])\.\s+(?=[A-ZÀ-Ý«(])/).map(x => x.trim().replace(/\.$/, '')).filter(Boolean).map(x => x.charAt(0).toUpperCase() + x.slice(1));
+}
 function secModal() {
   const t = ui.sect || 'simple', L = t === 'simple' ? SEC_SIMPLE : SEC_TI;
   return `<div class="mod wide"><header><div><h2>Protections en place</h2><p class="mut" style="margin:4px 0 0">${t === 'simple' ? 'L’essentiel, en mots simples' : 'Détails techniques pour un service des TI'}</p></div><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header>
   <div class="tabs" role="tablist"><button role="tab" data-a="sect" data-v="simple" aria-selected="${t === 'simple'}">En bref</button><button role="tab" data-a="sect" data-v="ti" aria-selected="${t === 'ti'}">Pour les TI</button></div>
-  <div class="bd"><div class="secg">${L.map(c => `<div class="secit"><span style="color:var(--ok)">${ic('ok', 20)}</span><div><b>${c[0]}</b><p>${c[1]}</p></div></div>`).join('')}</div></div>
+  <div class="bd"><div class="secg">${L.map(c => `<div class="secit"><div class="sech"><span class="secok" aria-hidden="true">${ic('ok', 14)}</span><b>${c[0]}</b></div><ul class="secul">${secPoints(c[1]).map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div></div>
   <footer>${t === 'ti' ? '<button class="btn" data-a="secprint">Imprimer / PDF</button>' : ''}<button class="btn p" data-a="close">Fermer</button></footer></div>`;
 }
 Object.assign(LIVE, {
