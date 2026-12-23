@@ -4289,7 +4289,7 @@ SEC_TI.push(['Protection des photos (anti-copie)', 'Accès : RLS (coordination e
 // ── Page d'ouverture : copyright dans la bande du haut (plus de bande en bas, image entière) ──
 { const r20c = render; render = function () {
   const x = r20c.apply(this, arguments);
-  try { const h = document.querySelector('header.top'); if (h && !h.querySelector('.topcopy')) h.insertAdjacentHTML('beforeend', `<span class="topcopy">© ${new Date().getFullYear()} Stéphane Lessard · Tous droits réservés</span>`); if (h) document.documentElement.style.setProperty('--toph', h.offsetHeight + 'px') } catch (e) { }
+  try { const h = document.querySelector('header.top'); if (h && !h.querySelector('.topcopy')) h.insertAdjacentHTML('beforeend', `<span class="topcopy"><span>© ${new Date().getFullYear()} Stéphane Lessard</span><span class="tcsep"> · </span><span>Tous droits réservés</span></span>`); if (h) document.documentElement.style.setProperty('--toph', h.offsetHeight + 'px') } catch (e) { }
   return x;
 } }
 addEventListener('resize', () => { const h = document.querySelector('header.top'); if (h) document.documentElement.style.setProperty('--toph', h.offsetHeight + 'px') });
