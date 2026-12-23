@@ -531,7 +531,53 @@ h1{letter-spacing:-.02em}
 @media(max-width:820px){.gwrap{grid-template-columns:1fr}.gtoc{position:static;max-height:none;grid-template-columns:1fr 1fr}.gbody.mob{grid-template-columns:1fr}.gbody.mob .gfig{max-width:280px;margin:0 auto}}
 @media print{#printzone .gtoc,#printzone [data-a=gprint]{display:none!important}#printzone .gwrap{display:block}#printzone .gsec{break-inside:avoid;box-shadow:none;margin-bottom:12px}#printzone .gbody.mob{grid-template-columns:1fr 200px}}
 .polcopie{display:grid;gap:6px;justify-items:center;max-width:460px;margin:0 auto 16px;padding:14px 16px;border-radius:16px;background:#fffbeb;border:1.5px solid #fcd34d;color:#78350f}.polcopie span{font-size:13.5px}
+/* ═══ Finition visuelle ═══ */
+body{background:radial-gradient(1100px 600px at 105% -10%,rgb(6 26 51/.10),transparent 62%),radial-gradient(900px 520px at -10% 110%,rgb(201 162 39/.08),transparent 60%),var(--bg)!important}
+.main .card{border-radius:18px;border-color:color-mix(in srgb,var(--line) 85%,transparent);box-shadow:0 1px 2px rgb(16 35 28/.04),0 10px 30px -18px rgb(16 35 28/.28);transition:box-shadow .2s,transform .2s}
+.main .card:hover{box-shadow:0 1px 2px rgb(16 35 28/.05),0 18px 40px -20px rgb(16 35 28/.38)}
+.vh h1{position:relative;padding-bottom:10px;letter-spacing:-.02em}
+.vh h1::after{content:"";position:absolute;left:0;bottom:0;width:64px;height:4px;border-radius:99px;background:linear-gradient(90deg,#f2c744,#e8962e)}
+.card.kpi{position:relative;overflow:hidden}
+.card.kpi .kpic{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--au) 16%,transparent);color:var(--au2,#8a6a00)}
+.card.kpi.hl .kpic{background:rgb(255 255 255/.12);color:#f6dc7d}
+.card.kpi.hl{background:radial-gradient(120% 140% at 0% 0%,#163f5c 0%,#0b2236 55%,#081a2a 100%)!important;border-color:transparent!important;box-shadow:0 18px 40px -18px rgb(8 26 42/.75)!important}
+.card.kpi b{background:linear-gradient(180deg,var(--ink),color-mix(in srgb,var(--ink) 70%,var(--g2)));-webkit-background-clip:text;background-clip:text;color:transparent}
+.card.kpi.hl b{background:linear-gradient(180deg,#fff2bf,#f2c744);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{transition:transform .12s,box-shadow .15s,background .15s,border-color .15s}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:translateY(0)}
+.btn.p{background:linear-gradient(135deg,#145a43,#0f3d2e 70%)!important;box-shadow:0 8px 18px -10px rgb(15 61 46/.8),inset 0 1px 0 rgb(255 255 255/.12)}
+.btn.p:hover{box-shadow:0 12px 24px -10px rgb(15 61 46/.85),inset 0 1px 0 rgb(255 255 255/.16)}
+.btn.au{background:linear-gradient(135deg,#f6d55c,#e1a93a)!important;border-color:#d9a43a!important;color:#1b1300!important;box-shadow:0 8px 18px -10px rgb(201 162 39/.9),inset 0 1px 0 rgb(255 255 255/.45)}
+.btn.p:disabled,.btn.au:disabled{opacity:.55;transform:none;box-shadow:none}
+.main table tbody tr{transition:background .12s}.main table tbody tr:hover{background:color-mix(in srgb,var(--au) 7%,transparent)}
+.main table thead th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.pill{border-radius:99px}
+.hc{border-radius:9px!important;transition:transform .12s,box-shadow .12s}
+.hc.J{background:linear-gradient(160deg,#fbe7a1,#f0c94f)!important;box-shadow:0 3px 8px -4px rgb(201 162 39/.8)}
+.hc.S{background:linear-gradient(160deg,#f6b98c,#e07f45)!important;box-shadow:0 3px 8px -4px rgb(224 127 69/.8)}
+.hc.N{background:linear-gradient(160deg,#3b5584,#1f3050)!important;box-shadow:0 3px 8px -4px rgb(31 48 80/.8)}
+.hc.CGA{background:linear-gradient(160deg,#c3d6cc,#8fac9f)!important}
+[data-a="hcell"]:hover .hc{transform:scale(1.12)}
+[data-a="hcell"]:hover .hc:empty{background:color-mix(in srgb,var(--au) 18%,var(--pane2))!important;outline:1.5px dashed var(--au);outline-offset:-1.5px}
+[data-a="hcell"]:hover .hc:empty::after{content:"+";color:var(--au2,#8a6a00);font-weight:800;font-size:15px}
+.ov{backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.mod{border-top:4px solid transparent;background:linear-gradient(var(--pane),var(--pane)) padding-box,linear-gradient(90deg,#f2c744,#e8962e,#2a9fd0) border-box!important;border-radius:20px!important}
+.mod header h2{letter-spacing:-.015em}
+.toast{background:linear-gradient(135deg,rgb(12 38 30/.96),rgb(10 28 44/.96))!important;backdrop-filter:blur(8px);border:1px solid rgb(246 220 125/.25);border-radius:14px!important;box-shadow:0 18px 40px -16px rgb(0 0 0/.55)!important}
+.toast i{box-shadow:0 0 0 4px rgb(201 162 39/.25)}
+.empty{display:grid;justify-items:center;gap:8px}.emptyic{display:grid;place-items:center;width:72px;height:72px;border-radius:22px;background:color-mix(in srgb,var(--au) 13%,transparent);color:var(--au2,#8a6a00);margin-bottom:4px}
+.side .nav button{transition:background .15s,color .15s,transform .12s}
+.side .nav button:hover{transform:translateX(2px)}
+.side .nav button[aria-current=page]{background:linear-gradient(135deg,#0f3352,#0b2236)!important;box-shadow:inset 3px 0 0 #f2c744,0 8px 18px -12px rgb(8 26 42/.8)!important}
+.side .nav button[aria-current=page] svg{color:#f2c744}
+.av{box-shadow:0 0 0 2px var(--pane),0 2px 6px -2px rgb(0 0 0/.25)}
+input.in:focus,select.in:focus,textarea.in:focus,.in:focus{border-color:var(--au)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--au) 22%,transparent)!important;outline:none}
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--g2) 45%,transparent) transparent}
+::selection{background:color-mix(in srgb,var(--au) 35%,transparent)}
+.fade{animation-duration:.35s}
+@media(max-width:820px){.side .nav button:hover{transform:none}.side .nav button[aria-current=page]{background:linear-gradient(135deg,#f6d55c,#e8962e)!important;box-shadow:0 6px 16px -8px #e8962e!important}.side .nav button[aria-current=page] svg{color:#1b1300}}
+@media (prefers-reduced-motion:reduce){.btn:hover,.side .nav button:hover,[data-a="hcell"]:hover .hc{transform:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
-<script src="app.js?v=418ecfcac9"></script>
+<script src="app.js?v=5e6d87e143"></script>
 </body></html>

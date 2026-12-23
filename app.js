@@ -3260,4 +3260,27 @@ vMes = function () { const h = vMes16(); return S.role === 'ens' ? h.replace('Mo
 ['polpdf', 'sigleok', 'sigleokgo'].forEach(k => { const f = LIVE[k]; const g = function () { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r }; g.__verrou = true; LIVE[k] = g });
 window.__rvRender = () => render();
 
+// ══════════ Finition visuelle « wow » : icônes des indicateurs, compteurs animés, états vides illustrés ══════════
+const KPI_IC = [[/fiches reçues/i, 'fic'], [/liens/i, 'env'], [/résultat|moyenne/i, 'dash'], [/dossiers|incomplet/i, 'etu'], [/double auth/i, 'lock'], [/comptes/i, 'ens'], [/liens actifs/i, 'env']];
+const render17 = render;
+render = function () {
+  const m = document.getElementById('main'), avant = m && m.classList.contains('still');
+  render17();
+  if (!m) return;
+  m.querySelectorAll('.card.kpi').forEach(k => {
+    if (k.querySelector('.kpic')) return;
+    const t = k.querySelector('span')?.textContent || '', f = KPI_IC.find(([r]) => r.test(t));
+    if (f && I[f[1]]) k.insertAdjacentHTML('afterbegin', `<span class="kpic" aria-hidden="true">${ic(f[1], 18)}</span>`);
+  });
+  if (!m.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    m.querySelectorAll('.card.kpi b').forEach(b => {
+      const txt = b.textContent, mt = txt.match(/^(\d+)(.*)$/); if (!mt || +mt[1] < 2) return;
+      const fin = +mt[1], suf = mt[2], t0 = performance.now(), d = 700;
+      const pas = t => { const p = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - p, 3); b.textContent = Math.round(fin * e) + suf; if (p < 1) requestAnimationFrame(pas) };
+      requestAnimationFrame(pas);
+    });
+  }
+  m.querySelectorAll('.empty').forEach(e => { if (!e.querySelector('.emptyic')) e.insertAdjacentHTML('afterbegin', `<span class="emptyic" aria-hidden="true"><svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5 9 10.5v11c0 10 6.4 18.4 15 21.5 8.6-3.1 15-11.5 15-21.5v-11z"/><path d="m17.5 24 4.5 4.5 8.5-9"/></svg></span>`) });
+};
+
 }
