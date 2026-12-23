@@ -3260,6 +3260,21 @@ vMes = function () { const h = vMes16(); return S.role === 'ens' ? h.replace('Mo
 ['polpdf', 'sigleok', 'sigleokgo'].forEach(k => { const f = LIVE[k]; const g = function () { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r }; g.__verrou = true; LIVE[k] = g });
 window.__rvRender = () => render();
 
+// ── Préparer les envois : quand tous les liens existent déjà, pouvoir les (r)envoyer ──
+const prepModalLv16 = prepModalLv;
+prepModalLv = function () {
+  let h = prepModalLv16(); const D = destList(), nv = D.filter(d => !d.lien), deja = D.filter(d => d.lien);
+  deja.forEach(x => { h = h.replace('<span class="pill au">lien actif</span></div>', `<span class="pill au">lien actif</span>${S.lv.tok[x.key] ? `<button class="btn p sm" data-a="envchoix" data-k="${x.key}">Envoyer…</button>` : `<button class="btn sm" data-a="mklien" data-k="${x.key}" title="Crée un nouveau lien et ouvre l’envoi ; l’ancien lien cesse de fonctionner, les brouillons sont conservés">Renvoyer le lien</button>`}</div>`) });
+  if (!nv.length && deja.length) h = h.replace('<footer><button class="btn" data-a="close">Annuler</button>', `<div class="envaide" style="margin:0 20px 12px">Tous les postes ont déjà un lien actif. Pour la sécurité, un lien n’est affiché qu’au moment de sa création : touchez <b>« Renvoyer »</b> pour en créer un nouveau et l’envoyer (l’ancien cesse de fonctionner, les fiches commencées sont conservées).</div><footer><button class="btn" data-a="close">Annuler</button><button class="btn p" data-a="mkallre">Renvoyer ${deja.length > 1 ? 'les ' + deja.length + ' liens' : 'le lien'}</button>`);
+  return h;
+};
+LIVE.mkallre = async () => {
+  const D = destList().filter(d => d.lien); if (!D.length) return;
+  for (const d of D) await creerLien(d);
+  await reload(); ui.modal = envoisModal(D.map(d => d.key)); render(); toast(D.length + ' lien(s) recréé(s) : choisissez comment les envoyer');
+};
+{ const f = LIVE.mkallre; const g = function () { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r }; g.__verrou = true; LIVE.mkallre = g }
+
 // ══════════ Finition visuelle « wow » : icônes des indicateurs, compteurs animés, états vides illustrés ══════════
 const KPI_IC = [[/fiches reçues/i, 'fic'], [/liens/i, 'env'], [/résultat|moyenne/i, 'dash'], [/dossiers|incomplet/i, 'etu'], [/double auth/i, 'lock'], [/comptes/i, 'ens'], [/liens actifs/i, 'env']];
 const render17 = render;
