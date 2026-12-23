@@ -1021,8 +1021,8 @@ vHor = function () {
   const a = DB.cfg.hdeb || '2027-01-18', z = DB.cfg.hfin || '2027-05-16', all = !!DB.cfg.hall, cols = [];
   for (let d = a; d <= z && cols.length < 140; d = add(d, 1)) { const w = dt(d).getDay(); if (all || w === 5 || w === 6 || w === 0) cols.push(d) }
   const coord = S.role === 'coord';
-  return `<div class="vh fade"><div><h1>Horaire</h1><p>Jour 7 h–19 h · Soir 15 h–0 h · Nuit 19 h–4 h · CGA (jamais proposé au moniteur). ${coord ? 'Touchez une case pour ajouter, modifier ou retirer un quart (une confirmation est demandée).' : ''}</p></div></div>
- ${coord ? `<div class="card fade" style="margin-bottom:16px"><div class="row"><label class="f" style="width:170px">Du<input class="in" type="date" id="hdeb" value="${a}"></label><label class="f" style="width:170px">Au<input class="in" type="date" id="hfin" value="${z}"></label><button class="btn sm" data-a="hrange" style="align-self:flex-end">Appliquer</button><span class="sp"></span><button class="btn sm" data-a="hall" style="align-self:flex-end">${all ? 'Fins de semaine seulement' : 'Afficher tous les jours'}</button></div><p class="mut" style="font-size:13px;margin:10px 0 0">Les horaires se remplissent seuls avec « ✨ Importer » dans Étudiant(e)s.</p></div>` : ''}
+  return `<div class="vh fade"><div><h1>Horaire</h1><p>Jour 7 h–19 h · Soir 15 h–0 h · Nuit 19 h–4 h · CGA (jamais proposé au moniteur). ${coord ? 'Touchez une case pour ajouter, modifier ou retirer un quart (une confirmation est demandée). ' : ''}Touchez un nom ou une date pour garder la ligne ou la colonne en surbrillance.</p></div></div>
+ ${coord ? `<div class="card fade" style="margin-bottom:16px"><div class="row"><label class="f" style="width:170px">Du<input class="in" type="date" id="hdeb" value="${a}"></label><label class="f" style="width:170px">Au<input class="in" type="date" id="hfin" value="${z}"></label><button class="btn sm" data-a="hrange" style="align-self:flex-end">Appliquer</button><span class="sp"></span><button class="btn sm" data-a="hall" style="align-self:flex-end">${all ? 'Fins de semaine seulement' : 'Afficher tous les jours'}</button></div><p class="mut" style="font-size:13px;margin:10px 0 0">Les horaires se remplissent seuls avec « Importer et placer automatiquement » dans Liste des étudiant(e)s.</p></div>` : ''}
  <div class="card fade"><div class="scroll hscroll"><table class="hg"><thead><tr><th class="hg0">${(() => { const q = S.stu.filter(s => s.svc).flatMap(s => s.q.filter(x => cols.includes(x.d))); return `<span class="hg0t" title="${esc(totDet(q))}"><span>Total des quarts</span><span class="hnbw"><span class="hnb t">${q.length}</span></span></span>` })()}</th>${cols.map(d => `<th data-hd="${d}" class="${ui.hcol === d ? 'hcsel' : ''}" title="Cliquez sur la date pour garder la colonne en surbrillance">${dt(d).getDate()} ${M[dt(d).getMonth()].slice(0, 3)}<br><span class="mut">${J[dt(d).getDay()].slice(0, 3)}</span>${(() => { const q = S.stu.filter(s => s.svc).flatMap(s => s.q.filter(x => x.d === d)); return `<span class="hnb${q.length ? '' : ' z'}" title="${esc(totDet(q))}">${q.length}</span>` })()}</th>`).join('')}</tr></thead><tbody>
  ${S.stu.filter(s => s.svc).map(s => `<tr data-hr="${s.ref}" class="${ui.hsel === s.ref ? 'hsel' : ''}"><td class="n" title="Cliquez sur le nom pour garder la ligne en surbrillance"><div class="row" style="flex-wrap:nowrap;gap:8px">${logoSvc(s.svc, 24)}${esc(s.nom)}${(() => { const n = s.q.filter(x => cols.includes(x.d)); return `<span class="hnbw"><span class="hnb r${n.length ? '' : ' z'}" title="${esc(totDet(n))}">${n.length}</span></span>` })()}</div></td>${cols.map(d => { const q = s.q.find(x => x.d === d); const cell = q ? `<span class="hc ${q.c}${q.m ? ' qmod' : ''}" title="${fdl(d)} · ${q.h}–${q.f}${q.m ? ' · modifié par ' + esc(q.m) : ''}">${q.c}</span>` : '<span class="hc"></span>'; return `<td class="${ui.hcol === d ? 'hcsel' : ''}">${coord ? `<button class="hbtn" data-a="hcell" data-r="${s.ref}" data-d="${d}" aria-label="${esc(s.nom)}, ${fdl(d)}">${cell}</button>` : cell}</td>` }).join('')}</tr>`).join('') || `<tr><td class="mut" style="padding:20px">Assignez d’abord un service aux étudiant(e)s.</td></tr>`}</tbody></table></div></div>`
 };
@@ -3135,45 +3135,62 @@ LIVE.wacopie = () => { const t = document.getElementById('waerr')?.textContent |
 ['wauth', 'waon', 'waonok', 'walater'].forEach(k => { const f = LIVE[k]; const g = function () { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r }; g.__verrou = true; LIVE[k] = g });
 
 // ══════════ Guide d'utilisation illustré (mis à jour à chaque version) ══════════
-const GUIDE_MAJ = '22 décembre 2026';
+const GUIDE_MAJ = '23 décembre 2026';
 const G_COORD = [
   { id: 'g-debut', t: 'Premiers pas', img: '01_dash', s: [
     'Ouvrez Relève et connectez-vous avec votre courriel, votre mot de passe et le code à 6 chiffres de votre application d’authentification (double authentification obligatoire).',
     'Le <b>Tableau de bord</b> résume la session : fiches reçues, liens en attente, résultat moyen, dossiers incomplets et la carte « À faire maintenant ».',
     'Le graphique « en direct » et l’« Analyse de la cohorte » se mettent à jour seuls toutes les 30 secondes : inutile de recharger la page.',
-    'Astuce : sur cellulaire, ajoutez Relève à l’écran d’accueil (Safari : Partager → « Sur l’écran d’accueil ») pour l’ouvrir comme une application.'] },
+    'La carte <b>« Liens en attente »</b> est cliquable (« Voir › ») : elle affiche les liens envoyés dont la fiche n’est pas encore revenue, et permet de <b>supprimer</b> un lien (il cesse aussitôt de fonctionner).',
+    'Astuce : sur cellulaire, ajoutez Relève à l’écran d’accueil (Safari : Partager → « Sur l’écran d’accueil ») pour l’ouvrir comme une application. Le menu principal défile alors avec la page.'] },
+  { id: 'g-faceid', t: 'Face ID, Touch ID ou Windows Hello', img: '20_faceid', s: [
+    'Après une connexion complète (mot de passe <b>et</b> code à 6 chiffres), un bandeau propose <b>« Activer Face ID »</b> (ou Touch ID, Windows Hello selon l’appareil). Touchez-le et confirmez avec votre visage ou votre empreinte.',
+    'Aux connexions suivantes, sur <b>cet appareil</b>, touchez <b>« Se connecter avec Face ID »</b> : un seul geste remplace le mot de passe et le code. Le bouton n’apparaît que sur un appareil où Face ID a déjà été activé (son nom s’adapte : Face ID, Touch ID, Windows Hello ou « clé d’accès »).',
+    'Votre visage ou votre empreinte ne quittent jamais l’appareil. Le mot de passe et le code restent toujours valides. Activez Face ID sur chaque appareil (cellulaire, portable) séparément.',
+    '<b>« Se déconnecter »</b> et la déconnexion automatique après 30 minutes d’inactivité ne ferment que l’appareil utilisé. Si une session prend fin malgré tout, Relève affiche l’écran de connexion avec un message clair : reconnectez-vous simplement.'] },
   { id: 'g-ens', t: 'Enseignant(e)s', img: '02_ens', s: [
     'Touchez <b>« + Inviter un(e) enseignant(e) »</b>, inscrivez le nom et le courriel (une personne par ligne). Relève crée un <b>code d’invitation</b> que vous envoyez avec votre propre messagerie.',
     'La personne ouvre Relève, crée son compte avec ce code, puis lie son cellulaire (double authentification).',
     '<b>Mot de passe oublié :</b> l’enseignant(e) envoie une demande depuis l’écran de connexion. Une pastille rouge apparaît sur « Enseignant(e)s » : touchez <b>« Créer le code »</b> et envoyez-le-lui par courriel.',
     '<b>Cellulaire perdu :</b> touchez « Réinitialiser la 2FA » sur sa fiche ; elle ou il liera un nouveau cellulaire à la prochaine connexion.',
-    'Désactivez un compte avec l’interrupteur « Compte actif » : la personne perd aussitôt tout accès.'] },
+    'Désactivez un compte avec l’interrupteur « Compte actif » : la personne perd aussitôt tout accès.',
+    'Le tableau de bord de la page Sécurité indique les comptes actifs et les invitations en attente.'] },
   { id: 'g-svc', t: 'Services de police et postes', img: '03_svc', s: [
     'Les postes de la Sûreté du Québec sont triés du plus proche au plus loin de votre établissement, avec leur courriel déjà inscrit.',
     'Ajoutez un autre service avec <b>« + Ajouter un service de police »</b> (logo choisi dans la bibliothèque ou téléversé).',
     'Inscrivez le <b>responsable des stages</b> et son <b>courriel</b> : c’est à cette adresse que partira le lien des fiches.',
     'Touchez la pastille « N stagiaires » pour voir la liste des stagiaires du service et leurs quarts faits / prévus.'] },
   { id: 'g-etu', t: 'Liste des étudiant(e)s et import automatique', img: '05_import', s: [
-    'Touchez <b>« ✨ Importer et placer automatiquement »</b> et déposez les horaires reçus : Excel, Word, PDF (même numérisé) ou photo. Tout est lu <b>dans votre navigateur</b> (loi 25).',
+    'Touchez <b>« Importer et placer automatiquement »</b> (bouton doré) et déposez les horaires reçus : Excel, Word (<b>.docx et ancien .doc</b>), PDF (même numérisé) ou photo. Tout est lu <b>dans votre navigateur</b> (loi 25).',
     'Relève reconnaît les noms, le service, le poste SQ et chaque quart, puis fait des contre-vérifications : année, jour de la semaine, durée, chevauchements, repos, doublons, comparaison avec l’horaire existant.',
+    '<b>Fiches du SPVQ :</b> le Service de police de la Ville de Québec est reconnu même si son nom n’apparaît que dans le logo, et chaque fiche donne exactement ses <b>4 quarts</b> (2 jours et 2 nuits).',
+    '<b>Nom absent de la fiche ?</b> Relève le prend dans le nom du fichier (ex. « BERNARD, Mathias.docx ») et l’indique par un avertissement à vérifier. Une fiche dont aucun nom n’est trouvé apparaît décochée, avec un champ de nom vide à remplir.',
+    'Relève ne crée jamais un service de police par erreur : un service inconnu est signalé par un <b>avertissement</b> avant le placement.',
     'Vérifiez les fiches <b>encadrées en orange</b> (décochez un quart erroné, comparez avec l’image originale), puis touchez <b>« Tout placer »</b>.',
     'Après le placement, Relève relit la base et affiche la <b>contre-vérification</b> (ex. « 42 / 42 quarts retrouvés · 0 doublon »). Une erreur ? <b>« Annuler cet import »</b> remet tout comme avant.',
-    'Réimporter le même fichier ne crée jamais de doublon. Deux étudiant(e)s du même nom ? Relève vous le demande et ajoute un code distinct, ex. « Léa Roy (2) ».'] },
+    'Réimporter le même fichier ne crée jamais de doublon. Deux étudiant(e)s du même nom ? Relève vous le demande et ajoute un code distinct, ex. « Léa Roy (2) ».',
+    'Pour ajouter une personne à la main, touchez <b>« + Ajouter un(e) étudiant(e) »</b>.'] },
   { id: 'g-photos', t: 'Photos des étudiant(e)s', img: '06_photos', s: [
     'Dans « Liste des étudiant(e)s », touchez <b>« Photos »</b> et déposez toutes les photos d’un coup.',
-    'Nommez chaque fichier avec le nom de l’étudiant(e) (ex. « Léa Tremblay.jpg ») : l’association est automatique. Sinon, choisissez la personne dans la liste.',
+    'Nommez chaque fichier avec le nom de l’étudiant(e) (ex. « TP_Léa Tremblay.jpg ») : l’association est automatique, même avec une petite faute d’orthographe, un accent manquant ou un préfixe.',
+    'Une photo qui ne correspond à personne est <b>encadrée en rouge</b> : choisissez la personne dans la liste, ou touchez <b>« Ignorer cet étudiant »</b> pour la retirer de l’envoi.',
+    '<b>Touchez une photo</b>, n’importe où dans Relève, pour l’agrandir. Touchez à côté ou « Échap » pour la refermer.',
     'Les photos sont réduites et compressées (environ 25 Ko), visibles seulement par la coordination, l’enseignant(e) et le policier du poste. Obtenez le consentement des étudiant(e)s.'] },
-  { id: 'g-hor', t: 'Horaire', img: '08_quart', s: [
+  { id: 'g-hor', t: 'Horaire', img: '19_hor', s: [
     'Les étudiant(e)s sont classé(e)s de celui ou celle qui termine son stage le plus tôt à celui ou celle qui le termine le plus tard.',
     'Touchez une case pour <b>ajouter, modifier ou retirer un quart</b> : choisissez le type (Jour, Soir, Nuit, CGA), puis les <b>heures de début et de fin</b>, qui varient d’un service à l’autre.',
-    'Si des quarts tombent hors de la période choisie, l’affichage s’élargit tout seul pour n’en cacher aucun.'] },
+    'Si des quarts tombent hors de la période choisie, l’affichage s’élargit tout seul pour n’en cacher aucun.',
+    '<b>Touchez le nom</b> d’un(e) étudiant(e) : sa ligne reste en surbrillance, même en défilant vers la droite. <b>Touchez une date</b> : sa colonne reste en surbrillance. Touchez de nouveau pour retirer. La case au croisement est plus foncée.',
+    '<b>Totaux :</b> la pastille sous chaque date donne le nombre de quarts de la journée ; celle à droite du nom donne le nombre de quarts de l’étudiant(e) ; « Total des quarts » donne le total de la période. Au survol, le détail par type s’affiche (ex. « 4 soir · 4 nuit »).',
+    'La barre de défilement horizontale reste toujours accessible au bas du tableau, et l’horaire ne bouge plus seul pendant que vous le consultez.'] },
   { id: 'g-heure', t: 'Choisir une heure', img: '09_heure', s: [
     'Touchez un champ d’heure : deux <b>roulettes</b> (heures et minutes, par 5 minutes) s’ouvrent. Faites-les tourner ou touchez une valeur.',
     'Les <b>raccourcis</b> (7 h, 15 h, 19 h, 23 h 15…) remplissent l’heure d’un seul geste. Touchez « OK » pour confirmer.'] },
   { id: 'g-env', t: 'Envois aux services', img: '10_env', s: [
     'Touchez <b>« Préparer les envois »</b> : un seul lien sécurisé par poste SQ et par service, avec seulement les dossiers complets.',
     '<b>Ouvrez Outlook d’abord.</b> Puis choisissez : « Courriel (Outlook) », « Outlook Web » (compte du cégep), « Gmail » ou « Copier le message ». Le message est déjà rédigé : vérifiez-le et touchez « Envoyer ».',
-    'Pour des raisons de sécurité, un lien n’est affiché qu’à sa création. Pour le renvoyer, touchez « Recréer » : l’ancien cesse de fonctionner et les brouillons sont conservés.'] },
+    'Pour des raisons de sécurité, un lien n’est affiché qu’à sa création. Pour le renvoyer, touchez « Recréer » : l’ancien cesse de fonctionner et les brouillons sont conservés.',
+    '« Révoquer » (ici) ou « Supprimer » (carte « Liens en attente » du tableau de bord) désactive un lien immédiatement. Si votre session a expiré, Relève vous demande simplement de vous reconnecter.'] },
   { id: 'g-fic', t: 'Fiches reçues et PDF', img: '11_fic', s: [
     'Chaque fiche transmise arrive ici automatiquement, avec une notification « 📥 nouvelle fiche reçue ».',
     '<b>« Télécharger cette fiche »</b> crée un PDF complet (tableau de bord + fiche) nommé « Étudiant – Service (Poste).pdf ».',
@@ -3185,7 +3202,8 @@ const G_COORD = [
     '<b>« Rouvrir »</b> (après confirmation) permet au policier de corriger sa fiche avec le lien de son poste. Elle reste visible avec la mention « En correction » ; les changements apparaissent ensuite dans le journal.'] },
   { id: 'g-sec', t: 'Sécurité et journal d’activités', img: '13_sec', s: [
     'Le journal indique qui a fait quoi et quand. « Exporter » produit un fichier Excel.',
-    'Touchez <b>« Protections en place »</b> : version simple et version détaillée pour un service informatique (TI).'] },
+    'Touchez <b>« Protections en place »</b> : version simple et version détaillée pour un service informatique (TI).',
+    'Les cartes du haut résument les liens actifs, la double authentification (exigée) et les comptes. L’activation de Face ID et la suppression des liens sont inscrites au journal.'] },
   { id: 'g-par', t: 'Paramètres et réglages', img: '14_par', s: [
     'Barème des cotes, critères et pondérations (total de 100), logos, nom de l’établissement et durée de validité des liens.',
     '<b>Conservation des fiches archivées :</b> de « Jamais » à 12 mois. Après ce délai, les fiches sont supprimées automatiquement ; un avis apparaît 30 jours avant pour la coordination et l’enseignant(e).'] }
@@ -3194,18 +3212,22 @@ const G_ENS = [
   { id: 'g-e1', t: 'Pour les enseignant(e)s', img: '11_fic', s: [
     'Vous voyez seulement <b>vos</b> stagiaires : suivi des quarts, fiches reçues et analyse de cohorte de votre groupe.',
     'Téléchargez une fiche ou toutes vos fiches en PDF depuis « Fiches reçues ».',
-    'Mot de passe oublié ? Sur l’écran de connexion, touchez « Mot de passe oublié », puis « Envoyer une demande à la coordination ». Vous recevrez un code par courriel.'] }
+    'Mot de passe oublié ? Sur l’écran de connexion, touchez « Mot de passe oublié », puis « Envoyer une demande à la coordination ». Vous recevrez un code par courriel.',
+    'Après une connexion complète, activez <b>Face ID</b> (ou Touch ID, Windows Hello) avec le bandeau proposé : les connexions suivantes sur cet appareil se font d’un seul geste.',
+    'Dans l’Horaire, touchez un nom ou une date pour garder la ligne ou la colonne en surbrillance ; les pastilles donnent le nombre de quarts.'] }
 ];
 const G_POL = [
   { id: 'g-p1', t: 'Le policier : ouvrir le lien', img: '15_pol_liste', mob: true, s: [
     'Le responsable reçoit un lien par courriel et le transmet au policier moniteur. Aucun compte ni mot de passe.',
     'Le policier touche la carte de son stagiaire (photo, quarts prévus, état de la fiche).'] },
   { id: 'g-p2', t: 'Identification (obligatoire)', img: '16_pol_id', mob: true, s: [
-    'Le policier inscrit son <b>nom complet</b> et son <b>matricule</b> : impossible de continuer sans eux.'] },
+    'Le policier inscrit son <b>nom complet et son matricule</b> : impossible de continuer sans eux.'] },
   { id: 'g-p3', t: 'Quarts accompagnés', img: '17_pol_quarts', mob: true, s: [
-    'Il coche les quarts <b>terminés</b> qu’il a faits avec le stagiaire. Horaire changé ? « + Ajouter un quart », ou modifier / supprimer un quart.'] },
+    'Il coche les quarts <b>terminés</b> qu’il a faits avec le stagiaire. Horaire changé ? « + Ajouter un quart », ou modifier / supprimer un quart.',
+    'Tant qu’aucun quart terminé n’est confirmé, la grille et les cotes restent <b>verrouillées</b> (étapes grisées) : on ne peut pas coter un stage qui n’a pas eu lieu.'] },
   { id: 'g-p4', t: 'Grille, portrait et envoi', img: '18_pol_grille', mob: true, s: [
-    'Il cote les 23 critères (les critères oubliés sont encadrés en rouge), écrit ses commentaires, voit le portrait de l’étudiant(e), signe et transmet. La fiche est alors verrouillée.'] }
+    'Il cote les 23 critères (les critères oubliés sont encadrés en rouge), écrit ses commentaires, voit le portrait de l’étudiant(e), signe et transmet. La fiche est alors verrouillée.',
+    'Il peut <b>« Télécharger une copie (PDF) »</b> ou toucher <b>« ✉ Envoyer au responsable de stage »</b> : le PDF est préparé et le courriel du responsable du poste (ou du service) est rempli d’avance. Sur cellulaire, le partage joint le PDF directement ; sur ordinateur, le PDF est téléchargé et le courriel s’ouvre, il reste à joindre le fichier.'] }
 ];
 function gSection(x, i) {
   return `<section class="gsec" id="${x.id}"><div class="gsh"><span class="gnum">${i}</span><h2>${x.t}</h2></div><div class="gbody${x.mob ? ' mob' : ''}"><ol class="gsteps">${x.s.map(s => `<li>${s}</li>`).join('')}</ol><figure class="gfig"><img loading="lazy" src="guide-${x.img}.jpg" alt="Capture d’écran : ${esc(x.t.replace(/<[^>]+>/g, ''))}"></figure></div></section>`;
