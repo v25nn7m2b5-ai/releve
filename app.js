@@ -4273,7 +4273,7 @@ document.addEventListener('keyup', e => { if ((e.key || '').toLowerCase() === 'p
 { const zp20 = zoomPhoto; zoomPhoto = function (img) {
   zp20.apply(this, arguments);
   const v = document.querySelector('.phzoom:last-of-type'), im = v && v.querySelector('figure img'); if (!im) return;
-  const qui = (DB.me && (DB.me.courriel || DB.me.nom)) || 'Relève', quand = new Date().toLocaleString('fr-CA', { dateStyle: 'short', timeStyle: 'short' });
+  const qui = S.role === 'pol' ? ('Policier ' + ((S.pol && S.pol.nom) || '') + ((S.pol && S.pol.mat) ? ' mat. ' + S.pol.mat : '') + ' · lien ' + String((S.lv && S.lv.tok) || '').slice(0, 6)).replace(/\s+/g, ' ') : ((DB.me && (DB.me.courriel || DB.me.nom)) || 'Relève'), quand = new Date().toLocaleString('fr-CA', { dateStyle: 'short', timeStyle: 'short' });
   const w = document.createElement('div'); w.className = 'phwrap20'; w.setAttribute('role', 'img'); w.setAttribute('aria-label', im.alt || 'Photo');
   let src = im.src;
   try { const c = document.createElement('canvas'), n = 500, s = Math.min(1, n / Math.max(im.naturalWidth || n, im.naturalHeight || n)); c.width = Math.round((im.naturalWidth || n) * s); c.height = Math.round((im.naturalHeight || n) * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); src = c.toDataURL('image/webp', 0.82) } catch (e) { }
