@@ -3857,4 +3857,46 @@ LIVE.revlien = async b => {
   toast('Lien supprimé : il ne s’ouvre plus'); await reload();
 };
 
+// ── Policier : envoyer sa copie de la fiche au responsable de stage du poste / du service ──
+const vPol19 = vPol;
+vPol = function () {
+  let h = vPol19();
+  if (S.polCur && S.pol && S.pol.sent && S.fiches[S.polCur])
+    h = h.replace('<button class="btn au" data-a="polpdf">Télécharger une copie (PDF)</button>', '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn au" data-a="polpdf">Télécharger une copie (PDF)</button><button class="btn p" data-a="polenvoi">✉ Envoyer au responsable de stage</button></div>');
+  return h;
+};
+LIVE.polenvoi = async b => {
+  const ref = S.polCur, s = stuOf(ref), t = b.textContent; b.disabled = true; b.textContent = 'Préparation…';
+  try {
+    const { data: R, error } = await sb.rpc('pol_responsable', { p_jeton: S.lv.tok });
+    if (error) throw error;
+    const blob = await pdfCopiePol(ref), nom = nomCopiePol(ref);
+    const objet = 'Fiche d’appréciation de stage — ' + s.nom;
+    const corps = `Bonjour${R.nom ? ' ' + R.nom : ''},\n\nVoici la fiche d’appréciation de stage de ${s.nom} que je viens de transmettre au cégep (fichier joint : « ${nom} »).\n\nMerci,\n${S.pol.nom || ''}${S.pol.mat ? ' (matricule ' + S.pol.mat + ')' : ''}`;
+    const fichier = new File([blob], nom, { type: 'application/pdf' });
+    const mobile = /iPhone|iPad|Android/i.test(navigator.userAgent);
+    if (mobile && navigator.canShare && navigator.canShare({ files: [fichier] })) {
+      // iPhone / Android : la feuille de partage joint le PDF automatiquement (choisir « Mail »)
+      try { await navigator.clipboard.writeText(R.courriel || '') } catch (e) { }
+      ui.modal = envoiModal(R, true); render();
+      await navigator.share({ files: [fichier], title: objet, text: corps });
+    } else {
+      telecharger(blob, nom);
+      if (R.courriel) location.href = 'mailto:' + encodeURIComponent(R.courriel) + '?subject=' + encodeURIComponent(objet) + '&body=' + encodeURIComponent(corps);
+      ui.modal = envoiModal(R, false, nom); render();
+    }
+  } catch (e) { if (!/abort|cancel/i.test(String(e?.message || e))) { console.error(e); toast('Envoi impossible : ' + frErr(e.message || String(e))) } }
+  finally { b.disabled = false; b.textContent = t }
+};
+function envoiModal(R, mobile, nom) {
+  const adr = R.courriel ? `<b>${esc(R.courriel)}</b>${R.nom ? ' (' + esc(R.nom) + ')' : ''}` : '<b>aucune adresse inscrite</b> : demandez-la à la coordination du cégep';
+  return `<div class="mod"><header><h2>Envoyer au responsable de stage</h2><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header><div class="bd" style="display:grid;gap:10px">
+  <p style="margin:0">Responsable : ${adr}</p>
+  ${mobile ? '<p style="margin:0">Dans la fenêtre de partage, choisissez <b>Mail</b> : le PDF est déjà joint. L’adresse du responsable a été copiée : collez-la dans « À ».</p>'
+           : `<p style="margin:0">1. Le PDF <b>${esc(nom || '')}</b> vient d’être téléchargé.<br>2. Votre courriel s’est ouvert, déjà adressé au responsable : <b>joignez-y le PDF</b> puis envoyez.</p><p class="mut" style="margin:0;font-size:13px">Le courriel ne s’est pas ouvert ? Copiez l’adresse et écrivez-lui depuis votre messagerie.</p>`}
+  </div><footer>${R.courriel ? `<button class="btn" data-a="copiemail" data-m="${esc(R.courriel)}">Copier l’adresse</button>` : ''}<span class="sp"></span><button class="btn p" data-a="close">Fermer</button></footer></div>`;
+}
+LIVE.copiemail = b => { try { navigator.clipboard.writeText(b.dataset.m).then(() => toast('Adresse copiée')) } catch (e) { } };
+{ const f = LIVE.polenvoi; const g = function () { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r }; g.__verrou = true; LIVE.polenvoi = g }
+
 }
