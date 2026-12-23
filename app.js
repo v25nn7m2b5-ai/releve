@@ -126,7 +126,7 @@ function log(who,what){const d=new Date();S.audit.unshift([TODAY+' '+String(d.ge
 function go(fn){if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.startViewTransition(()=>{fn();render()});else{fn();render()}}
 
 // ───────── Navigation ─────────
-const NAV={coord:[['dash','Tableau de bord'],['etu','Étudiant(e)s'],['env','Envois aux services'],['hor','Horaires'],['svc','Services de police et postes d’affectation'],['ens','Enseignant(e)s'],['fic','Fiches reçues'],['sec','Sécurité et journal d’activités'],['par','Paramètres']],
+const NAV={coord:[['dash','Tableau de bord'],['ens','Enseignant(e)s'],['svc','Services de police et postes d’affectation'],['etu','Liste des étudiant(e)s'],['hor','Horaire'],['env','Envois aux services'],['fic','Fiches reçues'],['sec','Sécurité et journal d’activités'],['par','Paramètres et réglages']],
  ens:[['dash','Mes stagiaires'],['fic','Fiches reçues']]};
 function side(){
  if(S.role==='pol'||!S.auth[S.role])return '';
@@ -185,7 +185,7 @@ function vDash(){
    <li>${env} moniteurs n’ont pas encore transmis leur fiche. <button class="btn ghost sm" data-a="nav" data-v="env" style="padding:0 6px;min-height:28px;color:var(--g2)">Relancer</button></li></ul></div>
   <div class="card c5"><h3>Quarts de la semaine</h3><div style="display:grid;gap:8px;margin-top:12px">${wk.length?wk.map(({s,q})=>`<div class="row" style="font-size:14px"><span class="hc ${q.c}">${q.c==='CGA'?'CGA':q.c}</span><b>${esc(s.nom)}</b><span class="sp"></span><span class="mut">${fdl(q.d)} · ${q.h}</span></div>`).join(''):'<p class="mut">Aucun quart cette semaine.</p>'}</div></div>
   <div class="card c7"><div class="row"><h3>Fiches transmises, 2 dernières semaines</h3><span class="sp"></span><span class="pill ok"><span class="dot"></span>en direct</span></div>
-   <div style="display:flex;gap:6px;align-items:flex-end;height:120px;margin-top:16px">${cnt.map((c,i)=>`<div style="flex:1;display:grid;gap:4px;justify-items:center"><div title="${fd(days[i])} : ${c}" style="width:100%;max-width:26px;height:${12+c*34}px;border-radius:6px;background:${c?'var(--g2)':'var(--pane2)'}"></div><span class="mut" style="font-size:11px">${dt(days[i]).getDate()}</span></div>`).join('')}</div></div>
+   <div style="display:flex;gap:6px;align-items:flex-end;height:140px;margin-top:16px;overflow:hidden">${cnt.map((c,i)=>{const mx=Math.max(1,...cnt);return `<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;min-width:0">${c?`<b style="font-size:12px">${c}</b>`:''}<div title="${fd(days[i])} : ${c}" style="width:100%;max-width:26px;height:${c?10+c/mx*86:10}px;border-radius:6px;background:${c?'var(--g2)':'var(--pane2)'}"></div><span class="mut" style="font-size:11px">${dt(days[i]).getDate()}</span></div>`}).join('')}</div></div>
  </div>`}
 
 function vEtu(){
@@ -261,7 +261,7 @@ function vSec(){
 
 function vPar(){
  const tot=CRIT.reduce((a,c)=>a+c.v,0);
- return `<div class="vh fade"><div><h1>Paramètres</h1><p>Le barème, les pondérations et les seuils de la grille, comme dans votre fichier Excel.</p></div></div>
+ return `<div class="vh fade"><div><h1>Paramètres et réglages</h1><p>Le barème, les pondérations et les seuils de la grille.</p></div></div>
  <div class="grid g2 fade"><div class="card"><h3>Barème des cotes</h3><p class="mut" style="font-size:13.5px;margin:4px 0 10px">Nom de la cote, sa signification (montrée au policier) et sa valeur en % de la pondération.</p><div style="display:grid;gap:12px">${COTES.map((c,i)=>`<div class="cedit"><div class="row" style="flex-wrap:nowrap"><span class="chip" style="background:${c.c};color:${c.t}">${esc(c.l)}</span><span class="sp"></span>${c.v==null?'<span class="mut" style="font-size:13px">retiré du calcul</span>':`<label class="row" style="gap:6px;font-size:13.5px;flex-wrap:nowrap">Valeur<input class="in" type="number" min="0" max="100" step="1" value="${Math.round(c.v*100)}" data-f="cv" data-i="${i}" aria-label="Valeur de ${esc(c.l)}" style="width:80px;min-height:36px;padding:4px 8px"> %</label>`}</div><div class="grid g2" style="gap:8px;margin-top:8px"><label class="f">Nom<input class="in" value="${esc(c.l)}" data-f="cl" data-i="${i}" id="cl${i}"></label><label class="f">Libellé (signification)<textarea class="in" data-f="cd" data-i="${i}" id="cd${i}" style="min-height:64px">${esc(c.d)}</textarea></label></div></div>`).join('')}</div>
  <h3 style="margin-top:18px">Appréciation globale</h3><table style="margin-top:8px"><tbody>${APPR.slice().reverse().map(a=>`<tr><td>à partir de ${Math.round(a[0]*100)} %</td><td style="text-align:right"><b>${esc(coteOf(a[1]).l)}</b></td></tr>`).join('')}</tbody></table></div>
  <div class="card"><div class="row"><h3>Pondérations</h3><span class="sp"></span><span class="pill ${tot===100?'ok':'bad'}">Total : ${tot} ${tot===100?'✓':''}</span></div>${SECTIONS.map(s=>`<p style="margin:14px 0 4px;font-weight:700">${s.nom} · ${s.c.reduce((a,c)=>a+c.v,0)}</p>${s.c.map(c=>`<div class="row" style="padding:5px 0;border-bottom:1px solid var(--line);font-size:14px;flex-wrap:nowrap"><span>${esc(c.nom)}</span><span class="sp"></span><input class="in" type="number" min="0" max="20" value="${c.v}" data-f="pond" data-c="${c.id}" aria-label="Pondération ${esc(c.nom)}" style="width:76px;min-height:36px;padding:4px 8px"></div>`).join('')}`).join('')}</div>
@@ -273,7 +273,7 @@ const CAT_INST=[{"nom": "Campus Notre-Dame-de-Foy - Saint-Augustin-de-Desmaures"
 const CAT_SVC=[{"nom": "Sûreté du Québec", "f": "svc00.png"}, {"nom": "Service de police de la Ville de Montréal", "f": "svc01.png"}, {"nom": "Service de police de la Ville de Québec", "f": "svc02.png"}, {"nom": "Service de police de la Ville de Gatineau", "f": "svc03.png"}, {"nom": "Service de police de Laval", "f": "svc04.png"}, {"nom": "Service de police de l’agglomération de Longueuil", "f": "svc05.png"}, {"nom": "Service de police de la Ville de Blainville", "f": "svc06.png"}, {"nom": "Service de police de Châteauguay", "f": "svc07.png"}, {"nom": "Régie de police du Lac des Deux-Montagnes", "f": "svc08.png"}, {"nom": "Service de police de L’Assomption/Saint-Sulpice", "f": "svc09.png"}, {"nom": "Service de police de la Ville de Lévis", "f": "svc10.png"}, {"nom": "Service de police de la Ville de Mascouche", "f": "svc11.png"}, {"nom": "Service de police de la Ville de Mercier", "f": "svc12.png"}, {"nom": "Service de police de Mirabel", "f": "svc13.png"}, {"nom": "Service de la sécurité publique de la MRC des Collines-de-l’Outaouais", "f": "svc14.png"}, {"nom": "Service de police de la Ville de Repentigny", "f": "svc15.png"}, {"nom": "Régie intermunicipale de police Richelieu-Saint-Laurent", "f": "svc16.png"}, {"nom": "Régie intermunicipale de police Roussillon", "f": "svc17.png"}, {"nom": "Service de police de Saguenay", "f": "svc18.png"}, {"nom": "Service de police de la Ville de Saint-Eustache", "f": "svc19.png"}, {"nom": "Service de police de Sherbrooke", "f": "svc20.png"}, {"nom": "Service de police de Terrebonne", "f": "svc21.png"}, {"nom": "Régie intermunicipale de police de Thérèse-De Blainville", "f": "svc22.png"}, {"nom": "Service de police de Trois-Rivières", "f": "svc23.png"}, {"nom": "Service de police de Saint-Jean-sur-Richelieu", "f": "svc24.png"}, {"nom": "Service de police de la Ville de Bromont", "f": "svc25.png"}, {"nom": "Service de police de la Ville de Granby", "f": "svc26.png"}, {"nom": "Régie de police de Memphrémagog", "f": "svc27.png"}, {"nom": "Service de police de la Ville de Saint-Jérôme", "f": "svc28.png"}, {"nom": "Corps de police des Abénakis (Odanak et Wôlinak)", "f": "svc29.png"}, {"nom": "Kebaowek Police Department", "f": "svc30.png"}, {"nom": "Kitigan Zibi Anishinabeg Police Department", "f": "svc31.png"}, {"nom": "Service de police de Lac-Simon (Anishnabe Takonewini)", "f": "svc32.png"}, {"nom": "Service de police de Pikogan (Takoassimi)", "f": "svc33.png"}, {"nom": "Timiskaming First Nation Police Force", "f": "svc34.png"}, {"nom": "Service de police de Manawan", "f": "svc35.png"}, {"nom": "Sécurité publique d’Opitciwan", "f": "svc36.png"}, {"nom": "Sécurité publique de Wemotaci", "f": "svc37.png"}, {"nom": "Eeyou Eenou Police Force", "f": "svc38.png"}, {"nom": "Service de police de Wendake", "f": "svc39.png"}, {"nom": "Police Essipit", "f": "svc40.png"}, {"nom": "Sécurité publique de Mashteuiatsh", "f": "svc41.png"}, {"nom": "Corps de police de Pakua Shipi", "f": "svc42.png"}, {"nom": "Sécurité publique de Pessamit", "f": "svc43.png"}, {"nom": "Sécurité publique Uashat mak Mani-utenam", "f": "svc44.png"}, {"nom": "Gesgapegiag Police Department", "f": "svc45.png"}, {"nom": "Listuguj Police Department", "f": "svc46.png"}, {"nom": "Akwesasne Mohawk Police Service", "f": "svc47.png"}, {"nom": "Kahnawà:ke Mohawk Peacekeepers", "f": "svc48.png"}, {"nom": "Naskapi Police Force (Kawawachikamach)", "f": "svc49.png"}, {"nom": "Nunavik Police Service", "f": "svc50.png"}, {"nom": "Gendarmerie royale du Canada (GRC-RCMP)", "f": "svc51.png"}, {"nom": "Autre service de police", "f": "svc_autre2.png", "autre": true}];
 const lgu=k=>{if(S.logos?.[k])return S.logos[k];if(k==='inst')return S.params.instLg?''+S.params.instLg:null;const v=svcOf(k);return v&&v.lg?''+v.lg:null};
 const courtOf=n=>/GRC/.test(n)?'GRC':/^Autre/.test(n)?'Autre':n.replace(/^(Service de police|Régie intermunicipale de police|Régie de police|Service de la sécurité publique|Sécurité publique|Corps de police)( de la Ville| de l’agglomération)?( de la| de l’| du| des| de| d’)?\s*/i,'').replace(/^(la |l’)/i,'')||n;
-const acro=n=>{const b=n.split(' - ')[0].replace(/[’']/g,' ');const w=b.split(/[\s-]+/).filter(x=>x.length>2&&!/^(des|les|del|aux)$/i.test(x));let r=w.map(x=>x[0]).join('').toUpperCase().slice(0,4);if(r.length<3&&w.length)r=w[w.length-1].normalize('NFD').replace(/\p{M}/gu,'').slice(0,3).toUpperCase();return r};
+const acro=n=>prefixeDe(n);
 const SECCOL={se:'#1d7a5a',sf:'#1f6f8b',sa:'#a0662a'};
 const apprK=x=>x==null?null:APPR.find(a=>x>=a[0])[1];
 const coteOf=k=>{if(typeof k==='number'){const b=COTES.find(c=>c.k===apprK(k))||COTES[0];return{...b,v:k}}return COTES.find(c=>c.k===k)};
@@ -322,7 +322,7 @@ function perf(f,nums,bar=true){
   <div class="card c6"><h3 style="color:var(--ok)">Points forts</h3><p class="mut" style="font-size:13px;margin:2px 0 8px">Supérieur ou Exceptionnel</p>${fo.length?`<div class="tags">${fo.map(c=>`<span>${num(c)}) ${esc(c.nom)}</span>`).join('')}</div>`:'<p class="mut">—</p>'}</div>
   <div class="card c6"><h3 style="color:var(--warn)">Points à travailler</h3><p class="mut" style="font-size:13px;margin:2px 0 8px">À améliorer ou Insuffisant</p>${tr.length?`<div class="tags warn">${tr.map(c=>`<span>${num(c)}) ${esc(c.nom)}</span>`).join('')}</div>`:'<p class="mut">Aucun point sous le seuil.</p>'}</div>
   <div class="card c6"><h3>Répartition des cotes</h3><div style="margin-top:12px">${donut(f.cot)}</div></div>
-  <div class="card c6"><h3>Stage</h3><div style="display:grid;gap:8px;margin-top:10px;font-size:14px"><div class="row"><span class="mut">Moniteur(trice)</span><span class="sp"></span><b>${esc(f.pol.nom||'—')}</b>${f.pol.mat?`<span class="mut">mat. ${esc(f.pol.mat)}</span>`:''}</div><div class="row"><span class="mut">Quarts accompagnés</span><span class="sp"></span><b>${f.quarts.length}</b></div><div class="tags">${f.quarts.map(d=>`<span>${fdl(d)}</span>`).join('')||'<span>—</span>'}</div></div></div>
+  <div class="card c6"><h3>Stage</h3><div style="display:grid;gap:8px;margin-top:10px;font-size:14px"><div class="row"><span class="mut">Moniteur(trice)</span><span class="sp"></span><b>${esc(f.pol.nom||'—')}</b>${f.pol.mat?`<span class="mut">mat. ${esc(f.pol.mat)}</span>`:''}</div>${stageQuarts(f)}</div></div>
  </div></div>`}
 
 // ───────── Rapport / PDF ─────────
@@ -350,7 +350,7 @@ function vMes(){
  <div class="card c8"><div class="row"><h3>Comparaison de mes stagiaires</h3><span class="sp"></span>${SECTIONS.map(se=>`<span class="row" style="gap:6px;font-size:13px"><span class="sw" style="background:${SECCOL[se.id]}"></span>${se.nom}</span>`).join('')}</div>
  <div style="display:grid;gap:14px;margin-top:16px">${fx.map(({s,r})=>`<button class="cmp" data-a="open" data-r="${s.ref}"><div class="row" style="flex-wrap:nowrap"><span class="av">${ini(s.nom)}</span><b>${esc(s.nom)}</b>${logoSvc(s.svc,26)}<span class="sp"></span><b style="font-size:18px">${pct(r.p)}</b><span class="pill" style="background:${coteOf(apprK(r.p)).c};color:${coteOf(apprK(r.p)).t};border:0">${appr(r.p)}</span></div><div style="display:grid;gap:4px;margin-top:8px">${r.sec.map((x,i)=>`<div class="row" style="flex-wrap:nowrap;gap:8px"><div class="bar" style="flex:1;height:9px"><i style="width:${(x.p||0)*100}%;background:${SECCOL[SECTIONS[i].id]}"></i></div><span class="mut" style="width:44px;text-align:right;font-size:12.5px">${pct(x.p)}</span></div>`).join('')}</div></button>`).join('')}</div></div></div>`:''}
  <h2 style="margin:6px 0 12px">Tous mes stagiaires</h2>
- <div class="grid g3 fade">${st.map(s=>{const f=S.fiches[s.ref],l=S.links[s.ref],r=f?score(f.cot):null;const fait=s.q.filter(q=>q.d<=TODAY&&q.c!=='CGA').length,tq=s.q.filter(q=>q.c!=='CGA').length;
+ <div class="grid g3 fade">${st.map(s=>{const f=S.fiches[s.ref],l=S.links[s.ref],r=f?score(f.cot):null;const fait=quartsFaits(s),tq=s.q.filter(q=>q.c!=='CGA').length;
   return `<div class="card"><div class="row" style="flex-wrap:nowrap"><span class="av">${ini(s.nom)}</span><div><b>${esc(s.nom)}</b><div class="mut" style="font-size:13px">${s.svc?esc(svcOf(s.svc).court):'Service à venir'}${s.poste?' · '+esc(s.poste.replace('Poste de la MRC ','')):''}</div></div><span class="sp"></span>${s.svc?logoSvc(s.svc,34):''}</div>
   <div style="margin-top:14px;font-size:13.5px" class="row"><span class="mut">Quarts réalisés</span><span class="sp"></span><b>${fait} / ${tq}</b></div><div class="bar" style="margin-top:6px"><i style="width:${tq?fait/tq*100:0}%"></i></div>
   <div class="row" style="margin-top:14px">${f?`<span class="pill ok">Fiche reçue · ${pct(r.p)} · ${appr(r.p)}</span><span class="sp"></span><button class="btn sm" data-a="open" data-r="${s.ref}">Ouvrir</button>`:l?`<span class="pill ${l.st==='ouv'?'warn':'au'}">${l.st==='ouv'?'Moniteur en train de remplir':'Lien envoyé au service'}</span>`:'<span class="pill">En attente d’envoi</span>'}</div></div>`}).join('')}</div>`}
@@ -514,9 +514,9 @@ function act(a,b){
  case 'tab':ui.tab=b.dataset.v;render();break;
  case 'bk':ui.bk=!ui.bk;render();break;
  case 'ensstu':{const e=S.ens[+b.dataset.i];const st=S.stu.filter(x=>x.sup===e.id);
-  ui.modal=`<div class="mod wide"><header><span class="av">${ini(e.nom)}</span><div><h2>Stagiaires de ${esc(e.nom)}</h2><p class="mut" style="margin:4px 0 0">${st.length} stagiaire${st.length>1?'s':''} · ${st.filter(x=>S.fiches[x.ref]).length} fiche(s) reçue(s)</p></div><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header><div class="bd"><div style="display:grid;gap:10px">${st.map(x=>{const f=S.fiches[x.ref],l=S.links[x.ref],r=f?score(f.cot):null,qs=x.q.filter(q=>q.c!=='CGA'),fait=qs.filter(q=>q.d<=TODAY).length,m=manque(x);
+  ui.modal=`<div class="mod wide"><header><span class="av">${ini(e.nom)}</span><div><h2>Stagiaires de ${esc(e.nom)}</h2><p class="mut" style="margin:4px 0 0">${st.length} stagiaire${st.length>1?'s':''} · ${st.filter(x=>S.fiches[x.ref]).length} fiche(s) reçue(s)</p></div><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header><div class="bd"><div style="display:grid;gap:10px">${st.map(x=>{const f=S.fiches[x.ref],l=S.links[x.ref],r=f?score(f.cot):null,qs=x.q.filter(q=>q.c!=='CGA'),fait=quartsFaits(x),m=manque(x);
    const etat=f?`<span class="pill ok">Fiche reçue · ${pct(r.p)} · ${esc(appr(r.p))}</span>`:m.length?`<span class="pill warn">Incomplet : ${m.join(', ')}</span>`:l&&l.st==='ouv'?'<span class="pill warn">Moniteur en train de remplir</span>':l&&l.st==='env'?'<span class="pill au">Lien envoyé</span>':'<span class="pill">En attente d’envoi</span>';
-   const steps=[['Assigné',!m.length],['Lien envoyé',!!l&&l.st!=='rev'],['Quarts',fait>0],['Fiche reçue',!!f]];
+   const steps=[['Assigné',!m.length],['Lien envoyé',!!l&&l.st!=='rev'],['Quarts',qs.length>0&&fait>=qs.length],['Fiche reçue',!!f]];
    return `<div class="srow"><div class="row" style="flex-wrap:nowrap">${x.svc?logoSvc(x.svc,40):'<span class="av">?</span>'}<div style="flex:1"><b>${esc(x.nom)}</b> <span class="mut" style="font-size:12.5px">${x.ref}</span><div class="mut" style="font-size:13px">${x.svc?esc(svcOf(x.svc).nom):'Service à assigner'}${x.poste?' · '+esc(x.poste):''}</div></div>${f?`<button class="btn sm" data-a="open" data-r="${x.ref}">Voir la fiche</button>`:''}</div>
     <div class="trk">${steps.map(([t,ok])=>`<span class="${ok?'ok':''}"><i></i>${t}</span>`).join('')}</div>
     <div class="row" style="margin-top:8px;font-size:13.5px"><span class="mut">Quarts réalisés</span><b>${fait} / ${qs.length}</b><div class="bar" style="flex:1;min-width:120px"><i style="width:${qs.length?fait/qs.length*100:0}%"></i></div>${etat}</div></div>`}).join('')}</div></div></div>`;render();break}
@@ -750,7 +750,8 @@ async function loadAll() {
   // stagiaires et quarts
   DB.ref = {}; DB.id2ref = {};
   const qBy = {}; qu.forEach(q => (qBy[q.stagiaire_id] ||= []).push({ id: q.id, d: q.jour, c: q.type, h: (q.debut || '').slice(0, 5), f: (q.fin || '').slice(0, 5), m: q.modif || '' }));
-  S.stu = st.map(s => { DB.ref[s.reference] = s.id; DB.id2ref[s.id] = s.reference; return { ref: s.reference, id: s.id, nom: (s.prenom + ' ' + s.nom).trim(), prenom: s.prenom, nomf: s.nom, groupe: s.groupe || '', sup: s.enseignant_id != null && DB.uid2i[s.enseignant_id] != null ? DB.uid2i[s.enseignant_id] : null, svc: s.service_id ? (DB.svcLoc[s.service_id] || '') : '', poste: s.poste_id ? (DB.posteNom[s.poste_id] || '') : '', q: qBy[s.id] || [] } });
+  S._resort = true;
+  S.stu = st.map(s => { DB.ref[s.reference] = s.id; DB.id2ref[s.id] = s.reference; return { ref: s.reference, id: s.id, nom: (s.prenom + ' ' + s.nom).trim() + (s.homonyme ? ' (' + s.homonyme + ')' : ''), homonyme: s.homonyme || '', prenom: s.prenom, nomf: s.nom, groupe: s.groupe || '', sup: s.enseignant_id != null && DB.uid2i[s.enseignant_id] != null ? DB.uid2i[s.enseignant_id] : null, svc: s.service_id ? (DB.svcLoc[s.service_id] || '') : '', poste: s.poste_id ? (DB.posteNom[s.poste_id] || '') : '', q: qBy[s.id] || [] } });
   // fiches et état des liens
   S.fiches = {}; S.links = {};
   DB.liens = li;
@@ -764,10 +765,10 @@ async function loadAll() {
   const parStag = {};
   fi.forEach(f => { const ref = DB.id2ref[f.stagiaire_id]; if (ref) (parStag[ref] ||= []).push(f) });
   Object.entries(parStag).forEach(([ref, L]) => {
-    const s = stuOf(ref), tx = L.filter(f => f.statut === 'transmise').sort((a, b) => String(a.transmise_le).localeCompare(String(b.transmise_le)));
+    const s = stuOf(ref), tx = L.filter(f => f.statut === 'transmise' || (f.statut === 'brouillon' && f.rouverte_le && f.precedente)).map(f => f.statut === 'transmise' ? f : { ...f, ...f.precedente, id: f.id, enCorrection: true, rouverte_le: f.rouverte_le, historique: f.historique }).sort((a, b) => String(a.transmise_le).localeCompare(String(b.transmise_le)));
     if (tx.length) {
-      const parts = tx.map(f => ({ id: f.id, ref, cot: f.cotes || {}, pol: { nom: f.policier_nom, mat: f.policier_matricule }, comm: normComm(f.commentaires), quarts: (f.quarts_confirmes || []).map(id => s.q.find(q => q.id === id)?.d).filter(Boolean).sort(), nq: (f.quarts_confirmes || []).length, date: dLoc(f.transmise_le || f.maj_le), sig: f.signature }));
-      S.fiches[ref] = combinerFiches(ref, parts, lus.has(ref));
+      const parts = tx.map(f => ({ id: f.id, ref, cot: f.cotes || {}, pol: { nom: f.policier_nom, mat: f.policier_matricule }, comm: normComm(f.commentaires), quarts: (f.quarts_confirmes || []).map(id => s.q.find(q => q.id === id)?.d).filter(Boolean).sort(), nq: (f.quarts_confirmes || []).length, date: dLoc(f.transmise_le || f.maj_le), sig: f.signature, enCorrection: !!f.enCorrection, rouverte: f.rouverte_le ? dLoc(f.rouverte_le) : null, historique: f.historique || [] }));
+      S.fiches[ref] = combinerFiches(ref, parts, lus.has(ref)); S.fiches[ref].enCorrection = parts.some(p => p.enCorrection);
       S.links[ref] = { st: 'soum', t: parts[parts.length - 1].date };
     } else S.links[ref] = { st: 'ouv', t: dLoc(L[0].maj_le) };
   });
@@ -978,7 +979,7 @@ vEns = function () {
  <div class="mfarow"><div><b>Compte actif</b><span>${e.actif ? 'Proposé(e) comme superviseur(e)' : 'Ne peut plus se connecter'}</span></div><span class="sp"></span><button class="tog" data-a="actif" data-i="${e.id}" aria-pressed="${e.actif}" ${self ? 'disabled' : ''} aria-label="Compte actif de ${esc(e.nom)}"></button></div>
  <div class="row" style="margin-top:12px"><button class="pill link" data-a="ensstu" data-i="${e.id}" ${n ? '' : 'disabled'}>${n} stagiaire${n > 1 ? 's' : ''} ›</button><span class="pill ${e.role === 'coord' ? 'au' : ''}">${e.role === 'coord' ? 'Coordination' : 'Enseignant(e)'}</span>${e.mfaOff ? `<span class="pill warn">2FA suspendue jusqu’à ${hm(e.mfaOff)}</span>` : `<span class="pill ok">${ic('lock', 12)} 2FA exigée</span>`}</div>
  ${e.role === 'ens' ? `<div class="mfarow"><div><b>Double authentification</b><span>${e.mfaOff ? 'Suspendue 4 h au maximum · réactivation automatique à ' + hm(e.mfaOff) : 'Code demandé à chaque connexion'}</span></div><span class="sp"></span><button class="tog" data-a="mfatog" data-i="${e.id}" aria-pressed="${!e.mfaOff}" aria-label="Double authentification de ${esc(e.nom)}"></button></div>` : ''}
- ${self ? '' : `<div class="row" style="margin-top:4px;gap:4px"><button class="btn ghost sm" data-a="mfareset" data-i="${e.id}" style="color:var(--g2);padding-left:0">Réinitialiser la 2FA (cellulaire perdu)</button><button class="btn ghost sm" data-a="mdpcode" data-i="${e.id}" style="color:var(--g2)">Code « mot de passe oublié »</button></div>`}</div>` }).join('')}</div>`
+ ${self ? '' : `<div class="ensact"><button class="btn sm outl" data-a="mfareset" data-i="${e.id}">${ic('lock', 15)} Réinitialiser la 2FA <small>(cellulaire perdu)</small></button><button class="btn sm outl" data-a="mdpcode" data-i="${e.id}">${ic('lock', 15)} Code « mot de passe oublié »</button></div>`}</div>` }).join('')}</div>`
 };
 
 // Envois : un lien par poste SQ et un par service
@@ -1019,7 +1020,7 @@ vHor = function () {
   const a = DB.cfg.hdeb || '2027-01-18', z = DB.cfg.hfin || '2027-05-16', all = !!DB.cfg.hall, cols = [];
   for (let d = a; d <= z && cols.length < 140; d = add(d, 1)) { const w = dt(d).getDay(); if (all || w === 5 || w === 6 || w === 0) cols.push(d) }
   const coord = S.role === 'coord';
-  return `<div class="vh fade"><div><h1>Horaires</h1><p>Jour 7 h–19 h · Soir 15 h–0 h · Nuit 19 h–4 h · CGA (jamais proposé au moniteur). ${coord ? 'Touchez une case pour passer de vide → Jour → Soir → Nuit → CGA → vide.' : ''}</p></div></div>
+  return `<div class="vh fade"><div><h1>Horaire</h1><p>Jour 7 h–19 h · Soir 15 h–0 h · Nuit 19 h–4 h · CGA (jamais proposé au moniteur). ${coord ? 'Touchez une case pour ajouter, modifier ou retirer un quart (une confirmation est demandée).' : ''}</p></div></div>
  ${coord ? `<div class="card fade" style="margin-bottom:16px"><div class="row"><label class="f" style="width:170px">Du<input class="in" type="date" id="hdeb" value="${a}"></label><label class="f" style="width:170px">Au<input class="in" type="date" id="hfin" value="${z}"></label><button class="btn sm" data-a="hrange" style="align-self:flex-end">Appliquer</button><span class="sp"></span><button class="btn sm" data-a="hall" style="align-self:flex-end">${all ? 'Fins de semaine seulement' : 'Afficher tous les jours'}</button></div><p class="mut" style="font-size:13px;margin:10px 0 0">Les horaires se remplissent seuls avec « ✨ Importer » dans Étudiant(e)s.</p></div>` : ''}
  <div class="card fade"><div class="scroll"><table class="hg"><thead><tr><th></th>${cols.map(d => `<th>${dt(d).getDate()} ${M[dt(d).getMonth()].slice(0, 3)}<br><span class="mut">${J[dt(d).getDay()].slice(0, 3)}</span></th>`).join('')}</tr></thead><tbody>
  ${S.stu.filter(s => s.svc).map(s => `<tr><td class="n"><div class="row" style="flex-wrap:nowrap;gap:8px">${logoSvc(s.svc, 24)}${esc(s.nom)}</div></td>${cols.map(d => { const q = s.q.find(x => x.d === d); const cell = q ? `<span class="hc ${q.c}${q.m ? ' qmod' : ''}" title="${fdl(d)} · ${q.h}–${q.f}${q.m ? ' · modifié par ' + esc(q.m) : ''}">${q.c}</span>` : '<span class="hc"></span>'; return `<td>${coord ? `<button class="hbtn" data-a="hcell" data-r="${s.ref}" data-d="${d}" aria-label="${esc(s.nom)}, ${fdl(d)}">${cell}</button>` : cell}</td>` }).join('')}</tr>`).join('') || `<tr><td class="mut" style="padding:20px">Assignez d’abord un service aux étudiant(e)s.</td></tr>`}</tbody></table></div></div>`
@@ -1095,7 +1096,7 @@ vPoste = function () {
  <div class="hero fade" style="margin-top:14px"><span class="pill au" style="background:rgb(201 162 39/.2);color:#f4dc8c;position:relative">${ic('lock', 13)} Lien sécurisé ${D.poste ? 'du poste' : 'du service'}</span><h1 style="margin-top:12px;position:relative">${esc(D.poste || D.service.nom)}</h1><p style="position:relative">${list.length} stagiaire${list.length > 1 ? 's' : ''} du ${esc(S.params.inst.split(' — ')[0])} à évaluer. <b style="color:#fff">Touchez la carte de votre stagiaire.</b></p></div>
  <div class="grid g3 fade" style="margin-top:16px">${list.map(s => {
     const qs = s.q.filter(q => q.c !== 'CGA'), dr = s.etat === 'brouillon';
-    const st = s.etat === 'transmise' ? ['ok', ic('ok', 13) + (s.nbT > 1 ? ' ' + s.nbT + ' fiches transmises · complet' : ' Transmise · verrouillée')] : s.etat === 'partielle' ? ['au', s.nbT + ' fiche' + (s.nbT > 1 ? 's' : '') + ' transmise' + (s.nbT > 1 ? 's' : '') + ' · ' + s.rest + ' quart' + (s.rest > 1 ? 's' : '') + ' à évaluer'] : s.etat === 'en_cours' ? ['warn', ic('lock', 13) + ' En cours par ' + esc(s.par || 'un collègue')] : dr ? ['au', 'Brouillon commencé · à reprendre'] : ['', 'À faire'];
+    const st = s.etat === 'transmise' ? ['ok', ic('ok', 13) + (s.nbT > 1 ? ' ' + s.nbT + ' fiches transmises · complet' : ' Transmise · verrouillée')] : s.etat === 'partielle' ? ['au', s.nbT + ' fiche' + (s.nbT > 1 ? 's' : '') + ' transmise' + (s.nbT > 1 ? 's' : '') + ' · ' + s.rest + ' quart' + (s.rest > 1 ? 's' : '') + ' à évaluer'] : s.etat === 'en_cours' ? ['warn', ic('lock', 13) + ' En cours par ' + esc(s.par || 'un collègue')] : dr ? (s.F?.rouverte ? ['warn', 'Rouverte par la coordination · à corriger'] : ['au', 'Brouillon commencé · à reprendre']) : ['', 'À faire'];
     return `<button class="stc ${s.etat === 'transmise' || s.etat === 'en_cours' ? 'dim' : ''}" data-a="polpick" data-r="${s.ref}"><span class="pill ${st[0]}">${st[1]}</span><b>${esc(s.nom)}</b><span class="mut" style="font-size:13px">${s.etat === 'partielle' ? 'Quarts restants à évaluer' : 'Quarts prévus'}</span><ul>${qs.map(q => `<li><span class="hc ${q.c}" style="width:22px;height:22px;font-size:10.5px">${q.c}</span>${fdl(q.d)} · ${q.h}–${q.f}</li>`).join('') || '<li class="mut">Horaire à venir</li>'}</ul><span class="go">${s.etat === 'transmise' ? 'Complet' : s.etat === 'en_cours' ? 'Réservée' : s.etat === 'partielle' ? 'Évaluer mes quarts ›' : 'Évaluer ›'}</span></button>`
   }).join('') || '<p class="empty">Aucun stagiaire à évaluer sur ce lien pour l’instant.</p>'}</div>
  <p class="mut" style="font-size:13px;margin-top:14px">Plusieurs policiers peuvent évaluer le même stagiaire : chacun coche les quarts qu’il a faits et transmet sa propre fiche. Une fiche transmise ne peut plus être modifiée. Le brouillon s’enregistre automatiquement.</p></div>`
@@ -1156,7 +1157,7 @@ const render0 = render;
 // Ordre partout : fin de stage la plus tôt en haut (dernier quart), sans quart en bas
 const finStage = s => (s.q || []).reduce((m, q) => q.d > m ? q.d : m, '');
 const trierStu = () => { if (Array.isArray(S.stu)) S.stu.sort((a, b) => { const fa = finStage(a), fb = finStage(b); if (fa !== fb) return !fa ? 1 : !fb ? -1 : fa.localeCompare(fb); return String(a.nom).localeCompare(String(b.nom), 'fr') }) };
-render = function () { trierStu(); render0(); const o = $('#lvout'); if (o) o.style.display = (S.role !== 'pol' && S.lv?.scr === 'app') ? '' : 'none' };
+render = function () { if (S.view !== 'hor' || S._vprev !== 'hor' || S._resort) { trierStu(); S._resort = false } S._vprev = S.view; render0(); const o = $('#lvout'); if (o) o.style.display = (S.role !== 'pol' && S.lv?.scr === 'app') ? '' : 'none' };
 
 topbar();
 boot();
@@ -1183,7 +1184,7 @@ async function lireFichier(f, prog) {
   const n = f.name.toLowerCase(), buf = () => f.arrayBuffer();
   if (/\.(xlsx|xlsm|xls|ods|csv)$/.test(n)) {
     const X = await lib('xlsx'); const wb = X.read(await buf(), { type: 'array', cellDates: true });
-    return wb.SheetNames.flatMap(sn => X.utils.sheet_to_json(wb.Sheets[sn], { header: 1, blankrows: false, defval: '', raw: false, dateNF: 'yyyy-mm-dd' }).map(r => r.map(c => String(c ?? '').trim())));
+    return wb.SheetNames.flatMap(sn => [['§FEUILLE§ ' + sn], ...X.utils.sheet_to_json(wb.Sheets[sn], { header: 1, blankrows: false, defval: '', raw: false, dateNF: 'yyyy-mm-dd' }).map(r => r.map(c => String(c ?? '').trim()))]);
   }
   if (/\.docx$/.test(n)) {
     const m = await lib('mammoth'); const html = (await m.convertToHtml({ arrayBuffer: await buf() })).value;
@@ -1194,29 +1195,72 @@ async function lireFichier(f, prog) {
   }
   if (/\.pdf$/.test(n)) {
     const P = await lib('pdf'); P.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-    const doc = await P.getDocument({ data: await buf(), isEvalSupported: false }).promise, rows = [];
+    const doc = await P.getDocument({ data: await buf(), isEvalSupported: false }).promise, rows = []; let nbTxt = 0;
     for (let i = 1; i <= doc.numPages; i++) {
-      const tc = await (await doc.getPage(i)).getTextContent(), lines = {};
+      const tc = await (await doc.getPage(i)).getTextContent(), lines = {}; nbTxt += tc.items.filter(x => x.str.trim()).length;
       tc.items.forEach(it => { const y = Math.round(it.transform[5] / 3); (lines[y] ||= []).push(it) });
       Object.keys(lines).sort((a, b) => b - a).forEach(y => { const its = lines[y].sort((a, b) => a.transform[4] - b.transform[4]); const cells = []; let last = -1e9; its.forEach(it => { const x = it.transform[4]; if (x - last > 18 || !cells.length) cells.push(it.str); else cells[cells.length - 1] += it.str; last = x + (it.width || 0) }); rows.push(cells.map(c => c.trim()).filter(Boolean)) });
     }
-    return rows;
+    if (nbTxt >= 15) return rows;
+    // PDF numérisé (aucun texte) : chaque page passe à la reconnaissance optique
+    const variantes = [], apercus = [];
+    for (let i = 1; i <= Math.min(doc.numPages, 10); i++) {
+      const pg = await doc.getPage(i), vp = pg.getViewport({ scale: 2.6 }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+      await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+      const v = await ocrVariantes(c, p => prog && prog(Math.round(((i - 1) + p / 100) / doc.numPages * 100)));
+      v.forEach((r, k) => { (variantes[k] ||= []).push(...r) }); apercus.push(miniature(c));
+    }
+    const out = variantes[0] || []; out.variantes = variantes; out.apercus = apercus; return out;
   }
-  if (/\.(png|jpe?g|webp|heic|bmp|gif)$/.test(n) || f.type.startsWith('image/')) {
-    const T = await lib('ocr');
-    const w = await T.createWorker('fra', 1, {
-      workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',
-      corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1',
-      langPath: 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/fra/4.0.0_best_int',
-      logger: m => { if (m.status === 'recognizing text' && prog) prog(Math.round(m.progress * 100)) }
-    });
-    const { data } = await w.recognize(f); await w.terminate();
-    return data.text.split(/\n/).map(l => l.trim()).filter(Boolean).map(cut);
+  if (/\.(png|jpe?g|webp|heic|heif|bmp|gif|tiff?)$/.test(n) || f.type.startsWith('image/')) {
+    let bmp; try { bmp = await createImageBitmap(f, { imageOrientation: 'from-image' }) } catch (e) { throw new Error('image illisible par ce navigateur (essayez JPEG ou PNG)') }
+    const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0);
+    const variantes = await ocrVariantes(c, prog), out = variantes[0] || []; out.variantes = variantes; out.apercus = [miniature(c)]; return out;
   }
   if (/\.txt$/.test(n)) return (await f.text()).split(/\n/).map(cut);
   throw new Error('Format non pris en charge : ' + f.name);
 }
 const cut = l => l.split(/\t| {2,}| \| |;/).map(x => x.trim()).filter(Boolean);
+
+// ── Reconnaissance optique robuste : plusieurs passes (image brute + seuillages adaptatifs), lecture des cases du tableau ──
+function miniature(src) { const s = Math.min(1, 900 / Math.max(src.width, src.height)), c = document.createElement('canvas'); c.width = Math.round(src.width * s); c.height = Math.round(src.height * s); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .8) }
+function grisA(src, W) { const s = Math.min(1.6, W / Math.max(src.width, src.height)), c = document.createElement('canvas'); c.width = Math.round(src.width * s); c.height = Math.round(src.height * s); const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height); const im = x.getImageData(0, 0, c.width, c.height), d = im.data; for (let i = 0; i < d.length; i += 4) { const g = (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000; d[i] = d[i + 1] = d[i + 2] = g } x.putImageData(im, 0, 0); return c }
+function seuil(src, W, B, C) {
+  const c = grisA(src, W), x = c.getContext('2d', { willReadFrequently: true }), w = c.width, h = c.height, im = x.getImageData(0, 0, w, h), d = im.data;
+  const I = new Float64Array((w + 1) * (h + 1));
+  for (let y = 1; y <= h; y++) { let s = 0; for (let X = 1; X <= w; X++) { s += d[((y - 1) * w + X - 1) * 4]; I[y * (w + 1) + X] = I[(y - 1) * (w + 1) + X] + s } }
+  const r = B >> 1;
+  for (let y = 0; y < h; y++) { const y0 = Math.max(0, y - r), y1 = Math.min(h, y + r + 1); for (let X = 0; X < w; X++) { const x0 = Math.max(0, X - r), x1 = Math.min(w, X + r + 1), n = (y1 - y0) * (x1 - x0), m = (I[y1 * (w + 1) + x1] - I[y0 * (w + 1) + x1] - I[y1 * (w + 1) + x0] + I[y0 * (w + 1) + x0]) / n, k = (y * w + X) * 4, v = d[k] > m - C ? 255 : 0; d[k] = d[k + 1] = d[k + 2] = v } }
+  x.putImageData(im, 0, 0); return c;
+}
+function tsvLignes(tsv) {
+  const L = new Map();
+  tsv.split('\n').slice(1).forEach(l => { const p = l.split('\t'); if (p.length < 12 || p[0] !== '5' || !p[11].trim()) return; const k = p[2] + '_' + p[3] + '_' + p[4]; if (!L.has(k)) L.set(k, []); L.get(k).push({ x: +p[6], y: +p[7], w: +p[8], h: +p[9], t: p[11] }) });
+  const med = a => { const b = [...a].sort((u, v) => u - v); return b[b.length >> 1] || 0 };
+  const lignes = [...L.values()].map(ws => ({ y: med(ws.map(w => w.y)), h: med(ws.map(w => w.h)), ws: ws.sort((a, b) => a.x - b.x) })).sort((a, b) => a.y - b.y), fus = [];
+  lignes.forEach(l => { const p = fus[fus.length - 1]; if (p && Math.abs(p.y - l.y) < .6 * l.h) { p.ws.push(...l.ws); p.ws.sort((a, b) => a.x - b.x) } else fus.push({ ...l, ws: [...l.ws] }) });
+  return fus.map(l => { const cells = []; let last = null; l.ws.forEach(w => { if (last == null || w.x - last > 1.6 * l.h) cells.push(w.t); else cells[cells.length - 1] += ' ' + w.t; last = w.x + w.w }); return cells.map(c => c.replace(/^[|_\[\]]+|[|_\[\]]+$/g, '').trim()).filter(Boolean) }).filter(r => r.length);
+}
+async function ocrTravailleur() {
+  if (IMP.ocrW) return IMP.ocrW;
+  const T = await lib('ocr');
+  IMP.ocrW = await T.createWorker('fra', 1, {
+    workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',
+    corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1',
+    langPath: 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/fra/4.0.0_best_int',
+    logger: m => { if (m.status === 'recognizing text' && IMP.ocrProg) IMP.ocrProg(m.progress) }
+  });
+  return IMP.ocrW;
+}
+async function ocrVariantes(src, prog) {
+  const w = await ocrTravailleur(), passes = [() => grisA(src, 2200), () => seuil(src, 2000, 51, 15), () => seuil(src, 2600, 91, 20)], out = [];
+  for (let i = 0; i < passes.length; i++) {
+    IMP.ocrProg = p => prog && prog(Math.round((i + p) / passes.length * 100));
+    const { data } = await w.recognize(passes[i](), {}, { tsv: true, text: true });
+    out.push(data.tsv ? tsvLignes(data.tsv) : data.text.split(/\n/).map(l => l.trim()).filter(Boolean).map(cut));
+  }
+  return out;
+}
 
 // ── Dictionnaires : services, postes, superviseurs ──
 const STOP = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'l', 'd', 'et']);
@@ -1267,7 +1311,7 @@ const p2 = n => String(n).padStart(2, '0');
 function lireDate(s) {
   const t = norm(s);
   let m = t.match(/(20\d\d)[-/.](\d{1,2})[-/.](\d{1,2})/); if (m) return m[1] + '-' + p2(m[2]) + '-' + p2(m[3]);
-  m = t.match(/(\d{1,2})(?:er)?\s+(janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|janv|fevr|avr|juil|sept|oct|nov|dec)\.?\s+(20\d\d)/); if (m) return m[3] + '-' + p2(MOIS[m[2]]) + '-' + p2(m[1]);
+  m = t.match(/(\d{1,2})\s*(?:er|e|re|°r?)?\s*["'”“°]?\s*(janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|janv|fevr|avr|juil|sept|oct|nov|dec)\.?,?\s+(20\d\d)/); if (m && +m[1] >= 1 && +m[1] <= 31) return m[3] + '-' + p2(MOIS[m[2]]) + '-' + p2(m[1]);
   m = t.match(/\b(\d{1,2})[/.](\d{1,2})[/.](20\d\d)\b/); if (m) return m[3] + '-' + p2(m[2]) + '-' + p2(m[1]);
   return null;
 }
@@ -1285,14 +1329,50 @@ function typeQuart(txt, h0) {
   if (h0 == null) return null;
   return h0 >= 5 && h0 <= 10 ? 'J' : h0 >= 11 && h0 <= 17 ? 'S' : 'N';
 }
-function lireQuart(cells) {
-  const all = cells.join(' | '); const d = cells.map(lireDate).find(Boolean); if (!d) return null;
-  const hc = cells.find(c => c.length < 45 && lireHeures(c)); const h = hc ? lireHeures(hc) : null;
-  const qc = cells.find(c => /\b(jour|nuit|soir)\b/i.test(norm(c)) && !lireDate(c));
-  const c = typeQuart((/cga/i.test(all) ? 'cga ' : '') + (qc || ''), h ? h[2] : null);
+const JOURS_SEM = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+function heuresDe(s) { return [...norm(s).replace(/minuit/g, '0h').matchAll(/(\d{1,2})\s*h\s*(\d{2})?/g)].map(m => [+m[1], m[2] ? +m[2] : 0]).filter(x => x[0] <= 24) }
+const hhmm = x => p2(x[0] % 24) + ':' + p2(x[1]);
+// Paires « début → fin » écrites ailleurs dans le fichier (ex. « vendredi à samedi (23h15 à 7h45) »)
+function pairesDe(rows) {
+  const P = {};
+  rows.forEach(r => (r || []).forEach(c => { const t = norm(String(c || '')).replace(/minuit/g, '0h'); for (const m of t.matchAll(/(\d{1,2})\s*h\s*(\d{2})?\s*(?:a|au|-|–|—)\s*(\d{1,2})\s*h\s*(\d{2})?/g)) { const a = hhmm([+m[1], m[2] ? +m[2] : 0]), b = hhmm([+m[3], m[4] ? +m[4] : 0]); if (!P[a]) P[a] = b } }));
+  return P;
+}
+function lireQuart(cells, paires) {
+  const all = cells.join(' | '); const dc = cells.find(c => lireDate(c)); if (!dc) return null; const d = lireDate(dc);
+  const hc = cells.find(c => c !== dc && c.length < 45 && heuresDe(c).length) || (heuresDe(dc.replace(/\d{1,2}\s*(er|e)?\s+[a-zéû]+\.?\s+20\d\d/i, '')).length ? dc : null);
+  const hs = hc ? heuresDe(hc) : [];
+  const qc = cells.find(c => /\b(jour|nuit|soir)\b/i.test(norm(c)) && !JOURS_SEM.some(j => norm(c).trim() === j));
+  const c = typeQuart((/\bcga\b/i.test(norm(all)) ? 'cga ' : '') + (qc || ''), hs.length ? hs[0][0] : null);
   if (!c) return null;
-  const hr = h ? [h[0], h[1]] : HR[c];
-  return { d, c, h: hr[0], f: hr[1] };
+  let h, f;
+  if (hs.length >= 2) { h = hhmm(hs[0]); f = hhmm(hs[1]) }
+  else if (hs.length === 1) { h = hhmm(hs[0]); f = (paires && paires[h]) || (c === 'J' && hs[0][0] === 7 ? '19:00' : c === 'N' && hs[0][0] === 19 ? '07:00' : null) || HR[c][1] }
+  else { h = HR[c][0]; f = HR[c][1] }
+  const q = { d, c, h, f };
+  const js = JOURS_SEM.find(j => cells.some(x => new RegExp('\\b' + j + '\\b').test(norm(x))));
+  if (js) q.js = js;
+  return q;
+}
+// Le jour de la semaine écrit dans le fichier doit correspondre à la date ; sinon on corrige l'année si c'est elle qui est fautive
+// « Le stage se compose de 2 blocs : 2 jours (samedi et dimanche) et 2 nuits (vendredi à samedi…) » : un quart manquant d'un bloc est déduit et signalé
+function deduireBlocs(quarts, texte, warn) {
+  const att = [...new Set([...texte.matchAll(/bloc de (\d) (jours|nuits)/g)].map(m => m[0]))].reduce((a, m) => a + +m.match(/\d/)[0], 0); if (!att) return;
+  const add = (d, c, ref) => { if (!quarts.some(q => q.d === d && q.c === c)) { const q = { d, c, h: ref.h, f: ref.f, doute: 'Ajouté par déduction (bloc de 2 ' + (c === 'J' ? 'jours' : 'nuits') + ') : vérifiez avec le document', deduit: true }; quarts.push(q); warn.push('Quart du ' + fdl(d) + ' déduit du bloc : vérifiez') } };
+  const J = quarts.filter(q => q.c === 'J'), N = quarts.filter(q => q.c === 'N'), dow = d => new Date(d + 'T12:00').getDay();
+  if (/bloc de 2 jours/.test(texte) && J.length === 1) { const q = J[0], w = dow(q.d); if (w === 6) add(add1(q.d, 1), 'J', q); else if (w === 0) add(add1(q.d, -1), 'J', q) }
+  if (/bloc de 2 nuits/.test(texte) && N.length === 1) { const q = N[0], w = dow(q.d); const P = pairesDe([[texte]]); if (w === 5) add(add1(q.d, 1), 'N', { h: '19:00', f: P['19:00'] || '07:00' }); else if (w === 6) add(add1(q.d, -1), 'N', { h: '23:15', f: P['23:15'] || '07:45' }) }
+  if (quarts.filter(q => q.c !== 'CGA').length < att) warn.push(att + ' quarts attendus selon le document, ' + quarts.filter(q => q.c !== 'CGA').length + ' trouvés : comparez avec l’original');
+}
+const add1 = (d, n) => { const x = new Date(d + 'T12:00'); x.setDate(x.getDate() + n); return x.getFullYear() + '-' + p2(x.getMonth() + 1) + '-' + p2(x.getDate()) };
+function verifierJours(quarts, warn, ref) {
+  const ans = {}; quarts.forEach(q => { const y = q.d.slice(0, 4); ans[y] = (ans[y] || 0) + 1 });
+  const maj = ref || Object.entries(ans).sort((a, b) => b[1] - a[1])[0]?.[0];
+  quarts.forEach(q => {
+    const jsDe = d => JOURS_SEM[new Date(d + 'T12:00').getDay()];
+    if (maj && q.d.slice(0, 4) !== maj) { const d2 = maj + q.d.slice(4); if (!q.js || jsDe(d2) === q.js) { warn.push('Année corrigée : ' + fdl(q.d) + ' ' + q.d.slice(0, 4) + ' → ' + maj + ' (erreur probable dans le fichier)'); q.d = d2; q.corr = true } }
+    if (q.js && jsDe(q.d) !== q.js) { q.doute = 'Le fichier indique « ' + q.js + ' » mais le ' + fdl(q.d) + ' est un ' + jsDe(q.d); warn.push(q.doute) }
+  });
 }
 
 // ── Analyse d'un fichier : étiquettes, blocs (équipes / stagiaires), quarts ──
@@ -1300,66 +1380,149 @@ const LBL_NOM = /^(nom (du|de la|de l) (stagiaire|etudiant|etudiante)|stagiaire|
 function nomDuFichier(fn) {
   let b = fn.replace(/\.[a-z0-9]+$/i, '').replace(/^[0-9a-f]{8}-/i, '');
   let m = b.match(/^\d+_([A-ZÀ-ÖØ-Ý' -]+?)__([^_]+?)(?:_|$)/); if (m) return decouperNom(m[2].replace(/-/g, '-') + ' ' + m[1]);
-  m = b.match(/^([A-ZÀ-ÖØ-Ý][a-zà-ÿ'-]+)[_ ]([A-ZÀ-ÖØ-Ý][a-zà-ÿ'-]+)$/); if (m && estNom(m[1] + ' ' + m[2])) return { prenom: m[1], nom: m[2] };
+  m = b.match(/(?:^|_-_|\s-\s)([A-ZÀ-ÖØ-Ý][a-zà-ÿ'-]+)[_ ]([A-ZÀ-ÖØ-Ý][a-zà-ÿ'-]+(?:[_ ][A-ZÀ-ÖØ-Ý][a-zà-ÿ'-]+)?)$/); if (m && estNom(m[1] + ' ' + m[2].replace(/_/g, ' '))) return { prenom: m[1], nom: m[2].replace(/_/g, ' ') };
   return null;
 }
-function analyserFichier(rows, fn, D) {
-  const ctx = { svc: null, poste: null }, blocs = []; let cur = null, H = null, labelNom = false;
-  const nouveau = () => { cur = { noms: [], q: [] }; blocs.push(cur) };
+function notreCegep(v) {
+  const s = sig(v).replace(/\b(cegep|college|campus|de|du|des|la|le|l)\b/g, ' ').trim(); if (!s) return true;
+  const me = sig(S.params.inst || ''), mots = s.split(/\s+/).filter(w => w.length > 2);
+  if (mots.length && mots.every(w => me.includes(w))) return true;
+  return s.replace(/\s+/g, '').toUpperCase() === prefixeDe(S.params.inst || '');
+}
+function analyserFichier(rows, fn, D, opt = {}) {
+  const ctx = { svc: null, poste: null, posteBrut: '' }, blocs = [], alertes = []; let cur = null, H = null, labelNom = false, nbDates = 0;
+  const nouveau = () => { cur = { noms: [], ent: [], cg: null, exclu: false }; blocs.push(cur) };
+  const kNom = nm => sig(nm.prenom + ' ' + nm.nom), paires = pairesDe(rows);
+  // Année de référence : « hiver 2027 » dans le fichier ou son nom, sinon la session en cours
+  const anRef = (sig(rows.flat().join(' ') + ' ' + (fn || '')).match(/\b(?:hiver|automne|ete)\s*(20\d\d)\b/) || [])[1] || sessionCourante().slice(-4);
+  // Fichier en tableau (avec une colonne de noms) : on ne prend un nom que sous l'en-tête
+  const aEntete = rows.some(r => { const R = r.map(x => sig(String(x || ''))); return R.some(c => /^(nom|etudiant e?s?|etudiante|stagiaires?|nom complet)$/.test(c)) && R.filter(c => /^(date|dates|heures?|horaire|plage horaire|quart|jour|cegep|college|parrainage|moniteur|groupe|service|poste)$/.test(c)).length >= 1 });
+  const instMots = new Set(CAT_GEO.inst.flatMap(x => sig(x.nom).split(/\s+/)).filter(w => w.length > 3 && !/^(cegep|college|campus|saint|sainte)$/.test(w)));
+  // Service nommé dans l'en-tête (« VILLE DE QUÉBEC … Service de police »)
+  const tete = sig(rows.slice(0, 8).flat().join(' '));
+  const toutF = sig(rows.flat().join(' '));
+  if (/\barrondissements?\b/.test(toutF)) D.svc.forEach(v => { const m = sig(v.nom).match(/ville de (.+)$/); if (m && !ctx.svc && new RegExp('\\b' + m[1] + ' ' + m[1] + '\\b').test(toutF)) ctx.svc = v.nom });
+  if (/service de police/.test(tete) && /ville de/.test(tete)) D.svc.forEach(v => { const m = sig(v.nom).match(/ville de (.+)$/); if (m && !ctx.svc && new RegExp('\\b' + m[1] + '\\b').test(tete)) ctx.svc = v.nom });
+  const nomV = v => { v = String(v || '').replace(/[|]/g, ' ').replace(/\s+/g, ' ').trim(); const m = v.match(/([A-ZÀ-ÖØ-Ý][A-Za-zÀ-ÖØ-öø-ÿ'’ -]+?)\s*,\s*([A-ZÀ-ÖØ-Ý][A-Za-zÀ-ÖØ-öø-ÿ'’-]+(?:[ -][A-ZÀ-ÖØ-Ý][A-Za-zÀ-ÖØ-öø-ÿ'’-]+)?)\s*$/); if (m) return { prenom: m[2].trim(), nom: m[1].trim() }; return v && estNom(v) ? decouperNom(v) : null };
   rows.forEach(r => {
     const cells = r.map(c => String(c || '').replace(/\s+/g, ' ').trim()).filter(Boolean);
     if (!cells.length) return;
-    const low = cells.map(sig), tout = sig(cells.join(' '));
+    const low = cells.map(sig), tout = sig(cells.join(' ')).replace(/\bbeauce centre\b/g, 'robert cliche');
     // étiquette « Libellé : valeur »
+    // « Nom et prénom du stagiaire | Meynckens, Ashley » (sans deux-points, souvent lu par OCR)
+    const mn = tout.match(/^(.*?)\bnom (?:et prenom )?(?:du|de la|de l) (?:stagiaire|etudiant e?|etudiante)\b/);
+    if (mn && mn[1].length < 12) { labelNom = true; nouveau(); const brut = cells.join(' | ').replace(/^.*?stagiaire|^.*?[ée]tudiant\(?e?\)?/i, ''); const nm = nomV(brut.replace(/^[\s|:)0-9D]+/, '')); if (nm) cur.noms.push(nm); return }
+    if (cells[0].startsWith('§FEUILLE§')) { H = null; cur = null; return }
+    if (!labelNom && /^(equipe|groupe|releve)\s*\d+\b/.test(low[0]) && !lireDate(cells.join(' '))) { nouveau(); return }
+    // Rôles et rubriques sans deux-points : jamais un stagiaire
+    if (/^(lieutenants?|lieutenantes?|sergents?|sergentes?|capitaines?|commandants?|commandant adjoint|moniteurs?|monitrices?|parrains?|parrainage|responsables?|coordonnat\w*|telephone|adresse|endroit|poste de police|equipe\s*:?$|equipe$|college|cegep|institution)\b/.test(low[0]) && cells.length <= 4 && !lireDate(cells.join(' '))) {
+      if (/^(college|cegep|institution)\b/.test(low[0]) && cells[1] && !notreCegep(cells[1])) ctx.autreCegep = cells[1];
+      return;
+    }
     let lab = null, val = '';
     if (/:\s*$/.test(cells[0]) && cells.length <= 3) { lab = sig(cells[0]); val = cells.slice(1).join(' ') }
     else if (cells.length === 1 && /^[^:]{3,45}\s?:\s*\S/.test(cells[0])) { const i = cells[0].indexOf(':'); lab = sig(cells[0].slice(0, i)); val = cells[0].slice(i + 1).trim() }
     else if (cells.length === 1 && /:\s*$/.test(cells[0])) { lab = sig(cells[0]) }
     if (lab != null) {
-      if (LBL_NOM.test(lab)) { labelNom = true; nouveau(); const v = val.replace(/\s+/g, ' ').trim(); if (v && estNom(v)) cur.noms.push(decouperNom(v)); return }
-      if (/^poste$|^poste (sq|d affectation|attitre)/.test(lab)) { const p = trouverPoste(sig(val), D); if (p) { ctx.poste = p; ctx.svc = 'Sûreté du Québec' } return }
+      if (LBL_NOM.test(lab)) { labelNom = true; nouveau(); const nm = nomV(val); if (nm) cur.noms.push(nm); return }
+      if (/^(college|cegep|institution|etablissement)$/.test(lab)) { if (val && !notreCegep(val)) ctx.autreCegep = val; return }
+      if (/^poste$|^poste (sq|d affectation|attitre)/.test(lab)) { const vv = sig(val).replace(/\bbeauce centre\b/g, 'robert cliche'); const p = trouverPoste(vv, D) || trouverPoste('mrc ' + vv, D); if (p) { ctx.poste = p; ctx.svc = 'Sûreté du Québec' } else if (val.trim()) { ctx.posteBrut = val.trim(); ctx.svc = 'Sûreté du Québec' } return }
       if (/^(service|service de police|corps de police|milieu de stage|organisation)$/.test(lab)) { const s = trouverSvc(sig(val), D); if (s) ctx.svc = s; return }
       return; // tout autre libellé (coordonnateur, responsable, adresse…) : jamais un stagiaire
     }
     // début d'équipe
-    if (/^(equipe|groupe|releve)\s*\d+\b/.test(low[0]) && !lireDate(cells.join(' '))) { nouveau(); H = null; return }
+    if (!labelNom && /^(equipe|groupe|releve)\s*\d+\b/.test(low[0]) && !lireDate(cells.join(' '))) { nouveau(); H = H && { ...H }; return }
     // ligne d'en-têtes (indices sur la ligne brute)
     const R = r.map(x => sig(String(x || '')));
-    const estH = c => /^(date|dates|heures?|horaire|quart|quarts|jour|moniteur|monitrice|releve|parrainage|parrain|policier|etudiant e?|etudiant e?s?|etudiante|stagiaires?|nom|prenom|service|poste|superviseur|groupe|activite)$/.test(c);
+    const estH = c => /^(date|dates|heures?|horaire|plage horaire|quart|quarts|jour|moniteur|monitrice|releve|parrainage|parrain|policier|etudiant e?|etudiant e?s?|etudiante|stagiaires?|nom|prenom|service|poste|superviseur|groupe|activite|cegep|college)$/.test(c);
     if (R.filter(estH).length >= 2) {
       const ix = re => R.findIndex(c => re.test(c));
-      H = { p: ix(/^prenom/), n: ix(/^(nom|nom de famille|etudiant e?s?|etudiante|stagiaires?|nom complet|nom du stagiaire)$/), s: ix(/^(service|corps de police)/), o: ix(/^poste/) };
+      H = { p: ix(/^prenom/), n: ix(/^(nom|nom de famille|etudiant e?s?|etudiante|stagiaires?|nom complet|nom du stagiaire)$/), s: ix(/^(service|corps de police)/), o: ix(/^poste/), cg: ix(/^(cegep|college|institution|ecole)$/) };
       if (!cur) nouveau(); return;
     }
     // service / poste dans un titre
-    if (cells.length <= 2 && !cells.some(estNom) && !lireDate(cells.join(' ')) && !/\b(cegep|college|techniques? policieres?|coordonnat|ecole nationale|enpq)\b/.test(tout)) { const p = trouverPoste(tout, D), s = trouverSvc(tout, D); if (p) { ctx.poste = p; ctx.svc = 'Sûreté du Québec' } else if (s) ctx.svc = s }
+    if (cells.length <= 2 && !lireDate(cells.join(' ')) && !H) {
+      const inst = sig(cells.join(' ')).split(/\s+/).some(w => instMots.has(w)) || /\b(cegep|college|coordonnat|ecole nationale|enpq)\b/.test(tout);
+      const s = trouverSvc(tout, D);
+      if (s && s !== 'Sûreté du Québec' && !inst) ctx.svc = s;
+      else if (!inst && !cells.some(estNom) && !/\btechniques? policieres?\b/.test(tout)) { const p = trouverPoste(tout, D); if (p) { ctx.poste = p; ctx.svc = 'Sûreté du Québec' } else if (s) ctx.svc = s }
+    }
     // quart
-    const q = lireQuart(cells);
+    const q = lireQuart(cells, paires);
+    if (q) nbDates++;
+    else if (/a determiner|a confirmer|\bad\b/.test(tout) && /\b(cga|releve|quart)\b/.test(tout)) alertes.push((/\bcga\b/.test(tout) ? 'Activité CGA' : 'Un quart') + ' « à déterminer » : aucune date dans le fichier');
     // nom
     let nm = null; const v = r.map(x => String(x || '').replace(/\s+/g, ' ').trim());
     if (H) { if (H.p >= 0 && H.n >= 0 && v[H.p] && v[H.n]) nm = { prenom: v[H.p], nom: v[H.n] }; else if (H.n >= 0 && v[H.n] && estNom(v[H.n])) nm = decouperNom(v[H.n]) }
-    else if (!labelNom && !q && cells.length <= 4) { const c = cells.find(estNom); if (c) nm = decouperNom(c) }
+    else if (!labelNom && !aEntete && !q && cells.length <= 4) { const c = cells.find(x => estNom(x) && !sig(x).split(/\s+/).some(w => instMots.has(w))); if (c) nm = decouperNom(c) }
     if (!cur) nouveau();
-    if (nm) { const k = sig(nm.prenom + ' ' + nm.nom); if (!cur.noms.some(x => sig(x.prenom + ' ' + x.nom) === k)) cur.noms.push(nm) }
-    if (q) cur.q.push(q);
+    if (nm && H && H.cg >= 0) { const cg = v[H.cg] || ''; if (cur.noms.length && cur.cg != null && sig(cg) !== sig(cur.cg)) nouveau(); cur.cg = cg; cur.exclu = !!cg && !notreCegep(cg) }
+    if (nm && !cur.noms.some(x => kNom(x) === kNom(nm))) cur.noms.push(nm);
+    if (nm || q) cur.ent.push({ k: nm ? kNom(nm) : null, q });
   });
-  // stagiaire inscrit dans le nom du fichier (« 7210_BERNARD__Mathias_… », « Olivier_Fortin »)
+  // stagiaire inscrit dans le nom du fichier (« 7210_BERNARD__Mathias_… », « Olivier_Fortin », « … - Adam_Drouin »)
   const fnom = nomDuFichier(fn || '');
-  if (fnom) { const vides = blocs.filter(b => !b.noms.length && b.q.length); if (vides.length) vides.forEach(b => b.noms.push(fnom)); else if (!blocs.some(b => b.noms.length)) { nouveau(); cur.noms.push(fnom) } }
-  const out = [];
-  blocs.forEach(b => b.noms.forEach(nm => {
-    const qs = {}; b.q.forEach(q => { qs[q.d + q.c] = q }); 
-    out.push({ ...nm, svc: ctx.poste ? 'Sûreté du Québec' : ctx.svc, poste: ctx.poste, sup: null, groupe: '', quarts: Object.values(qs).sort((a, z) => a.d.localeCompare(z.d)), sur: ctx.svc || ctx.poste ? 'ok' : 'non', src: fn || '' });
-  }));
+  if (fnom) { const vides = blocs.filter(b => !b.noms.length && b.ent.some(e => e.q)); if (vides.length) vides.forEach(b => b.noms.push(fnom)); else if (!blocs.some(b => b.noms.length)) { nouveau(); cur.noms.push(fnom) } }
+  const out = []; let nbQ = 0;
+  blocs.forEach(b => {
+    if (!b.noms.length) return;
+    const cpt = {}; b.ent.forEach(e => { if (e.k) cpt[e.k] = (cpt[e.k] || 0) + 1 });
+    const modeLigne = Object.values(cpt).some(n => n > 1);   // un nom répété sur plusieurs lignes = quarts propres à chaque nom
+    const par = {}; let dernier = null;
+    b.ent.forEach(e => { if (e.k) dernier = e.k; if (!e.q) return; const cle = modeLigne ? (e.k || dernier) : '*'; (par[cle] ||= []).push(e.q) });
+    b.noms.forEach(nm => {
+      const L = modeLigne ? (par[kNom(nm)] || []) : (par['*'] || []), qs = {};
+      L.forEach(q => { qs[q.d + q.c] = q });
+      const warn = [...alertes], quarts = Object.values(qs).map(q => ({ ...q }));
+      verifierJours(quarts, warn, anRef); if (!opt.sansDeduction) deduireBlocs(quarts, toutF, warn); quarts.sort((a, z) => a.d.localeCompare(z.d)); if (!b.exclu) nbQ += quarts.length;
+      if (ctx.autreCegep) { b.exclu = true }
+      if (b.exclu) warn.unshift('Autre établissement (' + (b.cg || ctx.autreCegep) + ') : ignoré(e)');
+      if (!b.exclu && ctx.posteBrut && !ctx.poste) warn.push('Poste « ' + ctx.posteBrut + ' » non reconnu : choisissez-le');
+      if (!b.exclu && !quarts.length) warn.push('Aucun quart daté trouvé');
+      out.push({ ...nm, svc: ctx.poste ? 'Sûreté du Québec' : ctx.svc, poste: ctx.poste, posteBrut: ctx.posteBrut, sup: null, groupe: '', quarts, exclu: b.exclu, warn, sur: ctx.svc || ctx.poste ? 'ok' : 'non', src: fn || '' });
+    });
+  });
+  out.verif = { fichier: fn, dates: nbDates, quarts: nbQ };
+  return out;
+}
+
+const levD = (a, b) => { if (Math.abs(a.length - b.length) > 3) return 9; const d = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const q = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q } } return d[b.length] };
+// Fichier lu par OCR en plusieurs passes : on garde ce qui est confirmé, on signale le reste
+function analyserVariantes(f, D) {
+  const V = f.rows.variantes, res = V.map(rows => analyserFichier(rows, f.nom, D, { sansDeduction: true })), fn = nomDuFichier(f.nom), kN = x => sig(x.prenom + ' ' + x.nom);
+  const G = [];
+  res.forEach((L, vi) => L.forEach(x => { const k = kN(x); let g = G.find(g => g.k === k || levD(g.k, k) <= 2); if (!g) { g = { k, items: [], vs: new Set(), noms: {} }; G.push(g) } g.items.push(x); g.vs.add(vi); g.noms[k] = (g.noms[k] || 0) + 1 }));
+  if (fn) { const k = kN(fn); const g = G.find(g => g.k === k || levD(g.k, k) <= 2); if (g) { g.fichier = true; g.noms[k] = (g.noms[k] || 0) + 10 } }
+  let garde = G.filter(g => g.vs.size >= 2 || g.fichier);
+  if (!garde.length && G.length) garde = [G.sort((a, b) => b.vs.size - a.vs.size)[0]];
+  if (!garde.length && fn) { const q = res.flat(); garde = [{ k: kN(fn), items: [{ ...fn, svc: q[0]?.svc, poste: q[0]?.poste, quarts: [], warn: [] }], vs: new Set([0]), noms: { [kN(fn)]: 1 }, seulFichier: true }] }
+  const out = garde.map(g => {
+    const kBest = Object.entries(g.noms).sort((a, b) => b[1] - a[1])[0][0], base = g.items.find(x => kN(x) === kBest) || (fn && kN(fn) === kBest ? fn : g.items[0]);
+    const vote = key => { const c = {}; g.items.forEach(x => { if (x[key]) c[x[key]] = (c[x[key]] || 0) + 1 }); return Object.entries(c).sort((a, b) => b[1] - a[1])[0]?.[0] || null };
+    const Q = {}; g.items.forEach(x => (x.quarts || []).forEach(q => { const k = q.d + q.c; (Q[k] ||= { q, n: 0, hs: {} }).n++; const hk = q.h + '-' + q.f; Q[k].hs[hk] = (Q[k].hs[hk] || 0) + 1 }));
+    const warn = [...new Set(g.items.flatMap(x => x.warn || []))].filter(w => !/Aucun quart daté/.test(w));
+    const q15 = x => { const [a, b] = x.split(':').map(Number), m = Math.round(b / 15) * 15; return p2((a + (m === 60 ? 1 : 0)) % 24) + ':' + p2(m % 60) };
+    const quarts = Object.values(Q).map(({ q, n, hs }) => { const [h, fz] = Object.entries(hs).sort((a, b) => b[1] - a[1])[0][0].split('-'); const r = { ...q, h: q15(h), f: q15(fz) }; if (V.length > 1 && n < 2 && !q.doute) r.doute = 'Lu dans 1 passe sur ' + V.length + ' : comparez avec l’image'; return r }).sort((a, b) => a.d.localeCompare(b.d));
+    deduireBlocs(quarts, sig(V.flat(2).join(' ')), warn); quarts.sort((a, b) => a.d.localeCompare(b.d));
+    if (!quarts.length) warn.push('Aucun quart lisible : ajoutez-les à la main ou envoyez une photo plus nette');
+    if (g.vs.size < 2 && !g.fichier) warn.push('Nom lu une seule fois : vérifiez l’orthographe');
+    if (g.seulFichier) warn.push('Nom tiré du nom du fichier seulement');
+    return { ...base, prenom: base.prenom, nom: base.nom, svc: vote('svc'), poste: vote('poste'), posteBrut: vote('posteBrut') || '', exclu: g.items.every(x => x.exclu), quarts, warn, ocr: true, apercus: f.rows.apercus, src: f.nom };
+  });
+  out.verif = { fichier: f.nom, dates: Math.max(...res.map(r => r.verif?.dates || 0), 0), quarts: out.reduce((a, x) => a + x.quarts.length, 0), ocr: true, apercus: f.rows.apercus };
   return out;
 }
 
 function analyser(rows, fichiers) {
   const D = dico(), liste = fichiers || [{ nom: '', rows }];
-  const brut = liste.flatMap(f => analyserFichier(f.rows, f.nom, D));
+  const parFichier = liste.map(f => f.rows && f.rows.variantes ? analyserVariantes(f, D) : analyserFichier(f.rows, f.nom, D));
+  IMP.verif = parFichier.map(x => x.verif);
+  const brut = parFichier.flat();
   // fusion des doublons (même personne dans plusieurs fichiers)
   const par = new Map();
-  brut.forEach(x => { const k = sig(x.prenom + ' ' + x.nom); const o = par.get(k); if (!o) par.set(k, x); else { o.svc = o.svc || x.svc; o.poste = o.poste || x.poste; const qs = {}; [...o.quarts, ...x.quarts].forEach(q => qs[q.d + q.c] = q); o.quarts = Object.values(qs).sort((a, z) => a.d.localeCompare(z.d)); o.src += ', ' + x.src } });
+  brut.forEach(x => { const k = sig(x.prenom + ' ' + x.nom); const o = par.get(k); if (!o) par.set(k, x); else { o.svc = o.svc || x.svc; o.poste = o.poste || x.poste; o.exclu = o.exclu && x.exclu; o.apercus = [...(o.apercus || []), ...(x.apercus || [])]; o.warn = [...new Set([...(o.warn || []), ...(x.warn || [])])].filter(w => !(o.poste && /non reconnu/.test(w)) && !(/à déterminer/.test(w) && [...o.quarts, ...x.quarts].some(q => q.c === 'CGA'))); const qs = {}, ka = new Set(o.quarts.map(q => q.d + q.c)), kb = new Set(x.quarts.map(q => q.d + q.c)), diff = o.quarts.length && x.quarts.length && [...ka].some(k => !kb.has(k)) && [...kb].some(k => !ka.has(k));
+    [...o.quarts, ...x.quarts].forEach(q => { const k = q.d + q.c; qs[k] = diff && !(ka.has(k) && kb.has(k)) ? { ...q, doute: 'Présent dans un seul des fichiers (' + (ka.has(k) ? o.src : x.src).split(',')[0] + ')' } : q });
+    if (diff) o.warn = [...(o.warn || []), 'Les fichiers « ' + o.src.split(',')[0] + ' » et « ' + x.src + ' » donnent des horaires différents : décochez les quarts à ne pas garder']; o.quarts = Object.values(qs).sort((a, z) => a.d.localeCompare(z.d)); o.src += ', ' + x.src } });
   const out = [...par.values()];
   const lev = (a, b) => { if (Math.abs(a.length - b.length) > 2) return 9; const d = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const q = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q } } return d[b.length] };
   const deja = S.stu.length > 0;
@@ -1367,7 +1530,7 @@ function analyser(rows, fichiers) {
     const k = sig(x.prenom + ' ' + x.nom), k2 = sig(x.nom + ' ' + x.prenom);
     let s = S.stu.find(s => sig(s.nom) === k || sig(s.nom) === k2 || sig(s.nomf + ' ' + s.prenom) === k);
     if (!s && k.length > 6) { const c = S.stu.map(s => ({ s, d: Math.min(lev(sig(s.nom), k), lev(sig(s.nom), k2)) })).filter(z => z.d <= 2).sort((a, b) => a.d - b.d); if (c.length) { s = c[0].s; x.proche = s.nom } }
-    x.ref = s ? s.ref : null; x.on = true;
+    x.ref = s ? s.ref : null; x.on = !x.exclu;
   });
   return out;
 }
@@ -1400,6 +1563,7 @@ async function impFichiers(files) {
     try { IMP.busy = 'Lecture de « ' + f.name + ' »…'; ui.modal = impModal(); render(); IMP.fichiers.push({ nom: f.name, rows: await lireFichier(f, p => { IMP.busy = 'Lecture de la photo « ' + f.name + ' » : ' + p + ' %'; const b = document.querySelector('.mod .spin + b'); if (b) b.textContent = IMP.busy }) }) }
     catch (e) { console.error(e); errs.push(f.name + ' : ' + e.message) }
   }
+  if (IMP.ocrW) { try { await IMP.ocrW.terminate() } catch (e) { } IMP.ocrW = null }
   IMP.busy = ''; IMP.res = analyser(null, IMP.fichiers);
   if (!IMP.res.length) { IMP.res = null; toast(errs[0] || 'Aucun nom d’étudiant reconnu dans ce fichier.'); }
   else if (errs.length) toast(errs.join(' · '));
@@ -1469,7 +1633,7 @@ vEtu = function () {
   const list = S.stu.filter(s => (!f || (s.nom + s.ref).toLowerCase().includes(f)) && (!S.fsvc || s.svc === S.fsvc || (S.fsvc === 'inc' && manque(s).length)));
   [...SEL].forEach(r => { if (!stuOf(r)) SEL.delete(r) });
   const tous = list.length && list.every(s => SEL.has(s.ref));
-  return `<div class="vh fade"><div><h1>Étudiant(e)s</h1><p>Numéro de référence aléatoire (aucun numéro de DA, loi 25). Un dossier est complet avec un superviseur, un service et, pour la SQ, un poste.</p></div><div class="row"><button class="btn au" data-a="imp">✨ Importer et placer automatiquement</button><button class="btn p" data-a="addstu">+ Ajouter</button></div></div>
+  return `<div class="vh fade"><div><h1>Liste des étudiant(e)s</h1><p>Numéro de référence aléatoire (aucun numéro de DA, loi 25). Un dossier est complet avec un superviseur, un service et, pour la SQ, un poste.</p></div><div class="row"><button class="btn au" data-a="imp">✨ Importer et placer automatiquement</button><button class="btn p" data-a="addstu">+ Ajouter</button></div></div>
  <div class="card fade"><div class="row" style="margin-bottom:12px"><input class="in" id="q" placeholder="Rechercher un nom ou une référence" value="${esc(S.filter)}" style="max-width:320px">
   <select class="sm" id="fsvc" aria-label="Filtrer"><option value="">Tous les services</option>${SVC.map(v => `<option value="${v.id}" ${S.fsvc === v.id ? 'selected' : ''}>${esc(v.court)}</option>`).join('')}<option value="inc" ${S.fsvc === 'inc' ? 'selected' : ''}>Incomplets seulement</option></select><span class="sp"></span>
   ${SEL.size ? `<button class="btn sm" data-a="selnone">Désélectionner</button><button class="btn sm" data-a="delsel" style="color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--line))">Retirer la sélection (${SEL.size})</button>` : ''}
@@ -1479,7 +1643,7 @@ vEtu = function () {
  <td><select class="sm" data-f="sup" data-r="${s.ref}" aria-label="Superviseur"><option value="">— choisir —</option>${S.ens.filter(e => e.actif).map(e => `<option value="${e.id}" ${s.sup === e.id ? 'selected' : ''}>${esc(e.nom)}</option>`).join('')}</select></td>
  <td><div class="row" style="flex-wrap:nowrap;gap:8px">${s.svc ? logoSvc(s.svc, 30) : '<span style="width:30px;flex:none"></span>'}<select class="sm" data-f="svc" data-r="${s.ref}" aria-label="Service"><option value="">— choisir —</option>${SVC.map(v => `<option value="${v.id}" ${s.svc === v.id ? 'selected' : ''}>${esc(v.court)}</option>`).join('')}</select></div></td>
  <td>${s.svc === 'SQ' ? `<select class="sm" data-f="poste" data-r="${s.ref}" aria-label="Poste"><option value="">— choisir —</option>${POSTES.map(p => `<option ${s.poste === p[0] ? 'selected' : ''} value="${esc(p[0])}">${esc(p[0].replace('Poste de la MRC ', ''))} · ${p[1]} km</option>`).join('')}</select>` : '<span class="mut">—</span>'}</td>
- <td>${m.length ? `<span class="pill warn">${m.join(', ')}</span>` : S.fiches[s.ref] ? '<span class="pill ok">Fiche reçue</span>' : '<span class="pill">Complet</span>'}</td>
+ <td>${m.length ? `<span class="pill warn">${m.join(', ')}</span>` : S.fiches[s.ref] ? (S.fiches[s.ref].enCorrection ? '<span class="pill warn">Rouverte · en correction</span>' : '<span class="pill ok">Fiche reçue</span>') : '<span class="pill" title="Service, poste et superviseur(e) assignés">Prêt · fiche à venir</span>'}</td>
  <td><button class="btn ghost sm" data-a="delstu" data-r="${s.ref}" aria-label="Retirer ${esc(s.nom)}">Retirer</button></td></tr>` }).join('') || '<tr><td colspan="8" class="empty">Aucun(e) étudiant(e). Touchez « Importer et placer automatiquement » ou « + Ajouter ».</td></tr>'}</tbody></table></div></div>`
 };
 document.addEventListener('change', e => {
@@ -1504,11 +1668,11 @@ Object.assign(LIVE, {
     if (need && ($('#delok')?.value || '').trim().toUpperCase() !== 'RETIRER') return toast('Écrivez RETIRER pour confirmer');
     const ids = delRefs.map(r => stuOf(r)?.id).filter(Boolean);
     b.disabled = true; b.textContent = 'Retrait…';
-    for (let i = 0; i < ids.length; i += 100) await Q(sb.from('stagiaires').delete().in('id', ids.slice(i, i + 100)));
+    for (let i = 0; i < ids.length; i += 40) await Q(sb.from('stagiaires').delete().in('id', ids.slice(i, i + 40)));
     SEL.clear(); ui.modal = null; toast(ids.length + ' étudiant(e)(s) retiré(e)(s)'); await reload();
   }
 });
-Object.defineProperty(window, 'RVI', { get: () => ({ analyser, estNom, decouperNom, IMP, lib, lireFichier, montrer: F => { IMP.res = analyser(null, F); ui.modal = impModal(); render() } }) });
+Object.defineProperty(window, 'RVI', { get: () => ({ analyser, estNom, decouperNom, IMP, lib, lireFichier, tsvLignes, montrer: F => { IMP.res = analyser(null, F); ui.modal = impModal(); render() }, ouvrirRes: () => { ui.modal = impModal(); render() } }) });
 
 // ═════════════════════════════════════════════════════════════════════
 //  RELÈVE — Choix du cégep, invitations multiples, grille modifiable
@@ -1695,7 +1859,7 @@ function wowChart(f, nums, ovr) {
     : `<g transform="translate(${C - 22} ${C - 26})" class="wshield"><path d="M22 2 4 9v12c0 11 7.7 21 18 24 10.3-3 18-13 18-24V9z" fill="none" stroke-width="2.4"/><path d="m14 24 6 6 11-12" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   const leg = ord.map(([k, nom, p], i) => {
     const kk = apprK(p), co = kk ? coteOf(kk) : null;
-    return `<div class="wleg" style="animation-delay:${.3 + i * .12}s"><span class="wdot" style="background:linear-gradient(135deg,${WCOL[k][0]},${WCOL[k][1]})"></span><div class="wln"><b>${nom}</b>${nums ? `<span>${p == null ? 'Aucune cote' : esc(appr(p))}</span>` : ''}</div>${nums ? `<span class="wv">${p == null ? '—' : Math.round(p * 100) + '<small> %</small>'}</span>` : `<span class="wbar"><i style="width:${p == null ? 0 : Math.round(p * 100)}%;background:linear-gradient(90deg,${WCOL[k][1]},${WCOL[k][0]})"></i></span>`}</div>`;
+    return `<div class="wleg" style="animation-delay:${.3 + i * .12}s"><span class="wdot" style="background:linear-gradient(135deg,${WCOL[k][0]},${WCOL[k][1]})"></span><div class="wln"><b>${nom}</b>${nums ? `<span>${p == null ? 'Aucune cote' : esc(appr(p))}</span>` : ''}</div>${nums ? `<span class="wbar"><i style="width:${p == null ? 0 : Math.round(p * 100)}%;background:linear-gradient(90deg,${WCOL[k][1]},${WCOL[k][0]})"></i></span><span class="wv">${p == null ? '—' : Math.round(p * 100) + '<small> %</small>'}</span>` : `<span class="wbar"><i style="width:${p == null ? 0 : Math.round(p * 100)}%;background:linear-gradient(90deg,${WCOL[k][1]},${WCOL[k][0]})"></i></span>`}</div>`;
   }).join('');
   return `<div class="card wow"><div class="wowin"><div class="wowsvg"><svg viewBox="-14 -14 348 348" role="img" aria-label="Résultats : global, savoir, savoir-faire, savoir-être"><defs>${grads}<filter id="${uid}glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g transform="rotate(-90 ${C} ${C})">${rings}</g>${ticks}${centre}</svg></div>
    <div class="wside"><span class="wkick">${ovr ? ovr.kick : nums ? 'Résultats de la fiche' : 'Portrait de l’étudiant(e)'}</span><h3>${ovr ? ovr.title : nums ? 'Résultat global et par savoir' : 'Global, savoir, savoir-faire et savoir-être'}</h3>${leg}${ovr && ovr.extra ? ovr.extra : ''}<p class="wnote">${ovr ? ovr.note : nums ? 'Traits sur les anneaux : seuils À améliorer 60 %, Bon 75 %, Supérieur 85 % et Exceptionnel 95 %. Les N/E sont retirés du calcul.' : 'Plus un anneau est rempli, plus le résultat est élevé. Les traits marquent les seuils de la grille.'}</p></div></div></div>`;
@@ -1843,7 +2007,9 @@ Object.assign(LIVE, {
 const polPick1 = polPick;
 polPick = function (ref) {
   polPick1(ref);
-  if (S.polCur === ref && S.pol && !S.pol.sent) { S.pol.nom = ''; S.pol.mat = ''; S.pol.step = 0; S.polLast = null; render() }
+  const F = stuOf(ref)?.F;
+  if (S.polCur === ref && S.pol && !S.pol.sent && !(F && F.rouverte)) { S.pol.nom = ''; S.pol.mat = ''; S.pol.step = 0; S.polLast = null; render() }
+  else if (S.polCur === ref && S.pol && F && F.rouverte) { S.pol.nom = F.policier_nom || S.pol.nom; S.pol.mat = F.policier_matricule || S.pol.mat; S.pol.step = 0; render(); toast('Fiche rouverte par la coordination : corrigez-la puis transmettez-la de nouveau') }
 };
 
 // ── Policier : critères oubliés mis en évidence (plus besoin de les chercher) ──
@@ -1883,5 +2049,579 @@ Object.assign(LIVE, {
 });
 // après une cote, si on est en mode « manquants », passer au prochain oublié
 document.addEventListener('click', e => { if (S.role === 'pol' && S.pol?.showMiss && S.pol.step === 2 && e.target.closest('[data-a="cote"]') && critManquants().length) allerManquant() });
+
+// ── Quarts terminés : seuls ceux-là peuvent être évalués ──
+function quartFin(q) { const e = new Date(q.d + 'T' + (q.f || '23:59')); if (q.f && q.h && q.f <= q.h) e.setDate(e.getDate() + 1); return e }
+const quartFini = q => quartFin(q) <= new Date();
+function quartsFaits(s) { const f = S.fiches[s.ref], ev = new Set(f ? f.quarts : []); return s.q.filter(q => q.c !== 'CGA' && (quartFini(q) || ev.has(q.d))).length }
+const vPol3 = vPol;
+vPol = function () {
+  if (S.polCur && S.pol && !S.pol.sent) { const s = polStu(); S.pol.quarts = S.pol.quarts.filter(d => { const q = s.q.find(x => x.d === d && x.c !== 'CGA'); return !q || quartFini(q) }) }
+  let h = vPol3();
+  if (!S.polCur || !S.pol || S.pol.sent || S.pol.step !== 1) return h;
+  const s = polStu(), fut = s.q.filter(q => q.c !== 'CGA' && !quartFini(q));
+  fut.forEach(q => { h = h.split(`data-a="pq" data-v="${q.d}"`).join(`data-a="pqfut" data-v="${q.d}" aria-disabled="true" style="opacity:.5;cursor:not-allowed"`) });
+  if (fut.length) h = h.replace(/(<div class="qs"[^>]*>)/, `<div class="sec" style="margin-top:12px">${ic('lock')}<span>${fut.length} quart${fut.length > 1 ? 's' : ''} pas encore terminé${fut.length > 1 ? 's' : ''} (grisé${fut.length > 1 ? 's' : ''}) : vous pourrez l’évaluer après la fin du quart.</span></div>$1`);
+  return h;
+};
+Object.assign(LIVE, { pqfut: b => { const q = polStu().q.find(x => x.d === b.dataset.v); toast('Ce quart n’est pas encore terminé' + (q ? ' (' + fdl(q.d) + ', ' + q.h + '–' + q.f + ')' : '') + ' : vous pourrez l’évaluer après.') } });
+
+
+// ══════════ Vague 1 (décembre 2026) ══════════
+
+// ── Sigle des références : même règle que le fichier Excel (PrefixeDe) ──
+function prefixeDe(nom) {
+  nom = String(nom || '');
+  let i = nom.indexOf(' - '); if (i < 0) i = nom.indexOf(' — '); if (i >= 0) nom = nom.slice(0, i);
+  i = nom.indexOf('('); if (i >= 0) nom = nom.slice(0, i);
+  nom = nom.replace(/[’']/g, ' ').normalize('NFD').replace(/\p{M}/gu, '').toUpperCase().replace(/[-_]/g, ' ');
+  let typ = '', ini = '', premier = '', nb = 0, apres = false;
+  nom.split(' ').forEach(w => {
+    const t = w.replace(/[^A-Z]/g, ''); if (!t) return;
+    if (['CEGEP', 'COLLEGE', 'CAMPUS', 'ECOLE', 'INSTITUT'].includes(t)) { if (!typ) { typ = t[0]; apres = nb > 0 } return }
+    if (['DE', 'DU', 'DES', 'D', 'L', 'LA', 'LE', 'LES', 'ET', 'OF', 'THE', 'EN', 'AU', 'AUX', 'A'].includes(t)) return;
+    nb++; if (nb === 1) premier = t; ini += t[0];
+  });
+  if (!nb) return 'ETU';
+  if (nb === 1) return premier.slice(0, 3);
+  return (apres ? ini + typ : typ + ini).slice(0, 4);
+}
+
+// ── Session en cours (novembre à mai = hiver ; juin à octobre = automne) ──
+function sessionCourante() { const d = new Date(), m = d.getMonth() + 1, y = d.getFullYear(); return m >= 11 ? 'hiver ' + (y + 1) : m <= 5 ? 'hiver ' + y : 'automne ' + y }
+
+// ── Services et logos triés par proximité de l'institution ──
+const kmDe = (a, b, c, d) => { const R = 6371, r = x => x * Math.PI / 180, dl = r(c - a), dg = r(d - b), h = Math.sin(dl / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(dg / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)) };
+function kmSvc(nom) {
+  if (DB.cfg?.lat == null) return 9999;
+  if (/s[uû]ret[ée] du qu[ée]bec/i.test(nom)) return -1;
+  const g = CAT_GEO.svc.find(x => norm(x.nom) === norm(nom)); return g && g.lat != null ? kmDe(DB.cfg.lat, DB.cfg.lng, g.lat, g.lng) : 9998;
+}
+function ordreProximite() {
+  if (DB.cfg?.lat == null) return;
+  SVC.sort((a, b) => kmSvc(a.nom) - kmSvc(b.nom));
+  if (!ordreProximite.cat) { ordreProximite.cat = true; CAT_SVC.sort((a, b) => (a.autre ? 1e5 : kmSvc(a.nom)) - (b.autre ? 1e5 : kmSvc(b.nom))) }
+}
+
+// ── Menu de gauche : logo plus gros, information mieux disposée ──
+side = function () {
+  if (S.role === 'pol' || !S.auth[S.role]) return '';
+  const nb = Object.values(S.fiches).filter(f => !f.lu).length, inc = S.stu.filter(s => manque(s).length).length;
+  const me = S.role === 'ens' ? S.ens[0] : null, nomI = String(S.params.inst || ''), [n1, n2] = nomI.split(' — ');
+  return `<div class="inst2">${logoInst(96)}<div class="inst2t"><b>${esc(n1)}</b>${n2 ? `<span class="inst2v">${esc(n2)}</span>` : ''}</div>
+   <div class="inst2r"><span class="pill ${S.role === 'coord' ? 'au' : 'ok'}">${S.role === 'coord' ? 'Coordination des stages' : 'Enseignant(e) · ' + esc(me?.nom || '')}</span><span class="pill">Session ${sessionCourante()}</span></div></div>
+ <nav class="nav" aria-label="Sections">${NAV[S.role].map(([k, l]) => `<button data-a="nav" data-v="${k}" ${S.view === k ? 'aria-current="page"' : ''}>${ic(k === 'dash' && S.role === 'ens' ? 'etu' : k)}<span>${l}</span>${k === 'fic' && nb ? `<span class="pill au">${nb}</span>` : ''}${k === 'etu' && inc ? `<span class="pill warn">${inc}</span>` : ''}</button>`).join('')}</nav>
+ <div style="margin-top:18px;padding:0 6px"><button class="btn sm" data-a="cmd" style="width:100%;justify-content:space-between">Rechercher <span class="kbd">Ctrl K</span></button></div>
+ <p class="copy side">© ${new Date().getFullYear()} Stéphane Lessard<br>Tous droits réservés</p>`;
+};
+
+// ── Moins de flashs : on ne remplace le contenu que s'il a changé, sans rejouer les animations ──
+(function () {
+  const d = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+  ['#main', '#side', '#ovl'].forEach(sel => {
+    const el = document.querySelector(sel); if (!el) return;
+    Object.defineProperty(el, 'innerHTML', { configurable: true, get() { return d.get.call(this) }, set(v) { if (v === this.__rvLast) return; this.__rvLast = v; d.set.call(this, v) } });
+  });
+})();
+const render9 = render;
+render = function () {
+  ordreProximite();
+  const m = document.getElementById('main'), cle = S.role + '|' + (S.lv?.scr || '') + '|' + S.view + '|' + (S.polCur || '') + '|' + (S.pol?.step ?? '');
+  const meme = cle === render.cle; render.cle = cle;
+  render9();
+  if (m) {
+    m.classList.toggle('still', meme);
+    if (!m.querySelector(':scope > .copy')) m.insertAdjacentHTML('beforeend', `<p class="copy">© ${new Date().getFullYear()} Stéphane Lessard · Tous droits réservés</p>`);
+  }
+};
+
+// ── Boutons de confirmation (réouverture, 2FA, code mot de passe) ──
+const confirmBox = (titre, texte, attrs, okTxt) => `<div class="mod"><header><h2>${titre}</h2><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header><div class="bd"><p style="margin:0;line-height:1.5">${texte}</p></div><footer><button class="btn" data-a="close">Annuler</button><button class="btn p" ${attrs}>${okTxt}</button></footer></div>`;
+const LV = { rouvrir: LIVE.rouvrir, rouvrirf: LIVE.rouvrirf, mdpcode: LIVE.mdpcode };
+Object.assign(LIVE, {
+  rouvrir: b => { const r = b.dataset.r, s = stuOf(r); ui.modal = confirmBox('Rouvrir la fiche ?', `La fiche de <b>${esc(s.nom)}</b> redevient modifiable par le policier, avec le lien de son poste. Elle reste dans « Fiches reçues » avec la mention <b>« En correction »</b> jusqu’à la nouvelle remise.`, `data-a="rouvrirok" data-r="${r}"`, 'Oui, rouvrir la fiche'); render() },
+  rouvrirok: b => LV.rouvrir(b),
+  rouvrirf: b => { const f = b.dataset.f; ui.modal = confirmBox('Rouvrir cette fiche ?', 'Le policier pourra la corriger avec le lien de son poste. Elle reste visible avec la mention <b>« En correction »</b> jusqu’à la nouvelle remise.', `data-a="rouvrirfok" data-f="${f}"`, 'Oui, rouvrir'); render() },
+  rouvrirfok: b => LV.rouvrirf(b),
+  mdpcode: b => { const e = S.ens[+b.dataset.i]; ui.modal = confirmBox('Créer un code « mot de passe oublié » ?', `Un code à usage unique, valide 48 heures, sera créé pour <b>${esc(e.nom)}</b>. Vous le lui transmettez par votre messagerie ; elle ou il choisira un nouveau mot de passe. L’ancien mot de passe cessera de fonctionner.`, `data-a="mdpcodeok" data-i="${b.dataset.i}"`, 'Créer le code'); render() },
+  mdpcodeok: b => LV.mdpcode(b)
+});
+
+// ── Horaire : choix explicite du quart (plus de changement au hasard d'un clic) ──
+const LVh = LIVE.hcell;
+Object.assign(LIVE, {
+  hcell: b => {
+    const s = stuOf(b.dataset.r), d = b.dataset.d, cur = s.q.find(q => q.d === d);
+    const opt = [['J', 'Jour', HRS.J], ['S', 'Soir', HRS.S], ['N', 'Nuit', HRS.N], ['CGA', 'CGA', HRS.CGA]];
+    ui.modal = `<div class="mod"><header><div><h2>${cur ? 'Modifier le quart' : 'Ajouter un quart'}</h2><p class="mut" style="margin:4px 0 0">${esc(s.nom)} · ${fdl(d)}${cur ? ' · actuellement : <b>' + ({ J: 'Jour', S: 'Soir', N: 'Nuit' }[cur.c] || cur.c) + ' ' + cur.h + '–' + cur.f + '</b>' : ''}</p></div><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header>
+     <div class="bd"><div class="hchoix">${opt.map(([k, l, h]) => `<button class="hc2 ${k}" data-a="hset" data-r="${s.ref}" data-d="${d}" data-c="${k}" ${cur && cur.c === k ? 'aria-pressed="true"' : ''}><b>${l}</b><span>${h ? h[0] + ' – ' + h[1] : ''}</span></button>`).join('')}</div>
+     ${cur ? `<button class="btn danger-o" data-a="hset" data-r="${s.ref}" data-d="${d}" data-c="" style="margin-top:12px;width:100%">Retirer ce quart</button>` : ''}</div>
+     <footer><button class="btn" data-a="close">Annuler</button></footer></div>`;
+    render();
+  },
+  hset: async b => {
+    const s = stuOf(b.dataset.r), d = b.dataset.d, c = b.dataset.c, cur = s.q.find(q => q.d === d);
+    if ((cur ? cur.c : '') === c) { ui.modal = null; return render() }
+    ui.modal = null;
+    if (cur && !c) { await Q(sb.from('quarts').delete().eq('id', cur.id)); s.q = s.q.filter(q => q !== cur); toast('Quart retiré') }
+    else if (cur) { await Q(sb.from('quarts').update({ type: c, debut: HRS[c][0], fin: HRS[c][1], modif: null }).eq('id', cur.id)); Object.assign(cur, { c, h: HRS[c][0], f: HRS[c][1], m: '' }); toast('Quart modifié') }
+    else { const r = await Q(sb.from('quarts').insert({ stagiaire_id: s.id, jour: d, type: c, debut: HRS[c][0], fin: HRS[c][1] }).select().single()); s.q.push({ id: r.id, d, c, h: HRS[c][0], f: HRS[c][1] }); s.q.sort((a, z) => a.d.localeCompare(z.d)); toast('Quart ajouté') }
+    render();
+  }
+});
+
+// ── Sécurité : journal pleine largeur, protections dans une pastille à 2 onglets ──
+const SEC_SIMPLE = [
+  ['Vos données restent au Canada', 'Les renseignements sont conservés dans un centre de données à Montréal. Le site lui-même ne contient aucune donnée personnelle.'],
+  ['Chacun voit seulement ce qui le concerne', 'Un cégep ne voit jamais un autre cégep. Un(e) enseignant(e) voit seulement ses stagiaires. Un poste de police voit seulement les stagiaires qui lui sont confiés.'],
+  ['Deux preuves pour entrer', 'Mot de passe propre à Relève (12 caractères minimum) et code de l’application d’authentification à chaque connexion.'],
+  ['Déconnexion automatique', 'Après 30 minutes sans activité, la session se ferme d’elle-même.'],
+  ['Liens des policiers protégés', 'Chaque lien est secret, propre à un poste, et expire automatiquement. La coordination peut le révoquer en un clic.'],
+  ['Le minimum de renseignements', 'Aucun numéro de DA, aucune adresse ni téléphone d’étudiant(e). Les références sont aléatoires.'],
+  ['Fiches verrouillées', 'Une fiche transmise ne peut plus être modifiée, sauf si la coordination la rouvre. Tout est inscrit au journal.'],
+  ['Aucune intelligence artificielle externe', 'La lecture des fichiers d’horaires et des photos se fait dans votre navigateur. Rien n’est envoyé à un service externe.'],
+  ['Journal des actions', 'Chaque action importante (invitation, transmission, réouverture, changement d’horaire par un policier) est inscrite avec la date et l’auteur.']
+];
+const SEC_TI = [
+  ['Architecture', 'Application web monopage (HTML/JS) hébergée sur GitHub Pages (fichiers statiques, aucune donnée). Données et authentification : Supabase (PostgreSQL 15+, GoTrue), projet hébergé dans la région AWS ca-central-1 (Montréal), offre gratuite.'],
+  ['Chiffrement', 'TLS 1.2+ (HTTPS obligatoire, HSTS de GitHub Pages et de Supabase). Chiffrement au repos AES-256 assuré par l’infrastructure Supabase/AWS (disques et sauvegardes).'],
+  ['Authentification', 'Supabase Auth : mots de passe hachés (bcrypt), 12 caractères minimum avec minuscules, majuscules et chiffres ; changement de courriel et de mot de passe sécurisés ; liens magiques désactivés. MFA TOTP (RFC 6238) obligatoire : toutes les politiques d’accès exigent un jeton de niveau aal2.'],
+  ['Comptes et invitations', 'Aucune inscription libre : un compte n’accède à un établissement qu’avec un code d’invitation (8 caractères, valide 14 jours, haché en SHA-256, 8 essais au maximum). Codes « mot de passe oublié » générés par la coordination : usage unique, 48 h, hachés ; la réinitialisation ferme toutes les sessions ouvertes.'],
+  ['Contrôle d’accès', 'Row Level Security (RLS) activée sur toutes les tables (etablissements, membres, invitations, services, postes, stagiaires, quarts, fiches, liens, journal). Cloisonnement par établissement, par rôle (coordination / enseignant) et par stagiaire. Fonctions SECURITY DEFINER avec search_path vide et validation stricte des entrées.'],
+  ['Accès des policiers', 'Sans compte : lien par poste contenant un jeton aléatoire de 256 bits, conservé uniquement sous forme hachée, révocable, avec date d’expiration. Toutes les opérations passent par des fonctions RPC qui vérifient le jeton, le poste et le stagiaire ; aucune lecture directe des tables. Une fiche transmise est en lecture seule ; un quart ne peut être évalué qu’une fois et seulement après sa fin.'],
+  ['Protection du navigateur', 'Content-Security-Policy restrictive (script-src self + cdn.jsdelivr.net avec Subresource Integrity sha384), object-src none, base-uri none, form-action self, referrer no-referrer. Aucun témoin publicitaire ni outil de suivi.'],
+  ['Session', 'Jetons JWT de courte durée renouvelés automatiquement ; déconnexion après 30 minutes d’inactivité ; données de session effacées à la déconnexion.'],
+  ['Minimisation (Loi 25)', 'Aucun numéro de DA, adresse ou téléphone d’étudiant(e) ; références aléatoires ; lecture des fichiers (Word, Excel, PDF, images/OCR) entièrement locale dans le navigateur ; aucune IA ni service tiers ne reçoit de données.'],
+  ['Traçabilité', 'Table journal alimentée par les fonctions serveur (invitations, codes, transmissions, réouvertures, quarts modifiés par les policiers) : horodatage, auteur, action, référence.'],
+  ['Disponibilité et sauvegarde', 'Sauvegardes quotidiennes automatiques de Supabase ; export CSV complet disponible en tout temps pour la coordination.'],
+  ['Code source', 'Le code de l’application est consultable sur demande ; les scripts SQL (schéma, politiques RLS, fonctions) sont versionnés.']
+];
+vSec = function () {
+  const act = DB.liens.filter(l => !l.revoque_le && Date.parse(l.expire_le) > Date.now()).length;
+  return `<div class="vh fade"><div><h1>Sécurité et journal d’activités</h1><p>Qui a fait quoi, et ce qui protège les renseignements personnels.</p></div><button class="btn p" data-a="secinfo">${ic('ok', 16)} Protections en place</button></div>
+ <div class="bento fade"><div class="card kpi hl c4"><span>Liens actifs</span><b>${act}</b><span>expirent ${S.params.expire} jours après leur création</span></div><div class="card kpi c4"><span>Double authentification</span><b>Exigée</b><span>coordination et enseignant(e)s</span></div><div class="card kpi c4"><span>Comptes</span><b>${S.ens.filter(e => e.actif).length}</b><span>actifs · ${DB.inv.length} invitation(s) en attente</span></div>
+ <div class="card"><div class="row"><h3>Journal d’activités</h3><span class="sp"></span><button class="btn sm" data-a="export">Exporter la liste et les résultats (CSV)</button></div>${S.audit.length ? `<div class="scroll" style="margin-top:8px"><table class="jtab"><thead><tr><th>Date et heure</th><th>Qui</th><th>Action</th></tr></thead><tbody>${S.audit.slice(0, 300).map(a => `<tr><td class="mut">${esc(a[0])}</td><td><b>${esc(a[1])}</b></td><td>${esc(a[2])}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">Aucune activité pour l’instant.</p>'}</div></div>`;
+};
+function secModal() {
+  const t = ui.sect || 'simple', L = t === 'simple' ? SEC_SIMPLE : SEC_TI;
+  return `<div class="mod wide"><header><div><h2>Protections en place</h2><p class="mut" style="margin:4px 0 0">${t === 'simple' ? 'L’essentiel, en mots simples' : 'Détails techniques pour un service des TI'}</p></div><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header>
+  <div class="tabs" role="tablist"><button role="tab" data-a="sect" data-v="simple" aria-selected="${t === 'simple'}">En bref</button><button role="tab" data-a="sect" data-v="ti" aria-selected="${t === 'ti'}">Pour les TI</button></div>
+  <div class="bd"><div class="secg">${L.map(c => `<div class="secit"><span style="color:var(--ok)">${ic('ok', 20)}</span><div><b>${c[0]}</b><p>${c[1]}</p></div></div>`).join('')}</div></div>
+  <footer>${t === 'ti' ? '<button class="btn" data-a="secprint">Imprimer / PDF</button>' : ''}<button class="btn p" data-a="close">Fermer</button></footer></div>`;
+}
+Object.assign(LIVE, {
+  secinfo: () => { ui.sect = 'simple'; ui.modal = secModal(); render() },
+  sect: b => { ui.sect = b.dataset.v; ui.modal = secModal(); render() },
+  secprint: () => window.print()
+});
+
+// ── Policier : nom et matricule obligatoires avant de continuer ──
+const LVp = LIVE.pstep;
+LIVE.pstep = b => {
+  const P = S.pol, v = +b.dataset.v;
+  if (P && P.step === 0 && v > 0) {
+    const nom = (document.getElementById('pnom')?.value || P.nom || '').trim(), mat = (document.getElementById('pmat')?.value || P.mat || '').trim();
+    P.nom = nom; P.mat = mat;
+    if (nom.length < 2 || !mat) {
+      P.reqMiss = { nom: nom.length < 2, mat: !mat }; render();
+      const el = document.getElementById(nom.length < 2 ? 'pnom' : 'pmat'); if (el) { el.focus(); el.scrollIntoView({ block: 'center', behavior: 'smooth' }) }
+      return toast('Inscrivez votre nom complet et votre matricule pour continuer');
+    }
+    P.reqMiss = null;
+  }
+  return LVp(b);
+};
+const vPol9 = vPol;
+vPol = function () {
+  let h = vPol9();
+  if (!S.polCur || !S.pol || S.pol.sent) return h;
+  h = h.replace('Enseignante superviseure', 'Enseignant(e) superviseur(e)');
+  if (S.pol.step === 0) {
+    const R = S.pol.reqMiss || {};
+    h = h.replace('<label class="f">Votre nom complet<input class="in" id="pnom"', `<label class="f${R.nom ? ' reqmiss' : ''}">Votre nom complet <em class="req">obligatoire</em><input class="in" id="pnom" required aria-required="true"`)
+         .replace('<label class="f">Matricule<input class="in" id="pmat"', `<label class="f${R.mat ? ' reqmiss' : ''}">Matricule <em class="req">obligatoire</em><input class="in" id="pmat" required aria-required="true"`);
+    if (R.nom || R.mat) h = h.replace('<div class="grid g2" style="margin-top:18px">', `<div class="missbar" role="alert" style="margin-top:16px;position:static">⚠ <b>${[R.nom && 'Votre nom complet', R.mat && 'votre matricule'].filter(Boolean).join(' et ')}</b> ${R.nom && R.mat ? 'sont obligatoires' : 'est obligatoire'} pour continuer.</div><div class="grid g2" style="margin-top:18px">`);
+  }
+  return h;
+};
+document.addEventListener('input', e => { const P = S.pol; if (!P || !P.reqMiss) return; if (e.target.id === 'pnom' && e.target.value.trim().length >= 2) { P.reqMiss.nom = false; e.target.closest('label')?.classList.remove('reqmiss') } if (e.target.id === 'pmat' && e.target.value.trim()) { P.reqMiss.mat = false; e.target.closest('label')?.classList.remove('reqmiss') } });
+
+// ── Bouton « Brouillon à partir de mes cotes » : fonctionne même après un clic dans la zone de commentaire ──
+document.addEventListener('mousedown', e => { if (e.target.closest('[data-a="draftb"]')) e.preventDefault() }, true);
+
+// ── Services de police : clic sur la pastille = liste des stagiaires ; « Poste » au début des lignes SQ ──
+const vSvc9 = vSvc;
+vSvc = function () {
+  let h = vSvc9();
+  SVC.forEach(v => { const n = S.stu.filter(s => s.svc === v.id).length; h = h.replace(`${logoSvc(v.id, 48)}<h3>${esc(v.nom)}</h3><span class="sp"></span><span class="pill">${n} stagiaires</span>`, `${logoSvc(v.id, 48)}<h3>${esc(v.nom)}</h3><span class="sp"></span><button class="pill link" data-a="svcstu" data-k="${v.id}" ${n ? '' : 'disabled'} title="Voir les stagiaires">${n} stagiaire${n > 1 ? 's' : ''} ›</button>`) });
+  POSTES.forEach(p => { const n = S.stu.filter(s => s.poste === p[0]).length; h = h.replace(`<span>${esc(p[0].replace('Poste de la MRC ', ''))}</span><span class="sp"></span>${n ? `<span class="pill ok">${n}</span>` : ''}`, `<span>${esc(/^poste/i.test(p[0]) ? p[0] : 'Poste ' + p[0])}</span><span class="sp"></span>${n ? `<button class="pill ok link" data-a="svcstu" data-p="${esc(p[0])}" title="Voir les stagiaires">${n} ›</button>` : ''}`) });
+  return h.replace('<div class="grid g2 fade"><div class="grid">', '<div class="grid g2 fade" style="align-items:start"><div class="grid" style="align-content:start">');
+};
+LIVE.svcstu = b => {
+  const k = b.dataset.k, p = b.dataset.p, L = S.stu.filter(s => p ? s.poste === p : s.svc === k), titre = p ? (/^poste/i.test(p) ? p : 'Poste ' + p) : svcOf(k).nom;
+  const tot = s => s.q.filter(q => q.c !== 'CGA').length;
+  ui.modal = `<div class="mod wide"><header>${logoSvc(p ? 'SQ' : k, 40)}<div><h2>${esc(titre)}</h2><p class="mut" style="margin:4px 0 0">${L.length} stagiaire${L.length > 1 ? 's' : ''} · ${L.reduce((a, s) => a + quartsFaits(s), 0)} quart(s) réalisé(s) sur ${L.reduce((a, s) => a + tot(s), 0)}</p></div><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header>
+  <div class="bd"><div style="display:grid;gap:8px">${L.map(s => { const f = quartsFaits(s), t = tot(s), fi = S.fiches[s.ref]; return `<div class="srow2"><span class="av">${ini(s.nom)}</span><div style="min-width:0"><b>${esc(s.nom)}</b><div class="mut" style="font-size:12.5px">${s.ref}${!p && s.poste ? ' · ' + esc(s.poste) : ''}${ensOf(s.sup) ? ' · ' + esc(ensOf(s.sup).nom) : ''}</div></div><div class="srq"><b>${f} / ${t}</b><span class="mut">quarts réalisés</span><div class="bar"><i style="width:${t ? f / t * 100 : 0}%"></i></div></div>${fi ? `<button class="btn sm" data-a="open" data-r="${s.ref}">Fiche</button>` : '<span class="pill">Fiche à venir</span>'}</div>` }).join('') || '<p class="empty">Aucun stagiaire.</p>'}</div></div></div>`;
+  render();
+};
+
+// ── Tableau de bord de la fiche : quarts effectués, type et heures ──
+const dureeQ = q => { if (!q.h || !q.f) return 0; const [a, b] = q.h.split(':').map(Number), [c, d] = q.f.split(':').map(Number); let m = (c * 60 + d) - (a * 60 + b); if (m <= 0) m += 1440; return m / 60 };
+const hFmt = h => (Math.round(h * 10) / 10).toString().replace('.', ',') + ' h';
+function stageQuarts(f) {
+  const s = stuOf(f.ref), L = (f.quarts || []).map(d => (s?.q || []).find(q => q.d === d && q.c !== 'CGA') || { d, c: '', h: '', f: '' });
+  const tot = L.reduce((a, q) => a + dureeQ(q), 0), nom = { J: 'Jour', S: 'Soir', N: 'Nuit' };
+  return `<div class="row"><span class="mut">Quarts accompagnés</span><span class="sp"></span><b>${L.length}</b></div>
+   ${L.length ? `<table class="sqt"><tbody>${L.map(q => `<tr><td>${fdl(q.d)}</td><td>${q.c ? `<span class="hc ${q.c}" style="width:auto;padding:0 7px">${nom[q.c] || q.c}</span>` : ''}</td><td class="mut">${q.h ? q.h + ' – ' + q.f : ''}</td><td><b>${q.h ? hFmt(dureeQ(q)) : '—'}</b></td></tr>`).join('')}</tbody><tfoot><tr><td colspan="3">Total des heures réalisées</td><td><b>${hFmt(tot)}</b></td></tr></tfoot></table>` : '<div class="tags"><span>—</span></div>'}`;
+}
+
+
+// ══════════ Import : contre-vérification visuelle, quarts à cocher, homonymes ══════════
+impModal = function () {
+  const R = IMP.res;
+  if (!R) return `<div class="mod wide"><header><div><h2>✨ Importer et placer automatiquement</h2><p class="mut" style="margin:4px 0 0">Excel, CSV, Word, PDF (même numérisé) ou photo d’un horaire. Relève reconnaît les étudiant(e)s, le service, le poste SQ et chaque quart.</p></div><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header>
+  <div class="bd"><label class="drop" id="impdrop" style="display:grid;place-items:center;gap:8px;min-height:180px;cursor:pointer;text-align:center"><input type="file" id="impfile" multiple accept=".xlsx,.xlsm,.xls,.ods,.csv,.docx,.pdf,.txt,image/*" class="hide"><b style="font-size:17px">Déposez vos fichiers ici</b><span class="mut">ou touchez pour les choisir · plusieurs fichiers acceptés</span><span class="mut" style="font-size:12.5px">Excel · CSV · Word (.docx) · PDF · photo (JPG, PNG)</span></label>
+  ${IMP.busy ? `<div class="row" style="margin-top:14px"><span class="spin" style="width:22px;height:22px"></span><b>${esc(IMP.busy)}</b></div>` : ''}
+  <div class="sec" style="margin-top:14px">${ic('lock')}<span>Lecture faite <b>dans votre navigateur</b>, même pour les photos : aucun nom n’est envoyé à une IA externe (loi 25). Une photo est lue en 3 passes pour plus de précision (environ 20 à 40 secondes chacune).</span></div></div></div>`;
+  const svcOpts = v => `<option value="">— service à choisir —</option>` + [...new Set([...SVC.map(x => x.nom), ...CAT_GEO.svc.map(x => x.nom), 'Gendarmerie royale du Canada'])].sort((a, b) => a === 'Sûreté du Québec' ? -1 : b === 'Sûreté du Québec' ? 1 : a.localeCompare(b)).map(n => `<option ${n === v ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  const posOpts = v => `<option value="">— poste à choisir —</option>` + CAT_GEO.postes.map(p => p.nom).sort().map(n => `<option ${n === v ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  const ensOpts = v => `<option value="">— superviseur(e) —</option>` + S.ens.filter(e => e.actif).map(e => `<option value="${S.ens.indexOf(e)}" ${String(S.ens.indexOf(e)) === String(v) ? 'selected' : ''}>${esc(e.nom)}</option>`).join('');
+  const nomT = { J: 'Jour', S: 'Soir', N: 'Nuit', CGA: 'CGA' };
+  const ok = R.filter(x => !x.exclu), ign = R.filter(x => x.exclu), nb = ok.filter(x => x.on).length, nv = ok.filter(x => x.on && (!x.ref || x.homo)).length;
+  const aVerif = x => x.on && (!x.svc || (x.svc === 'Sûreté du Québec' && !x.poste) || (x.quarts || []).some(q => q.doute && q.on !== false) || (x.warn || []).length);
+  const nq = ok.reduce((a, x) => a + (x.on ? (x.quarts || []).filter(q => q.on !== false).length : 0), 0), nver = ok.filter(aVerif).length;
+  const V = IMP.verif || [];
+  const carte = (x, i) => {
+    const manqueSvc = !x.svc, manquePoste = x.svc === 'Sûreté du Québec' && !x.poste;
+    return `<div class="impc${x.on ? '' : ' off'}${x.on && aVerif(x) ? ' warn' : ''}">
+    <div class="impc-h"><label class="impc-ck"><input type="checkbox" data-imp="on" data-i="${i}" ${x.on ? 'checked' : ''} aria-label="Inclure ${esc(x.prenom + ' ' + x.nom)}"></label>
+     <input class="in" data-imp="prenom" data-i="${i}" value="${esc(x.prenom)}" aria-label="Prénom"><input class="in" data-imp="nom" data-i="${i}" value="${esc(x.nom)}" aria-label="Nom">
+     <span class="sp"></span>${x.ref && !x.homo ? `<span class="pill" title="Déjà dans votre liste">Existe déjà : mise à jour</span><label class="homo"><input type="checkbox" data-imp="homo" data-i="${i}"> C’est un(e) autre étudiant(e) (homonyme)</label>` : x.homo ? '<span class="pill au">Homonyme : sera ajouté(e) avec un code distinct</span>' : '<span class="pill au">Nouveau</span>'}</div>
+    <div class="impc-g">
+     <label class="f${manqueSvc ? ' reqmiss' : ''}">Service<select class="in sm" data-imp="svc" data-i="${i}">${svcOpts(x.svc)}</select></label>
+     ${x.svc === 'Sûreté du Québec' ? `<label class="f${manquePoste ? ' reqmiss' : ''}">Poste SQ${x.posteBrut && !x.poste ? ` <em class="req">lu : « ${esc(x.posteBrut)} »</em>` : ''}<select class="in sm" data-imp="poste" data-i="${i}">${posOpts(x.poste)}</select></label>` : '<span></span>'}
+     <label class="f">Superviseur(e)<select class="in sm" data-imp="sup" data-i="${i}">${ensOpts(x.sup)}</select></label></div>
+    <div class="impc-q"><span class="mut" style="font-size:12.5px">Quarts (décochez un quart erroné) :</span>${(x.quarts || []).map((q, j) => `<label class="qchip ${q.c}${q.doute ? ' doute' : ''}${q.on === false ? ' off' : ''}" title="${esc(q.doute || '')}"><input type="checkbox" data-impq="${i}:${j}" ${q.on === false ? '' : 'checked'}><b>${fdl(q.d)}</b><span>${nomT[q.c] || q.c} · ${q.h}–${q.f}</span>${q.doute ? '<em>à vérifier</em>' : ''}</label>`).join('') || '<span class="pill warn">Aucun quart trouvé</span>'}</div>
+    ${(x.warn || []).length ? `<ul class="impc-w">${[...new Set(x.warn)].map(w => `<li>⚠ ${esc(w)}</li>`).join('')}</ul>` : ''}
+    ${(x.apercus || []).length ? `<details class="impc-img"><summary>Voir le document original pour comparer</summary>${x.apercus.map(a => `<img src="${a}" alt="Document original">`).join('')}</details>` : ''}
+    <div class="mut" style="font-size:11.5px;margin-top:6px">Source : ${esc(x.src || '')}</div></div>`;
+  };
+  return `<div class="mod wide" style="width:min(1100px,100%)"><header><div><h2>Vérification avant placement</h2><p class="mut" style="margin:4px 0 0">${ok.length} étudiant(e)${ok.length > 1 ? 's' : ''} de votre établissement · ${nq} quart(s)${ign.length ? ' · ' + ign.length + ' d’un autre établissement (ignoré' + (ign.length > 1 ? 's' : '') + ')' : ''}</p></div><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header>
+  <div class="bd">
+  <div class="impsum ${nver ? 'warn' : 'ok'}">${nver ? `⚠ <b>${nver} fiche${nver > 1 ? 's' : ''} à vérifier</b> (encadrée${nver > 1 ? 's' : ''} en orange) : un service ou un poste manque, ou un quart est incertain. Corrigez-les avant de placer.` : '✓ <b>Tout est cohérent.</b> Chaque fichier a été relu et contre-vérifié (dates, jours de la semaine, heures, doublons).'}</div>
+  <details class="impver"><summary>Contre-vérification par fichier (${V.length})</summary><table class="jtab"><thead><tr><th>Fichier</th><th>Dates lues</th><th>Quarts retenus</th><th></th></tr></thead><tbody>${V.map(v => `<tr><td>${esc(v.fichier || '')}${v.ocr ? ' <span class="pill">photo / numérisé</span>' : ''}</td><td>${v.dates}</td><td>${v.quarts}</td><td>${v.dates === 0 && v.quarts === 0 ? '<span class="mut">aucun horaire</span>' : v.ocr ? '<span class="pill warn">à comparer avec l’image</span>' : '<span class="pill ok">✓</span>'}</td></tr>`).join('')}</tbody></table></details>
+  <div style="display:grid;gap:12px;margin-top:12px">${R.map((x, i) => x.exclu ? '' : carte(x, i)).join('')}</div>
+  ${ign.length ? `<details class="impver" style="margin-top:12px"><summary>${ign.length} étudiant(e)${ign.length > 1 ? 's' : ''} d’un autre établissement, ignoré${ign.length > 1 ? 's' : ''}</summary><p class="mut" style="font-size:13px">${ign.map(x => esc(x.prenom + ' ' + x.nom) + ' (' + esc(((x.warn || [])[0] || '').replace(/^Autre établissement \(|\).*$/g, '')) + ')').join(' · ')}</p></details>` : ''}
+  <p class="mut" style="font-size:13px;margin:12px 0 0">Un quart déjà inscrit le même jour n’est jamais dédoublé. Un service absent de votre liste est ajouté automatiquement (la SQ avec ses 116 postes).</p></div>
+  <footer><button class="btn" data-a="impreset">Recommencer</button><span class="sp"></span><button class="btn p" data-a="impgo" ${nb ? '' : 'disabled'}>Tout placer (${nb}${nv ? ' · ' + nv + ' nouveau' + (nv > 1 ? 'x' : '') : ''} · ${nq} quart${nq > 1 ? 's' : ''})</button></footer></div>`;
+};
+document.addEventListener('change', e => {
+  const t = e.target; if (!IMP.res) return;
+  if (t.dataset.impq) { const [i, j] = t.dataset.impq.split(':').map(Number); IMP.res[i].quarts[j].on = t.checked; ui.modal = impModal(); render(); return }
+  if (t.dataset.imp === 'homo') { IMP.res[+t.dataset.i].homo = t.checked; ui.modal = impModal(); render() }
+  if (t.dataset.imp === 'poste' || t.dataset.imp === 'sup') { setTimeout(() => { ui.modal = impModal(); render() }, 0) }
+});
+
+impAppliquer = async function () {
+  if (IMP.enCours) return; IMP.enCours = true;
+  const R = IMP.res.filter(x => x.on && !x.exclu && (x.prenom || x.nom)); let nv = 0, mj = 0;
+  const btn = document.querySelector('[data-a="impgo"]'); if (btn) { btn.disabled = true; btn.textContent = 'Placement en cours…' }
+  try {
+    for (const n of [...new Set(R.map(x => x.svc).filter(Boolean))]) await assurerService(n);
+    const rows = [], cleNouv = [];
+    for (const x of R) {
+      const sid = x.svc ? DB.svc[SVC.find(v => v.nom === x.svc)?.id] : null;
+      const pid = x.svc === 'Sûreté du Québec' && x.poste ? DB.poste[x.poste]?.id : null;
+      const uid = x.sup != null && x.sup !== '' ? S.ens[+x.sup]?.uid : null;
+      if (x.ref && !x.homo) {
+        const s = stuOf(x.ref), up = {};
+        if (sid) { up.service_id = sid; up.poste_id = pid || (DB.svc[s.svc] === sid && s.svc === 'SQ' ? DB.poste[s.poste]?.id || null : null) }
+        if (uid) up.enseignant_id = uid; if (x.groupe) up.groupe = x.groupe;
+        if (Object.keys(up).length) { await Q(sb.from('stagiaires').update(up).eq('id', s.id)); mj++ }
+      } else {
+        const memes = S.stu.filter(s => sig(s.prenom + ' ' + s.nomf) === sig(x.prenom + ' ' + x.nom)).length + rows.filter(r => sig(r.prenom + ' ' + r.nom) === sig(x.prenom + ' ' + x.nom)).length;
+        const homonyme = memes ? String(memes + 1) : '';
+        rows.push({ etab_id: DB.etab.id, prenom: x.prenom, nom: x.nom, homonyme, groupe: x.groupe || '', session: DB.etab.session, service_id: sid, poste_id: pid, enseignant_id: uid }); cleNouv.push(x); nv++;
+      }
+    }
+    const ids = new Map();
+    for (let i = 0; i < rows.length; i += 100) { const ins = await Q(sb.from('stagiaires').insert(rows.slice(i, i + 100)).select('id,prenom,nom,homonyme')); (ins || []).forEach(r => ids.set(sig(r.prenom + ' ' + r.nom) + '|' + (r.homonyme || ''), { id: r.id, q: [] })) }
+    let nq = 0; const add = [];
+    R.forEach(x => {
+      const qs = (x.quarts || []).filter(q => q.on !== false); if (!qs.length) return;
+      const k = rows.find((r, i) => cleNouv[i] === x);
+      const s = x.ref && !x.homo ? stuOf(x.ref) : k ? ids.get(sig(k.prenom + ' ' + k.nom) + '|' + (k.homonyme || '')) : null; if (!s || !s.id) return;
+      x._s = s; x._qs = qs;
+    });
+    for (const x of R.filter(x => x._s)) {
+      const s = x._s, ex = s.q || [], cles = new Set(x._qs.map(q => q.d + q.c)), pris = new Set();
+      for (const q of x._qs) {
+        const e = ex.find(e => e.d === q.d && e.c === q.c && !pris.has(e)) || ex.find(e => e.d === q.d && !cles.has(e.d + e.c) && !pris.has(e));
+        if (e) { pris.add(e); if (e.c !== q.c || e.h !== q.h || e.f !== q.f) { await Q(sb.from('quarts').update({ type: q.c, debut: q.h, fin: q.f }).eq('id', e.id)); nq++ } }
+        else if (!add.some(a => a.stagiaire_id === s.id && a.jour === q.d && a.type === q.c)) { add.push({ stagiaire_id: s.id, jour: q.d, type: q.c, debut: q.h, fin: q.f }); nq++ }
+      }
+    }
+    for (let i = 0; i < add.length; i += 200) await Q(sb.from('quarts').upsert(add.slice(i, i + 200), { onConflict: 'stagiaire_id,jour,type', ignoreDuplicates: true }));
+    IMP.res = null; ui.modal = null; toast(`${nv} ajouté(s) · ${mj} mis à jour · ${nq} quart(s) inscrit(s)`); await reload();
+  } catch (e) { console.error(e); ui.modal = impModal(); render() }
+  finally { IMP.enCours = false }
+};
+
+// ── Ajout manuel : jamais deux fois le même nom sans confirmation ──
+const LVa = LIVE.addstuok;
+LIVE.addstuok = async () => {
+  if (LIVE.addstuok.busy) return;
+  const lines = ($('#newstu')?.value || '').split(/\n/).map(x => x.trim()).filter(Boolean), grp = ($('#newgrp')?.value || '').trim();
+  if (!lines.length) return toast('Inscrivez au moins un nom');
+  const vus = new Set(), rows = [], dbl = [];
+  lines.forEach(l => { let p, n; if (l.includes(',')) { [n, p] = l.split(',').map(x => x.trim()) } else { const w = l.split(/\s+/); n = w.length > 1 ? w.pop() : ''; p = w.join(' ') } const pr = p || n, no = p ? n : '', k = sig(pr + ' ' + no); if (vus.has(k)) return; vus.add(k); const m = S.stu.filter(s => sig(s.prenom + ' ' + s.nomf) === k).length; if (m) dbl.push({ pr, no, m }); else rows.push({ etab_id: DB.etab.id, prenom: pr, nom: no, groupe: grp, session: DB.etab.session }) });
+  LIVE.addstuok.rows = rows; LIVE.addstuok.dbl = dbl; LIVE.addstuok.grp = grp;
+  if (dbl.length) { ui.modal = `<div class="mod"><header><h2>Nom déjà dans votre liste</h2></header><div class="bd"><p style="margin-top:0">${dbl.map(d => '<b>' + esc(d.pr + ' ' + d.no) + '</b>').join(', ')} existe${dbl.length > 1 ? 'nt' : ''} déjà.</p><p>Est-ce un(e) <b>autre étudiant(e)</b> qui porte le même nom ? Relève l’ajoutera avec un code distinct (ex. « Léa Roy (2) ») pour ne jamais confondre les fiches.</p></div><footer><button class="btn" data-a="addstuskip">Non, ne pas l’ajouter</button><button class="btn p" data-a="addstuhomo">Oui, c’est un(e) homonyme</button></footer></div>`; return render() }
+  return ajouterLignes(rows);
+};
+async function ajouterLignes(rows) {
+  if (LIVE.addstuok.busy) return; LIVE.addstuok.busy = true;
+  try { if (rows.length) await Q(sb.from('stagiaires').insert(rows)); ui.modal = null; toast(rows.length ? rows.length + ' étudiant(e)(s) ajouté(e)(s) · références générées' : 'Aucun ajout'); await reload() }
+  finally { LIVE.addstuok.busy = false }
+}
+LIVE.addstuskip = () => ajouterLignes(LIVE.addstuok.rows || []);
+LIVE.addstuhomo = () => ajouterLignes([...(LIVE.addstuok.rows || []), ...(LIVE.addstuok.dbl || []).map(d => ({ etab_id: DB.etab.id, prenom: d.pr, nom: d.no, homonyme: String(d.m + 1), groupe: LIVE.addstuok.grp || '', session: DB.etab.session }))]);
+
+// ── Un seul clic compte : une action en cours ignore les clics répétés (fini les doublons) ──
+Object.keys(LIVE).forEach(k => {
+  const f = LIVE[k]; if (typeof f !== 'function' || f.__verrou) return;
+  const g = function (b) { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r };
+  g.__verrou = true; LIVE[k] = g;
+});
+
+// ── Messages d'erreur toujours en français et compréhensibles ──
+const frErr0 = frErr;
+frErr = function (m) {
+  m = String(m || ''); const r = frErr0(m); if (r !== m) return r;
+  if (/row-level security|permission denied|not allowed|non autoris/i.test(m)) return 'action non permise pour votre compte (réservée à la coordination), ou session expirée. Reconnectez-vous puis réessayez.';
+  if (/JWT expired|session.*(expired|missing)|refresh token/i.test(m)) return 'votre session a expiré. Reconnectez-vous.';
+  if (/aal2|insufficient.*aal|mfa/i.test(m)) return 'la double authentification doit être validée. Reconnectez-vous.';
+  if (/duplicate key.*quarts/i.test(m)) return 'ce quart existe déjà pour cet(te) étudiant(e).';
+  if (/duplicate key.*stagiaires/i.test(m)) return 'un(e) étudiant(e) porte déjà ce nom. Ajoutez-le comme homonyme.';
+  if (/duplicate key/i.test(m)) return 'cet élément existe déjà.';
+  if (/foreign key/i.test(m)) return 'cet élément est lié à d’autres données et ne peut pas être modifié ainsi.';
+  if (/timeout|timed out/i.test(m)) return 'le serveur a mis trop de temps à répondre. Réessayez.';
+  if (/URI too long|414/i.test(m)) return 'trop d’éléments à la fois. Réessayez en plus petits groupes.';
+  if (/^[\x00-\x7F]+$/.test(m) && /[a-z]{4}/i.test(m)) return 'erreur inattendue. Réessayez ; si le problème continue, notez l’heure et prévenez la coordination. (Détail technique : ' + m.slice(0, 120) + ')';
+  return m;
+};
+
+// ── Fiche : 3e onglet « Journal des changements » ; mention « En correction » ──
+const ficheModal10 = ficheModal;
+ficheModal = function (ref) {
+  const f = S.fiches[ref]; let h = ficheModal10(ref);
+  if (!f) return h;
+  const parts = f.parts || [f], hist = parts.flatMap(p => (p.historique || []).map(x => ({ ...x, pol: p.pol?.nom })));
+  h = h.replace(/(<div class="tabs"[^>]*>)([\s\S]*?)(<\/div>)/, (m, a, b, c) => a + b + `<button role="tab" data-a="tab" data-v="hist" aria-selected="${ui.tab === 'hist'}">Journal des changements${hist.length ? ' (' + hist.length + ')' : ''}</button>` + c);
+  if (ui.tab === 'hist') {
+    const crit = id => { const c = CRIT.find(x => x.id === id); return c ? (CRIT.indexOf(c) + 1) + '. ' + c.nom : id }, cl = k => coteOf(k)?.l || k || '—', secN = { se: 'Savoir-être', sf: 'Savoir-faire', sa: 'Savoir', gen: 'Commentaires généraux' };
+    const corps = `<div class="card">${parts.some(p => p.enCorrection) ? `<div class="missbar" style="position:static;background:#fff6e5;border-color:#d68a1a;color:#7a4a00">⏳ <b>En correction</b> : la fiche a été rouverte le ${fd(parts.find(p => p.enCorrection).rouverte)}. Les changements apparaîtront ici dès la nouvelle remise.</div>` : ''}
+      ${hist.length ? hist.map(x => `<div class="hist"><div class="row"><b>Correction retransmise le ${fd(String(x.retransmise_le).slice(0, 10))}</b><span class="mut">par ${esc(x.par || x.pol || '')}</span><span class="sp"></span><span class="pill">${(x.changements || []).length} changement(s)</span></div>
+        ${(x.changements || []).length ? `<table class="jtab"><thead><tr><th>Élément</th><th>Avant</th><th>Après</th></tr></thead><tbody>${x.changements.map(c => c.type === 'cote' ? `<tr><td>${esc(crit(c.cle))}</td><td><span class="pill">${esc(cl(c.avant))}</span></td><td><span class="pill ok">${esc(cl(c.apres))}</span></td></tr>` : c.type === 'commentaire' ? `<tr><td>Commentaire · ${esc(secN[c.cle] || c.cle)}</td><td class="mut">${esc(Array.isArray(c.avant) ? c.avant.join(' / ') : (c.avant || '—'))}</td><td>${esc(Array.isArray(c.apres) ? c.apres.join(' / ') : (c.apres || '—'))}</td></tr>` : c.type === 'quarts' ? `<tr><td>Quarts accompagnés</td><td>${(c.avant || []).length} quart(s)</td><td>${(c.apres || []).length} quart(s)</td></tr>` : `<tr><td>Policier</td><td>${esc(c.avant || '')}</td><td>${esc(c.apres || '')}</td></tr>`).join('')}</tbody></table>` : '<p class="mut">Retransmise sans changement.</p>'}</div>`).join('') : (parts.some(p => p.enCorrection) ? '' : '<p class="empty">Aucune réouverture : la fiche n’a jamais été modifiée après sa remise.</p>')}</div>`;
+    const a = h.indexOf('<div class="bd"'), b = h.indexOf('<footer>');
+    if (a > 0 && b > a) h = h.slice(0, a) + '<div class="bd" style="background:var(--bg)">' + corps + '</div>' + h.slice(b);
+  }
+  if (f.enCorrection) h = h.replace(/(<h2>[^<]*<\/h2>)/, '$1 <span class="pill warn">En correction</span>');
+  return h;
+};
+const vFic10 = vFic;
+vFic = function () {
+  let h = vFic10();
+  Object.values(S.fiches).forEach(f => { if (f.enCorrection) h = h.replace(`data-a="open" data-r="${f.ref}">Ouvrir</button>`, `data-a="open" data-r="${f.ref}">Ouvrir</button> <span class="pill warn">En correction</span>`) });
+  return h;
+};
+
+// ══════════ Import : protections supplémentaires (vraisemblance, mémoire, empreintes, contre-vérification, annulation) ══════════
+const IMPX = {
+  cle: k => 'rv_imp_' + k + '_' + (DB.etab && DB.etab.id || ''),
+  lire(k) { try { return JSON.parse(localStorage.getItem(IMPX.cle(k)) || '{}') } catch (e) { return {} } },
+  ecrire(k, v) { try { localStorage.setItem(IMPX.cle(k), JSON.stringify(v)) } catch (e) { } }
+};
+const minDe = h => { const [a, b] = String(h || '0:0').split(':').map(Number); return a * 60 + (b || 0) };
+const dureeMin = q => { let d = minDe(q.f) - minDe(q.h); if (d <= 0) d += 1440; return d };
+const finAbs = q => new Date(q.d + 'T00:00').getTime() + (minDe(q.h) + dureeMin(q)) * 60000;
+const debAbs = q => new Date(q.d + 'T00:00').getTime() + minDe(q.h) * 60000;
+const NOMT = { J: 'Jour', S: 'Soir', N: 'Nuit', CGA: 'CGA' };
+const douter = (q, m) => { if (!q.doute) q.doute = m; else if (!q.doute.includes(m)) q.doute += ' · ' + m };
+
+// Empreinte d'un texte de lecture OCR (aucun nom conservé en clair dans le navigateur)
+async function empreinte(txt) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)); return [...new Uint8Array(b)].slice(0, 12).map(x => x.toString(16).padStart(2, '0')).join('') }
+
+// ── 1. Contrôles de vraisemblance après lecture ──
+function vraisemblance(R) {
+  const ses = String((DB.etab && DB.etab.session) || sessionCourante()).toLowerCase(), an = +(ses.match(/20\d\d/) || [new Date().getFullYear()])[0];
+  const H = /hiver|^h\s*\d/.test(ses), A = /automne|^a\s*\d/.test(ses), nomSes = H ? 'd’hiver ' + an : A ? 'd’automne ' + an : 'd’été ' + an;
+  const fen = H ? [an + '-01-01', an + '-06-30'] : A ? [an + '-07-15', an + '-12-31'] : [an + '-05-01', an + '-08-31'];
+  const parSrc = {};
+  R.forEach(x => { if (!x.exclu) (parSrc[x.src] ||= []).push((x.quarts || []).length) });
+  R.forEach(x => {
+    if (x.exclu) return; const Qs = x.quarts || [], w = x.warn || (x.warn = []);
+    // nom
+    const nomC = (x.prenom + ' ' + x.nom).trim();
+    if (/[^A-Za-zÀ-ÖØ-öø-ÿ' \-.]/.test(nomC)) w.push('Le nom contient des caractères inhabituels : vérifiez l’orthographe');
+    if (!x.prenom || !x.nom || x.prenom.length < 2 || x.nom.length < 2) w.push('Prénom ou nom incomplet : vérifiez');
+    if (x.proche && !w.some(m => /proche de/.test(m))) w.push('Nom rapproché de « ' + x.proche + ' » déjà dans votre liste : confirmez qu’il s’agit de la même personne');
+    // quarts
+    const dates = Qs.map(q => q.d).sort(), med = dates[Math.floor(dates.length / 2)];
+    Qs.forEach((q, i) => {
+      const du = dureeMin(q);
+      if (q.c === 'CGA' ? (du < 90 || du > 300) : (du < 240 || du > 14 * 60)) douter(q, 'Durée inhabituelle (' + Math.round(du / 6) / 10 + ' h)');
+      const h0 = minDe(q.h) / 60;
+      if (q.c === 'J' && (h0 < 4 || h0 >= 13)) douter(q, 'Heure de début peu probable pour un quart de jour');
+      if (q.c === 'N' && h0 >= 4 && h0 < 15) douter(q, 'Heure de début peu probable pour un quart de nuit');
+      if (q.d < fen[0] || q.d > fen[1]) douter(q, 'Date hors de la session ' + nomSes + ' : vérifiez l’année ou le mois');
+      if (med && Math.abs(new Date(q.d) - new Date(med)) > 75 * 864e5) douter(q, 'Date très éloignée des autres quarts de ce stagiaire');
+      if (Qs.some((o, j) => j !== i && o.d === q.d && o.c !== 'CGA' && q.c !== 'CGA')) douter(q, 'Deux quarts le même jour');
+    });
+    const tri = Qs.filter(q => q.c !== 'CGA').slice().sort((a, b) => debAbs(a) - debAbs(b));
+    for (let i = 1; i < tri.length; i++) { const repos = (debAbs(tri[i]) - finAbs(tri[i - 1])) / 36e5; if (repos < 0) { douter(tri[i], 'Chevauche le quart précédent'); } else if (repos < 7.5 && tri[i].d !== tri[i - 1].d) douter(tri[i], 'Moins de 8 h de repos après le quart précédent') }
+    // comparaison avec l'horaire déjà inscrit
+    const s = x.ref && !x.homo ? stuOf(x.ref) : null;
+    if (s && s.q) {
+      Qs.forEach(q => {
+        const m = s.q.find(e => e.d === q.d && e.c === q.c);
+        if (m) { q.deja = m.h === q.h && m.f === q.f; if (!q.deja) q.modif = 'Déjà inscrit ' + m.h + '–' + m.f + ' : sera mis à jour' }
+        else { const o = s.q.find(e => e.d === q.d); if (o) douter(q, 'L’horaire contient déjà un quart ' + (NOMT[o.c] || o.c) + ' ce jour-là : il sera remplacé') }
+      });
+      if (Qs.length) {
+        const a = Qs[0].d, b = Qs[Qs.length - 1].d, absents = s.q.filter(e => e.d >= a && e.d <= b && !Qs.some(q => q.d === e.d));
+        if (absents.length) w.push(absents.length + ' quart(s) déjà inscrit(s) dans l’horaire ne figurent pas dans ce fichier (' + absents.map(e => fdl(e.d)).join(', ') + ') : ils ne sont pas supprimés, vérifiez s’il y a eu un changement');
+      }
+    }
+    // moins de quarts que les autres stagiaires du même fichier
+    const L = (parSrc[x.src] || []).slice().sort((a, b) => a - b), mq = L[Math.floor(L.length / 2)];
+    if (L.length >= 3 && mq >= 3 && Qs.length && Qs.length <= mq - 2) w.push('Moins de quarts (' + Qs.length + ') que les autres stagiaires du même fichier (' + mq + ') : un quart a peut-être été manqué');
+    x.warn = [...new Set(w)];
+  });
+  return R;
+}
+
+// ── 2. Mémoire des corrections (local, sans nom en clair) ──
+async function appliquerMemoire(R) {
+  const mem = IMPX.lire('mem'), mp = IMPX.lire('postes');
+  for (const x of R) {
+    x._lu = { prenom: x.prenom, nom: x.nom, poste: x.poste, svc: x.svc };
+    x._h = await empreinte(sig(x.prenom + ' ' + x.nom));
+    const m = mem[x._h];
+    if (m) { const s = S.stu.find(s => s.id === m); if (s) { const lu = x.prenom + ' ' + x.nom; x.prenom = s.prenom; x.nom = s.nomf; x.ref = s.ref; x.proche = null; x.warn = [...(x.warn || []), 'Correction mémorisée appliquée (lu : « ' + lu + ' »)'] } }
+    if (!x.poste && x.posteBrut && mp[sig(x.posteBrut)]) { x.poste = mp[sig(x.posteBrut)]; x.svc = x.svc || 'Sûreté du Québec'; x.warn = (x.warn || []).filter(w => !/non reconnu/.test(w)).concat('Poste choisi selon votre correction précédente (lu : « ' + x.posteBrut + ' »)') }
+  }
+  return R;
+}
+function memoriser(R) {
+  const mem = IMPX.lire('mem'), mp = IMPX.lire('postes');
+  R.forEach(x => {
+    if (x._h && x._s && x._s.id && x._lu && sig(x._lu.prenom + ' ' + x._lu.nom) !== sig(x.prenom + ' ' + x.nom)) mem[x._h] = x._s.id;
+    if (x.posteBrut && x.poste && x.poste !== x._lu?.poste) mp[sig(x.posteBrut)] = x.poste;
+  });
+  IMPX.ecrire('mem', mem); IMPX.ecrire('postes', mp);
+}
+
+// ── 3. Rotation automatique des photos prises de côté ou à l'envers ──
+function pivoter(src, deg) { const c = document.createElement('canvas'), dr = deg % 180 !== 0; c.width = dr ? src.height : src.width; c.height = dr ? src.width : src.height; const x = c.getContext('2d'); x.translate(c.width / 2, c.height / 2); x.rotate(deg * Math.PI / 180); x.drawImage(src, -src.width / 2, -src.height / 2); return c }
+const ocrVariantes0 = ocrVariantes;
+ocrVariantes = async function (src, prog) {
+  try {
+    const w = await ocrTravailleur(), score = async im => { const { data } = await w.recognize(grisA(im, 1300)); const t = data.text || ''; return (data.confidence || 0) + 4 * (t.match(/\b\d{1,2}\s*h\s*\d{0,2}\b/gi) || []).length + 3 * (t.match(/janv|f[ée]v|mars|avril|mai|juin|juil|ao[uû]t|sept|oct|nov|d[ée]c|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche/gi) || []).length };
+    if (prog) prog(1); const s0 = await score(src);
+    if (s0 < 70) { let best = { d: 0, s: s0 }; for (const d of [90, 270, 180]) { const s = await score(pivoter(src, d)); if (s > best.s + 10) best = { d, s } } if (best.d) { src = pivoter(src, best.d); IMP.pivots = (IMP.pivots || 0) + 1 } }
+  } catch (e) { console.warn(e) }
+  return ocrVariantes0(src, prog);
+};
+
+// ── 4. Empreinte des fichiers : un même fichier réimporté est reconnu ──
+const impFichiers0 = impFichiers;
+impFichiers = async function (files) {
+  const vus = IMPX.lire('fichiers'); IMP.empreintes = []; IMP.dejaVu = []; IMP.pivots = 0;
+  for (const f of files) { try { const b = await crypto.subtle.digest('SHA-256', await f.arrayBuffer()), h = [...new Uint8Array(b)].slice(0, 12).map(x => x.toString(16).padStart(2, '0')).join(''); IMP.empreintes.push(h); if (vus[h]) IMP.dejaVu.push({ nom: f.name, le: vus[h] }) } catch (e) { } }
+  await impFichiers0(files);
+};
+const analyser0 = analyser;
+analyser = function (rows, fichiers) { const R = analyser0(rows, fichiers); vraisemblance(R); IMP.memP = appliquerMemoire(R).then(() => { vraisemblance(R.filter(x => x.warn && x.warn.some(w => /mémorisée/.test(w)))); if (IMP.res === R && ui.modal) { ui.modal = impModal(); render() } }); return R };
+
+// ── Affichage : bandeaux supplémentaires dans la fenêtre de vérification ──
+const impModal1 = impModal;
+impModal = function () {
+  let h = impModal1();
+  if (!IMP.res) return h;
+  const R = IMP.res.filter(x => x.on && !x.exclu), nd = R.reduce((a, x) => a + (x.quarts || []).filter(q => q.on !== false && q.doute).length, 0), deja = R.reduce((a, x) => a + (x.quarts || []).filter(q => q.on !== false && q.deja).length, 0);
+  const extra = [];
+  if (IMP.dejaVu && IMP.dejaVu.length) extra.push(`<div class="impsum info">↻ <b>${IMP.dejaVu.map(d => esc(d.nom)).join(', ')}</b> ${IMP.dejaVu.length > 1 ? 'ont' : 'a'} déjà été importé${IMP.dejaVu.length > 1 ? 's' : ''} (${IMP.dejaVu.map(d => new Date(d.le).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long' })).join(', ')}). Rien ne sera dédoublé : seules les nouveautés seront placées.</div>`);
+  if (deja) extra.push(`<div class="impsum info">✓ ${deja} quart(s) sont déjà inscrits à l’identique dans l’horaire (marqués « déjà inscrit ») : ils ne seront pas ajoutés une deuxième fois.</div>`);
+  if (IMP.pivots) extra.push(`<div class="impsum info">⟳ ${IMP.pivots} photo(s) prise(s) de côté ou à l’envers ont été redressées automatiquement avant la lecture.</div>`);
+  extra.push(`<div class="impsum chk"><b>Contrôles faits automatiquement :</b> 3 lectures comparées pour les photos · année et jour de la semaine · durée et heures de chaque quart · chevauchements et repos de moins de 8 h · dates hors session · deux quarts le même jour · comparaison avec l’horaire déjà inscrit · noms comparés à votre liste · même fichier déjà importé · ${nd ? `<b style="color:#b45309">${nd} quart(s) encore incertain(s)</b>` : '<b style="color:#047857">aucun quart incertain</b>'}.</div>`);
+  h = h.replace('<details class="impver">', extra.join('') + '<details class="impver">');
+  // pastilles « déjà inscrit » / « mis à jour »
+  IMP.res.forEach((x, i) => (x.quarts || []).forEach((q, j) => { if (q.deja || q.modif) h = h.replace(new RegExp(`(<input type="checkbox" data-impq="${i}:${j}"[^>]*>(?:(?!</label>).)*?)</label>`, 's'), `$1<em class="${q.deja ? 'ok' : 'md'}" title="${esc(q.modif || 'Déjà dans l’horaire')}">${q.deja ? 'déjà inscrit' : 'mis à jour'}</em></label>`) }));
+  return h;
+};
+
+// ── 5. Dernière vérification avant de placer ──
+LIVE.impgo = () => {
+  const R = (IMP.res || []).filter(x => x.on && !x.exclu), nd = R.reduce((a, x) => a + (x.quarts || []).filter(q => q.on !== false && q.doute).length, 0), sansSvc = R.filter(x => !x.svc || (x.svc === 'Sûreté du Québec' && !x.poste)).length;
+  if (!nd && !sansSvc) return impAppliquer();
+  ui.modal2 = ui.modal;
+  ui.modal = confirmBox('Placer malgré les points à vérifier ?', `${nd ? `<b>${nd} quart(s) incertain(s)</b> sont encore cochés.<br>` : ''}${sansSvc ? `<b>${sansSvc} étudiant(e)(s)</b> n’ont pas de service ou de poste.<br>` : ''}<br>Vous pouvez revenir corriger (recommandé) ou placer quand même : vous pourrez annuler l’import juste après s’il y a une erreur.`, 'data-a="impgook"', 'Placer quand même').replace('data-a="close">Annuler', 'data-a="impback">Revenir corriger');
+  render();
+};
+LIVE.impback = () => { ui.modal = impModal(); render() };
+LIVE.impgook = () => { ui.modal = impModal(); render(); return impAppliquer() };
+
+// ── 6. Contre-vérification après placement + annulation possible ──
+const impAppliquer1 = impAppliquer;
+impAppliquer = async function () {
+  if (IMP.enCours || !IMP.res) return;
+  const R = IMP.res.filter(x => x.on && !x.exclu && (x.prenom || x.nom));
+  const avStu = new Set(S.stu.map(s => s.id)), avQ = new Map(); S.stu.forEach(s => (s.q || []).forEach(q => avQ.set(q.id, { type: q.c, debut: q.h, fin: q.f })));
+  let avRows = [];
+  try { const ids = R.filter(x => x.ref && !x.homo).map(x => stuOf(x.ref)?.id).filter(Boolean); for (let i = 0; i < ids.length; i += 100) avRows = avRows.concat(await Q(sb.from('stagiaires').select('id,service_id,poste_id,enseignant_id,groupe').in('id', ids.slice(i, i + 100))) || []) } catch (e) { }
+  const attendu = R.map(x => ({ x, nom: (x.prenom + ' ' + x.nom).trim(), k: sig(x.prenom + ' ' + x.nom), qs: (x.quarts || []).filter(q => q.on !== false).map(q => q.d + q.c) }));
+  await impAppliquer1();
+  if (IMP.res) return; // échec : la fenêtre de vérification est restée ouverte
+  // relecture complète depuis la base
+  const nouveaux = S.stu.filter(s => !avStu.has(s.id)), qNouv = [], qModif = [];
+  S.stu.forEach(s => (s.q || []).forEach(q => { const a = avQ.get(q.id); if (!a) qNouv.push(q.id); else if (a.type !== q.c || a.debut !== q.h || a.fin !== q.f) qModif.push({ id: q.id, ...a }) }));
+  const manq = [];
+  attendu.forEach(a => {
+    const c = S.stu.filter(s => sig(s.prenom + ' ' + s.nomf) === a.k), s = a.x.ref && !a.x.homo ? S.stu.find(z => z.ref === a.x.ref) : c.find(z => !avStu.has(z.id)) || c[0];
+    if (!s) { manq.push(a.nom + ' : absent(e) de la liste'); return }
+    a.x._s = s; const have = new Set((s.q || []).map(q => q.d + q.c)), m = a.qs.filter(k => !have.has(k));
+    if (m.length) manq.push(a.nom + ' : ' + m.length + ' quart(s) non retrouvé(s)');
+  });
+  memoriser(R);
+  const vus = IMPX.lire('fichiers'); (IMP.empreintes || []).forEach(h => vus[h] = vus[h] || new Date().toISOString()); IMPX.ecrire('fichiers', vus);
+  IMP.dernier = { stu: nouveaux.map(s => s.id), q: qNouv, modif: qModif, rows: avRows, le: Date.now() };
+  const nq = attendu.reduce((a, z) => a + z.qs.length, 0);
+  ui.modal = `<div class="mod"><header><h2>${manq.length ? '⚠ Contre-vérification : à revoir' : '✓ Contre-vérification réussie'}</h2><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header><div class="bd">
+   <p style="margin-top:0">Relève a relu la base de données après le placement et l’a comparée à ce que vous aviez approuvé.</p>
+   <table class="jtab"><tbody><tr><td>Étudiant(e)s approuvé(e)s</td><td><b>${attendu.length - manq.filter(m => /absent/.test(m)).length} / ${attendu.length}</b> retrouvé(e)s</td></tr><tr><td>Quarts approuvés</td><td><b>${nq - manq.reduce((a, m) => a + (+(m.match(/: (\d+) quart/) || [0, 0])[1]), 0)} / ${nq}</b> retrouvés</td></tr><tr><td>Ajouts réels</td><td>${nouveaux.length} étudiant(e)(s) · ${qNouv.length} quart(s) · ${qModif.length} quart(s) mis à jour</td></tr><tr><td>Doublons créés</td><td><b style="color:#047857">0</b> (bloqués par la base de données)</td></tr></tbody></table>
+   ${manq.length ? `<ul class="impc-w">${manq.map(m => `<li>⚠ ${esc(m)}</li>`).join('')}</ul>` : ''}
+   <p class="mut" style="font-size:13px;margin-bottom:0">Une erreur ? « Annuler cet import » remet la liste et l’horaire exactement comme avant.</p></div>
+   <footer><button class="btn danger-o" data-a="impundo">Annuler cet import</button><span class="sp"></span><button class="btn p" data-a="close">Terminé</button></footer></div>`;
+  render();
+};
+LIVE.impundo = () => {
+  const d = IMP.dernier; if (!d) return toast('Aucun import récent à annuler');
+  ui.modal = confirmBox('Annuler le dernier import ?', `Relève va retirer <b>${d.stu.length} étudiant(e)(s)</b> et <b>${d.q.length} quart(s)</b> ajoutés par cet import, et remettre <b>${d.modif.length} quart(s)</b> et les services modifiés à leur état précédent. Les fiches déjà remplies ne sont pas touchées.`, 'data-a="impundook"', 'Oui, annuler l’import');
+  render();
+};
+LIVE.impundook = async () => {
+  const d = IMP.dernier; if (!d) return;
+  try {
+    for (const m of d.modif) await Q(sb.from('quarts').update({ type: m.type, debut: m.debut, fin: m.fin }).eq('id', m.id));
+    for (const r of d.rows) { const { id, ...v } = r; await Q(sb.from('stagiaires').update(v).eq('id', id)) }
+    for (let i = 0; i < d.q.length; i += 100) await Q(sb.from('quarts').delete().in('id', d.q.slice(i, i + 100)));
+    for (let i = 0; i < d.stu.length; i += 40) await Q(sb.from('stagiaires').delete().in('id', d.stu.slice(i, i + 40)));
+    IMP.dernier = null; ui.modal = null; toast('Import annulé : tout est revenu comme avant'); await reload();
+  } catch (e) { console.error(e); toast('Annulation incomplète : ' + frErr(e.message || String(e))) }
+};
+
+// verrou anti-double-clic pour les nouvelles actions
+['impgo', 'impback', 'impgook', 'impundo', 'impundook'].forEach(k => { const f = LIVE[k]; const g = function () { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r }; g.__verrou = true; LIVE[k] = g });
 
 }
