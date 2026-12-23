@@ -3232,6 +3232,11 @@ const G_POL = [
 function gSection(x, i) {
   return `<section class="gsec" id="${x.id}"><div class="gsh"><span class="gnum">${i}</span><h2>${x.t}</h2></div><div class="gbody${x.mob ? ' mob' : ''}"><ol class="gsteps">${x.s.map(s => `<li>${s}</li>`).join('')}</ol><figure class="gfig"><img loading="lazy" src="guide-${x.img}.jpg" alt="Capture d’écran : ${esc(x.t.replace(/<[^>]+>/g, ''))}"></figure></div></section>`;
 }
+function gCouv() {
+  const bx = (artLv('', '').match(/<div class="brandx">[\s\S]*?<\/span><\/div><\/div>/) || [''])[0];
+  const qui = S.role === 'ens' ? 'Enseignant(e)s' : 'Coordination des stages';
+  return `<section class="gcover"><div class="gcbg"></div><div class="gcin">${bx}<div class="gcbot"><p class="gcsur">Guide d’utilisation · ${qui}</p><h1>Tous vos stages policiers, au même endroit.</h1><p>Coordination, enseignant(e)s et policiers moniteurs : chacun voit seulement ce qui le concerne. Données hébergées au Canada.</p><p class="gcmaj">${esc(S.params.inst || '')}${S.params.inst ? ' · ' : ''}Mis à jour le ${GUIDE_MAJ}</p></div></div></section>`;
+}
 function vGuide() {
   const L = S.role === 'ens' ? [...G_ENS, ...G_POL] : [...G_COORD, ...G_POL];
   return `<div class="vh fade"><div><h1>Guide d’utilisation</h1><p>Étape par étape, avec des images. Mis à jour le ${GUIDE_MAJ}, à chaque nouvelle version de Relève. Les captures montrent des données fictives.</p></div><button class="btn" data-a="gprint">Imprimer le guide</button></div>
@@ -3240,7 +3245,7 @@ function vGuide() {
 }
 Object.assign(LIVE, {
   gto: b => { const e = document.getElementById(b.dataset.id); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }) },
-  gprint: () => { let z = document.getElementById('printzone'); if (!z) { z = document.createElement('div'); z.id = 'printzone'; document.body.appendChild(z) } z.innerHTML = `<div class="pdfdoc gprint">${vGuide()}</div>`; document.body.classList.add('printing'); const fin = () => { document.body.classList.remove('printing'); z.innerHTML = ''; removeEventListener('afterprint', fin) }; addEventListener('afterprint', fin); setTimeout(() => print(), 400) }
+  gprint: () => { let z = document.getElementById('printzone'); if (!z) { z = document.createElement('div'); z.id = 'printzone'; document.body.appendChild(z) } z.innerHTML = gCouv() + `<div class="pdfdoc gprint">${vGuide()}</div>`; document.body.classList.add('printing'); const fin = () => { document.body.classList.remove('printing'); z.innerHTML = ''; removeEventListener('afterprint', fin) }; addEventListener('afterprint', fin); setTimeout(() => print(), 400) }
 });
 // Menu + affichage
 I.guide = '<path d="M5 3.5A2.5 2.5 0 0 1 7.5 1H20v18H7.5a1.5 1.5 0 0 0 0 3H20v1H7.5A2.5 2.5 0 0 1 5 20.5zM8 5v2h9V5zm0 4v2h7V9z"/>';
