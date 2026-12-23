@@ -799,12 +799,14 @@ authView = function () {
   if (L.scr === 'signup') return wrap(`<form data-form="lv-signup"><h2>Créer mon compte</h2>${msg}
    <p class="mut" style="margin:0;font-size:14px">Utilisez le courriel auquel la coordination vous a écrit, et le code d’invitation qu’elle vous a transmis.</p>
    <label class="f">Courriel<input class="in" id="lmail" type="email" required autocomplete="email"></label>
-   <label class="f">Mot de passe propre à Relève<input class="in" id="lpass" type="password" required minlength="12" autocomplete="new-password"></label>
-   <p class="mut" style="margin:-4px 0 0;font-size:12.5px">Au moins 12 caractères, avec majuscules, minuscules et chiffres. N’utilisez pas celui du cégep.</p>
+   <div class="pwwarn" role="note"><span class="pwwi" aria-hidden="true">${ic('lock')}</span><div><b>Important : Relève a son propre mot de passe.</b><br>N’utilisez <b>pas</b> celui du cégep (Omnivox, Teams, courriel). Créez-en un <b>nouveau</b>.</div></div>
+   <label class="f">Nouveau mot de passe, propre à Relève<input class="in" id="lpass" type="password" required minlength="12" autocomplete="new-password" placeholder="Différent de celui du cégep" aria-describedby="pwchk"></label>
+   <ul class="pwchk" id="pwchk" aria-live="polite"><li data-r="len">12 caractères ou plus</li><li data-r="maj">Une majuscule</li><li data-r="min">Une minuscule</li><li data-r="chi">Un chiffre</li><li data-r="cg">Ne contient ni « cégep » ni votre nom d’utilisateur</li></ul>
    <label class="f">Confirmer le mot de passe<input class="in" id="lpass2" type="password" required autocomplete="new-password"></label>
    <label class="f">Code d’invitation (reçu de la coordination)<input class="in" id="lcode" autocomplete="off" placeholder="Ex. : K7QD-28MX" style="font:700 18px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase"></label>
    <p class="mut" style="margin:-4px 0 0;font-size:12.5px">Vous configurez Relève pour votre établissement ? Laissez le code vide.</p>
-   <button class="btn p">Créer mon compte</button><button type="button" class="btn ghost sm" data-a="lvscr" data-v="login" style="color:var(--g2)">J’ai déjà un compte</button></form>`);
+   <label class="pwconf"><input type="checkbox" id="lpwok" required><span>Je confirme que ce mot de passe est <b>différent</b> de celui que j’utilise au cégep.</span></label>
+   <button class="btn p" id="lsignbtn" disabled>Créer mon compte</button><button type="button" class="btn ghost sm" data-a="lvscr" data-v="login" style="color:var(--g2)">J’ai déjà un compte</button></form>`);
   if (L.scr === 'sent') return wrap(`<div style="display:grid;gap:12px;max-width:440px"><span class="pill ok" style="justify-self:start">Courriel envoyé</span><h2>Vérifiez votre boîte de réception</h2><p>${esc(L.sentTxt || '')}</p><p class="mut" style="font-size:13.5px">Le courriel vient de Supabase Auth (noreply@mail.app.supabase.io). Regardez aussi dans les courriels indésirables.</p><button class="btn" data-a="lvscr" data-v="login">Retour à la connexion</button></div>`);
   if (L.scr === 'forgot') return wrap(`<form data-form="lv-forgot"><h2>Mot de passe oublié</h2>${msg}<p class="mut" style="margin:0;font-size:14px">Demandez un <b>code de réinitialisation</b> à la coordination des stages (valide 48 h), puis remplissez ceci.</p><label class="f">Courriel<input class="in" id="lmail" type="email" required autocomplete="email"></label><label class="f">Code reçu<input class="in" id="lcode" required autocomplete="off" placeholder="Ex. : K7QD-28MX" style="font:700 18px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase"></label><label class="f">Nouveau mot de passe<input class="in" id="lpass" type="password" required minlength="12" autocomplete="new-password"></label><label class="f">Confirmer<input class="in" id="lpass2" type="password" required autocomplete="new-password"></label><button class="btn p">Changer mon mot de passe</button><button type="button" class="btn ghost sm" data-a="lvscr" data-v="login" style="color:var(--g2)">Retour</button></form>`);
   if (L.scr === 'newpass') return wrap(`<form data-form="lv-newpass"><h2>Nouveau mot de passe</h2>${msg}<label class="f">Nouveau mot de passe<input class="in" id="lpass" type="password" required minlength="12" autocomplete="new-password"></label><label class="f">Confirmer<input class="in" id="lpass2" type="password" required autocomplete="new-password"></label><button class="btn p">Enregistrer</button></form>`);
@@ -834,7 +836,7 @@ document.addEventListener('submit', async e => {
   L.msg = '';
   try {
     if (f === 'lv-login') { const { error } = await sb.auth.signInWithPassword({ email: mail, password: pass }); if (error) throw error; return afterLogin() }
-    if (f === 'lv-signup') { if (pass !== pass2) throw new Error('Les deux mots de passe sont différents.'); L.code = ($('#lcode')?.value || '').trim(); const { data, error } = await sb.auth.signUp({ email: mail, password: pass, options: { emailRedirectTo: SITE } }); if (error) throw error; if (!data.session) { const r = await sb.auth.signInWithPassword({ email: mail, password: pass }); if (r.error) throw r.error } return afterLogin() }
+    if (f === 'lv-signup') { const pe = pwErreur(pass, mail); if (pe) throw new Error(pe); if (!$('#lpwok')?.checked) throw new Error('Cochez la case confirmant que ce mot de passe est différent de celui du cégep.'); if (pass !== pass2) throw new Error('Les deux mots de passe sont différents.'); L.code = ($('#lcode')?.value || '').trim(); const { data, error } = await sb.auth.signUp({ email: mail, password: pass, options: { emailRedirectTo: SITE } }); if (error) throw error; if (!data.session) { const r = await sb.auth.signInWithPassword({ email: mail, password: pass }); if (r.error) throw r.error } return afterLogin() }
     if (f === 'lv-code') { L.code = ($('#lcode')?.value || '').trim(); if (!L.code) throw new Error('Entrez votre code d’invitation.'); return afterLogin() }
     if (f === 'lv-forgot') { if (pass !== pass2) throw new Error('Les deux mots de passe sont différents.'); const ok = await Q(sb.rpc('reinit_mdp', { p_courriel: mail, p_code: ($('#lcode')?.value || '').trim(), p_mdp: pass }), true).catch(e => { throw e }); if (!ok) throw new Error('Courriel ou code invalide, ou code expiré. Demandez un nouveau code à la coordination.'); L.scr = 'login'; render(); toast('Mot de passe changé : connectez-vous'); return }
     if (f === 'lv-newpass') { if (pass !== pass2) throw new Error('Les deux mots de passe sont différents.'); const { error } = await sb.auth.updateUser({ password: pass }); if (error) throw error; history.replaceState(null, '', location.pathname); toast('Mot de passe changé'); S.lv.recovery = false; return afterLogin() }
@@ -963,7 +965,7 @@ document.addEventListener('input', e => {
 function codeModal(type, nom, mail, code) {
   const p = (nom || '').split(' ')[0] || '';
   const body = type === 'inv'
-    ? `Bonjour ${p},\n\nJe vous invite à utiliser Relève, l’outil de suivi des stages en milieu policier du ${S.params.inst}.\n\n1. Ouvrez ${SITE}\n2. Touchez « Créer mon compte ».\n3. Utilisez exactement ce courriel : ${mail}\n4. Choisissez un mot de passe propre à Relève (pas celui du cégep).\n5. Entrez votre code d’invitation : ${code}\n6. Liez votre cellulaire (Microsoft Authenticator ou Google Authenticator).\n\nLe code est valide 14 jours et ne sert qu’une fois.\n\nMerci !`
+    ? `Bonjour ${p},\n\nJe vous invite à utiliser Relève, l’outil de suivi des stages en milieu policier du ${S.params.inst}.\n\n1. Ouvrez ${SITE}\n2. Touchez « Créer mon compte ».\n3. Utilisez exactement ce courriel : ${mail}\n4. Choisissez un NOUVEAU mot de passe, propre à Relève et DIFFÉRENT de celui du cégep (Omnivox, Teams, courriel).\n5. Entrez votre code d’invitation : ${code}\n6. Liez votre cellulaire (Microsoft Authenticator ou Google Authenticator).\n\nLe code est valide 14 jours et ne sert qu’une fois.\n\nMerci !`
     : `Bonjour ${p},\n\nVoici votre code pour choisir un nouveau mot de passe dans Relève : ${code}\n\n1. Ouvrez ${SITE}\n2. Touchez « Mot de passe oublié ».\n3. Entrez votre courriel (${mail}), ce code et votre nouveau mot de passe.\n\nLe code est valide 48 heures et ne sert qu’une fois.`;
   const subj = type === 'inv' ? 'Invitation à Relève — stages en milieu policier' : 'Relève — code pour votre nouveau mot de passe';
   return `<div class="mod"><header><div><h2>${type === 'inv' ? 'Invitation créée' : 'Code « mot de passe oublié »'}</h2><p class="mut" style="margin:4px 0 0">${esc(nom || mail)} · ${esc(mail)}</p></div></header><div class="bd"><div class="row" style="justify-content:center;margin:4px 0 14px"><code class="key" style="font-size:28px;padding:10px 18px">${esc(code)}</code></div><p class="mut" style="font-size:14px;margin:0 0 10px">Ce code n’est affiché <b>qu’une fois</b>. Envoyez-le avec votre messagerie : le courriel ci-dessous est déjà rédigé.</p><div class="mail">${esc(body)}</div></div><footer><button class="btn" data-a="close">Fermer</button><button class="btn" data-a="copytxt" data-t="${esc(code)}">Copier le code</button><a class="btn p" href="mailto:${encodeURIComponent(mail)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}">Ouvrir le courriel</a></footer></div>`
@@ -3151,6 +3153,7 @@ const G_COORD = [
   { id: 'g-ens', t: 'Enseignant(e)s', img: '02_ens', s: [
     'Touchez <b>« + Inviter un(e) enseignant(e) »</b>, inscrivez le nom et le courriel (une personne par ligne). Relève crée un <b>code d’invitation</b> que vous envoyez avec votre propre messagerie.',
     'La personne ouvre Relève, crée son compte avec ce code, puis lie son cellulaire (double authentification).',
+    'À la création du compte, la personne choisit un <b>nouveau mot de passe, propre à Relève</b> : un encadré l’avertit de ne pas réutiliser celui du cégep (Omnivox, Teams, courriel), une liste se coche en direct (12 caractères, majuscule, minuscule, chiffre) et elle doit cocher « Je confirme que ce mot de passe est différent de celui que j’utilise au cégep » pour activer le bouton. Un mot de passe contenant « cégep » ou son nom d’utilisateur est refusé. Le courriel d’invitation le rappelle aussi.',
     '<b>Mot de passe oublié :</b> l’enseignant(e) envoie une demande depuis l’écran de connexion. Une pastille rouge apparaît sur « Enseignant(e)s » : touchez <b>« Créer le code »</b> et envoyez-le-lui par courriel.',
     '<b>Cellulaire perdu :</b> touchez « Réinitialiser la 2FA » sur sa fiche ; elle ou il liera un nouveau cellulaire à la prochaine connexion.',
     'Désactivez un compte avec l’interrupteur « Compte actif » : la personne perd aussitôt tout accès.',
@@ -4293,5 +4296,28 @@ SEC_TI.push(['Protection des photos (anti-copie)', 'Accès : RLS (coordination e
   return x;
 } }
 addEventListener('resize', () => { const h = document.querySelector('header.top'); if (h) document.documentElement.style.setProperty('--toph', h.offsetHeight + 'px') });
+
+// ── Création de compte : mot de passe clairement distinct de celui du cégep ──
+const pwNorm20 = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function pwRegles(p, mail) {
+  const n = pwNorm20(p), u = pwNorm20(String(mail || '').split('@')[0]).replace(/[^a-z0-9]/g, '');
+  return { len: p.length >= 12, maj: /[A-ZÀ-Ý]/.test(p), min: /[a-zà-ÿ]/.test(p), chi: /\d/.test(p), cg: !!p && !/cegep/.test(n) && !(u.length >= 4 && n.replace(/[^a-z0-9]/g, '').includes(u)) };
+}
+function pwErreur(p, mail) {
+  const r = pwRegles(p, mail);
+  if (!r.len) return 'Le mot de passe doit contenir au moins 12 caractères.';
+  if (!r.maj || !r.min || !r.chi) return 'Le mot de passe doit contenir au moins une majuscule, une minuscule et un chiffre.';
+  if (!r.cg) return 'Le mot de passe ne doit contenir ni « cégep » ni votre nom d’utilisateur : créez un mot de passe nouveau, propre à Relève.';
+  return '';
+}
+document.addEventListener('input', e => {
+  const f = e.target.closest && e.target.closest('form[data-form="lv-signup"]'); if (!f) return;
+  const p = f.querySelector('#lpass')?.value || '', m = f.querySelector('#lmail')?.value || '', r = pwRegles(p, m);
+  f.querySelectorAll('.pwchk li').forEach(li => { li.classList.toggle('ok', !!r[li.dataset.r]); li.classList.toggle('ko', !!p && !r[li.dataset.r]) });
+  const b = f.querySelector('#lsignbtn'); if (b) b.disabled = !f.querySelector('#lpwok')?.checked;
+}, true);
+document.addEventListener('change', e => { if (e.target.id === 'lpwok') { const b = document.getElementById('lsignbtn'); if (b) b.disabled = !e.target.checked } }, true);
+SEC_SIMPLE.push(['Mot de passe propre à Relève', 'À la création du compte, un avertissement bien visible rappelle de ne pas réutiliser le mot de passe du cégep (Omnivox, Teams, courriel). La personne doit cocher une case confirmant que son mot de passe est différent ; le bouton « Créer mon compte » reste inactif sans cette confirmation. Un mot de passe contenant « cégep » ou le nom d’utilisateur du courriel est refusé. Le courriel d’invitation le rappelle aussi.']);
+SEC_TI.push(['Politique de mot de passe à l’inscription', 'Minimum 12 caractères avec majuscule, minuscule et chiffre, validé en direct (liste de critères, aria-live) et au moment de l’envoi. Refus si le mot de passe normalisé (minuscules, sans accents) contient « cegep » ou la partie locale du courriel (4 caractères ou plus). Case de confirmation obligatoire (bouton désactivé tant qu’elle n’est pas cochée). Relève ne connaît pas et ne peut pas comparer le mot de passe du cégep : la séparation repose sur ces garde-fous et sur la double authentification obligatoire. Mots de passe stockés hachés (bcrypt) par Supabase Auth.']);
 
 }
