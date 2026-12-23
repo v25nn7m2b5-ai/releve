@@ -4029,6 +4029,9 @@ LIVE.ficrest = async b => {
 const vFic20 = vFic;
 vFic = function () {
   let h = vFic20();
+  if (S.role === 'coord') h = h.replace(/(<button class="btn sm outl" data-a="ficdl" data-r="([^"]+)"[^>]*>Télécharger cette fiche<\/button>)/g, (m, b, ref) => {
+    const f = S.fiches[ref], multi = f && f.parts && f.parts.length > 1, fid = multi ? '' : ((f && f.parts && f.parts[0] && f.parts[0].id) || (f && f.id) || '?');
+    return b + (multi ? `<button class="btn sm supf" data-a="open" data-r="${ref}" title="${f.parts.length} fiches : ouvrez l’onglet de la fiche à supprimer">Supprimer…</button>` : `<button class="btn sm supf" data-a="ficsup" data-f="${fid}" data-r="${ref}">Supprimer cette fiche</button>`) });
   if (S.role !== 'coord' || !SUP20.liste.length) return h;
   const sec = `<div class="card fade supsec" style="margin-top:16px"><div class="row"><h3>Fiches supprimées</h3><span class="sp"></span><span class="mut" style="font-size:13px">restaurables pendant 30 jours</span></div>
    <div style="display:grid;margin-top:8px">${SUP20.liste.map(x => { const s = S.stu.find(y => y.id === x.stagiaire_id); const j = Math.max(0, 30 - Math.floor((Date.now() - new Date(x.supprimee_le)) / 864e5));
