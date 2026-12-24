@@ -948,15 +948,15 @@ select.mqflash21{animation:mqf21 1.2s ease 2}@keyframes mqf21{0%,100%{box-shadow
 
 /* tirer pour actualiser (mobile) */
 html{overscroll-behavior-y:contain}
-.ptr21{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;z-index:9999;width:72px;height:48px;transform:translate(-50%,-60px);opacity:0;pointer-events:none;transition:transform .25s ease,opacity .25s ease}
+.ptr21{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;z-index:9999;width:60px;height:40px;transform:translate(-50%,-52px);opacity:0;pointer-events:none;transition:transform .25s ease,opacity .25s ease}
 .pc21{position:absolute;inset:0;background:url(ptr22_base.png?v=1) center/contain no-repeat}
 .pc21 i{position:absolute;inset:0;background:center/contain no-repeat;opacity:0;transition:opacity .15s}
 .pc21 .cB{background-image:url(ptr22_bleu.png?v=1)}.pc21 .cR{background-image:url(ptr22_rouge.png?v=1)}.pc21 .cA{background-image:url(ptr22_blanc.png?v=1)}
 .ptr21.tire .pc21 i{opacity:.25}
 .ptr21.pret .pc21 i{opacity:.9}
-.ptr21.tourne .cB{animation:ptr21b .9s step-end infinite}
-.ptr21.tourne .cR{animation:ptr21r .9s step-end infinite}
-.ptr21.tourne .cA{animation:ptr21a .9s step-end infinite}
+.ptr21.tourne .cB,.ptr21.pret .cB{animation:ptr21b .6s step-end infinite}
+.ptr21.tourne .cR,.ptr21.pret .cR{animation:ptr21r .6s step-end infinite}
+.ptr21.tourne .cA,.ptr21.pret .cA{animation:ptr21a .6s step-end infinite}
 @keyframes ptr21b{0%{opacity:1}9%{opacity:0}16%{opacity:1}25%{opacity:0}32%{opacity:1}41%{opacity:0}100%{opacity:0}}
 @keyframes ptr21r{0%{opacity:0}50%{opacity:1}59%{opacity:0}66%{opacity:1}75%{opacity:0}82%{opacity:1}91%{opacity:0}100%{opacity:0}}
 @keyframes ptr21a{0%{opacity:1}5%{opacity:0}25%{opacity:1}30%{opacity:0}50%{opacity:1}55%{opacity:0}75%{opacity:1}80%{opacity:0}100%{opacity:0}}
@@ -981,7 +981,8 @@ html{overscroll-behavior-y:contain}
  .fact21 .pill{grid-column:1/-1;justify-self:start}
  .fact21 .fs21{display:none}
 }
+.ver21{opacity:.55;font-variant-numeric:tabular-nums}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
-<script src="app.js?v=05e3568e12"></script>
+<script src="app.js?v=21f0791b98"></script>
 </body></html>
