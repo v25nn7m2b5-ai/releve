@@ -916,8 +916,8 @@ select.mqflash21{animation:mqf21 1.2s ease 2}@keyframes mqf21{0%,100%{box-shadow
 .stin>.stph{grid-area:ph;width:60px;height:60px;margin:0}
 .stin>.pill{grid-area:pi;align-self:end;justify-self:start}.stin>b{grid-area:nm;align-self:start;line-height:1.1}
 .stin>.mut{grid-area:lb;margin-top:4px}.stin>ul{grid-area:ul}
-.stin>.go{grid-area:go;margin-top:6px!important;align-self:end}
-.stin>.stqr21{grid-area:qr;justify-self:end;align-self:end;width:auto;margin:0;padding:0;border:0;gap:8px}
+.stin>.go{grid-area:go;margin-top:6px!important;align-self:center}
+.stin>.stqr21{grid-area:qr;justify-self:end;align-self:center;width:auto;margin:0;padding:0;border:0;gap:8px}
 .stin>.stqr21 svg{width:96px;height:96px}.stin>.stqr21 small{max-width:13ch;text-align:right;font-size:10.5px}
 @container (min-width:600px){
  .stin{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-rows:1fr auto auto auto auto 1fr;grid-template-areas:"ph . go qr" "ph pi go qr" "ph nm go qr" "ph lb go qr" "ph ul go qr" "ph . go qr";column-gap:22px;row-gap:5px;align-items:start}
@@ -931,7 +931,8 @@ select.mqflash21{animation:mqf21 1.2s ease 2}@keyframes mqf21{0%,100%{box-shadow
  .stin>.go{grid-area:go;align-self:center;margin:0!important;white-space:nowrap}
  .stin>.stqr21{grid-area:qr;flex-direction:column;justify-content:center;align-self:stretch;justify-self:stretch;width:150px;margin:0;padding:0 0 0 22px;border-top:0;border-left:1px dashed var(--line);text-align:center}
  .stin>b{align-self:auto}.stin>.pill{align-self:auto}
- .stin>.stqr21 small{text-align:center;font-size:11px}
+ .stin>.stqr21 small{text-align:center;font-size:11px;line-height:14px;height:42px;overflow:hidden}
+ .stin>.go{margin-bottom:52px!important}
 }
 
 /* À faire maintenant : actions alignées */
@@ -946,5 +947,5 @@ select.mqflash21{animation:mqf21 1.2s ease 2}@keyframes mqf21{0%,100%{box-shadow
 .af21b:hover{background:color-mix(in srgb,var(--g2) 16%,transparent)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
-<script src="app.js?v=6b28dd4b2a"></script>
+<script src="app.js?v=290569adef"></script>
 </body></html>
