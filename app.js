@@ -989,14 +989,14 @@ function destList() {
   const ok = S.stu.filter(s => !manque(s).length), d = [];
   SVC.forEach(v => {
     const st = ok.filter(x => x.svc === v.id); if (!st.length) return;
-    const groups = v.id === 'SQ' ? [...new Set(st.map(x => x.poste))].map(p => ({ poste: p, n: st.filter(x => x.poste === p), mail: DB.poste[p]?.courriel || '', pid: DB.poste[p]?.id })) : [{ poste: '', n: st, mail: v.mail, pid: null }];
+    const groups = v.id === 'SQ' ? [...new Set(st.map(x => x.poste))].map(p => ({ poste: p, n: st.filter(x => x.poste === p), mail: v.mail || '', pid: DB.poste[p]?.id })) : [{ poste: '', n: st, mail: v.mail, pid: null }];
     groups.forEach(g => { const sid = DB.svc[v.id]; const lien = DB.liens.find(l => l.service_id === sid && (l.poste_id || null) === (g.pid || null) && !l.revoque_le && Date.parse(l.expire_le) > Date.now()); d.push({ ...g, v, sid, key: sid + ':' + (g.pid || ''), lien }) });
   });
   return d;
 }
 dests = function (list) { return destList().filter(d => d.n.some(s => list.includes(s))) };
 async function creerLien(d) { const tok = await Q(sb.rpc('creer_lien', { p_service: d.sid, p_poste: d.pid || null, p_jours: S.params.expire })); S.lv.tok[d.key] = SITE + '#p=' + tok; return tok }
-function mailLien(d, u) { const fin = new Date(Date.now() + S.params.expire * 864e5); return `Bonjour,\n\nVoici le lien sécurisé pour remplir les fiches d’appréciation de stage des étudiant(e)s du ${S.params.inst} :\n\n${d.poste || d.v.nom}\nStagiaires à évaluer :\n${d.n.map(s => '• ' + s.nom).join('\n')}\n\n${u}\n\nLe policier moniteur touche la carte de son stagiaire, remplit la fiche et l’envoie. Aucun compte ni mot de passe n’est requis. Ce lien est réservé à votre poste : merci de ne pas le transférer à l’extérieur du service. Il est valide jusqu’au ${fin.getDate()} ${M[fin.getMonth()]} ${fin.getFullYear()}.\n\nMerci de votre précieuse collaboration !` }
+function mailLien(d, u) { const fin = new Date(Date.now() + S.params.expire * 864e5); return `Bonjour,\n\nVoici le lien sécurisé pour remplir les fiches d’appréciation de stage des étudiant(e)s du ${S.params.inst} :\n\n${d.poste || d.v.nom}\nStagiaires à évaluer :\n${d.n.map(s => '• ' + s.nom).join('\n')}\n\n${u}\n\nLe policier moniteur touche la carte de son stagiaire, remplit la fiche et l’envoie. Aucun compte ni mot de passe n’est requis. ${d.poste ? 'Ce lien est réservé au poste ' + d.poste + ' : merci de le transmettre seulement aux policiers moniteurs de ce poste.' : 'Ce lien est réservé à votre service : merci de ne pas le transférer à l’extérieur du service.'} Il est valide jusqu’au ${fin.getDate()} ${M[fin.getMonth()]} ${fin.getFullYear()}.\n\nMerci de votre précieuse collaboration !` }
 function prepModalLv() {
   const inc = S.stu.filter(s => manque(s).length), D = destList(), nv = D.filter(d => !d.lien);
   return `<div class="mod wide"><header><div><h2>Préparer les envois</h2><p class="mut" style="margin:6px 0 0">Un lien par poste de la SQ et un par service. Seuls les dossiers complets sont inclus. Un stagiaire ajouté plus tard à un poste apparaît automatiquement sur le lien existant.</p></div></header><div class="bd">
@@ -1044,7 +1044,7 @@ const vSvc0 = vSvc;
 vSvc = function () {
   let h = vSvc0();
   h = h.replace(/Postes de la SQ \(12 sur 116 affichés\)/, DB.svc.SQ ? `Postes de la SQ (${POSTES.length}, du plus proche au plus loin)` : 'Postes de la SQ');
-  h = h.replace('triés par distance de l’institution : le moniteur ne voit que les postes qui ont des stagiaires.', 'triés par distance de votre établissement. Le courriel de chaque poste est déjà inscrit. Un poste ne reçoit un lien que s’il a des stagiaires.');
+  h = h.replace('triés par distance de l’institution : le moniteur ne voit que les postes qui ont des stagiaires.', 'triés par distance de votre établissement. Un poste n’a un lien que s’il a des stagiaires ; ce lien est envoyé au responsable des stages de la SQ.');
   if (!SVC.length) h = h.replace('<div class="grid g2 fade"><div class="grid">', '<div class="grid g2 fade"><div class="grid"><div class="card"><p class="empty" style="padding:20px">Aucun service pour l’instant. Touchez « + Ajouter un service de police » : la Sûreté du Québec arrive avec ses 116 postes.</p></div>');
   SVC.forEach(v => { h = h.replace(`<button class="btn sm" data-a="uplogo" data-k="${v.id}">Téléverser un logo</button>`, `<button class="btn sm" data-a="uplogo" data-k="${v.id}">Téléverser un logo</button><span class="sp"></span><button class="btn ghost sm" data-a="delsvc" data-k="${v.id}">Retirer</button>`) });
   return h;
@@ -3170,9 +3170,9 @@ const G_COORD = [
     'Désactivez un compte avec l’interrupteur « Compte actif » : la personne perd aussitôt tout accès.',
     'Le tableau de bord de la page Sécurité indique les comptes actifs et les invitations en attente.'] },
   { id: 'g-svc', t: 'Services de police et postes', img: '03_svc', s: [
-    'Les postes de la Sûreté du Québec sont triés du plus proche au plus loin de votre établissement, avec leur courriel déjà inscrit.',
+    'Les postes de la Sûreté du Québec sont triés du plus proche au plus loin de votre établissement.',
     'Ajoutez un autre service avec <b>« + Ajouter un service de police »</b> (logo choisi dans la bibliothèque ou téléversé).',
-    'Inscrivez le <b>responsable des stages</b> et son <b>courriel</b> : c’est à cette adresse que partira le lien des fiches.',
+    'Inscrivez le <b>responsable des stages</b> et son <b>courriel</b> : c’est <b>toujours</b> à cette adresse que partent les liens des fiches, y compris le lien de chaque poste de la SQ (le responsable de la SQ le transmet au poste concerné). C’est aussi à cette adresse que le policier envoie sa copie de la fiche.',
     'Touchez la pastille « N stagiaires » pour voir la liste des stagiaires du service et leurs quarts faits / prévus.',
     '<b>Avis des policiers moniteurs</b> (au bas de l’onglet) : résumé du sondage anonyme rempli après l’envoi des fiches (clarté de la fiche sur 5, temps médian, suggestions).'] },
   { id: 'g-etu', t: 'Liste des étudiant(e)s et import automatique', img: '27_etu', s: [
