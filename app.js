@@ -1072,7 +1072,11 @@ function exportCsv() {
 }
 
 // ───────── Policier : lien du poste ─────────
-const polSid = () => { let s = sessionStorage.getItem('rv_sid'); if (!s) { s = uuid(); sessionStorage.setItem('rv_sid', s) } return s };
+const polSid = () => { // identifiant de l'appareil, conservé même si l'onglet ou l'application est fermé
+  let s = null; try { s = localStorage.getItem('rv_sid') } catch (e) { }
+  if (!s) { try { s = sessionStorage.getItem('rv_sid') } catch (e) { } s = s || uuid(); try { localStorage.setItem('rv_sid', s) } catch (e) { try { sessionStorage.setItem('rv_sid', s) } catch (x) { } } }
+  return s };
+const polSidNouveau = () => { const s = uuid(); try { localStorage.setItem('rv_sid', s) } catch (e) { } try { sessionStorage.setItem('rv_sid', s) } catch (e) { } return s };
 async function polLoad(quiet) {
   if (!quiet) { S.lv.scr = 'loading'; render() }
   const { data, error } = await sb.rpc('pol_ouvrir', { p_jeton: S.lv.tok, p_session: polSid() });
@@ -3290,7 +3294,10 @@ const G_POL = [
     'Sur ordinateur, chaque carte porte un <b>code QR</b> : le policier le scanne avec son cellulaire pour ouvrir directement la fiche de ce stagiaire.',
     '<b>Babillard du poste :</b> le bouton <b>« Imprimer les cartes »</b> produit une feuille avec une carte par stagiaire (nom, prochains quarts, code QR). Affichée dans une zone réservée aux policiers, elle permet à chaque moniteur d’ouvrir la bonne fiche en un geste. La feuille rappelle la date d’expiration du lien ; retirez-la à la fin du stage. Les fiches déjà transmises n’y figurent pas.'] },
   { id: 'g-p2', t: 'Identification (obligatoire)', img: '16_pol_id', mob: true, s: [
-    'Le policier inscrit son <b>nom complet et son matricule</b> : impossible de continuer sans eux.'] },
+    'Le policier inscrit son <b>nom complet et son matricule</b> : impossible de continuer sans eux.',
+    '<b>Interruption (urgence, appareil fermé) :</b> tout est enregistré automatiquement, sans bouton. En rouvrant le lien sur le même appareil, même des semaines plus tard, le policier retrouve son brouillon ; Relève lui demande d’abord « C’est moi » ou « Je suis un autre policier » (ordinateur partagé du poste).',
+    '<b>Autre appareil :</b> s’il ouvre la fiche sur un autre appareil, un bandeau « Un brouillon existe déjà pour ce stagiaire » lui permet de le reprendre en confirmant son matricule (5 essais erronés au plus par jour).',
+    '<b>Expiration du lien :</b> 7 jours avant la fin de validité du lien, un bandeau rappelle de transmettre les fiches commencées.'] },
   { id: 'g-p3', t: 'Quarts accompagnés', img: '17_pol_quarts', mob: true, s: [
     'Il coche les quarts <b>terminés</b> qu’il a faits avec le stagiaire. Horaire changé ? « + Ajouter un quart », ou modifier / supprimer un quart.',
     'Tant qu’aucun quart terminé n’est confirmé, la grille et les cotes restent <b>verrouillées</b> (étapes grisées) : on ne peut pas coter un stage qui n’a pas eu lieu.'] },
@@ -5296,9 +5303,9 @@ Object.assign(LIVE, {
   if (!('ontouchstart' in window)) return;
   const SEUIL = 72, MAX = 110;
   let y0 = null, x0 = 0, dy = 0, actif = false, occupe = false, el = null;
-  const ind = () => el || (el = Object.assign(document.createElement('div'), { className: 'ptr21', innerHTML: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg>' }), document.body.appendChild(el), el);
+  const ind = () => el || (el = Object.assign(document.createElement('div'), { className: 'ptr21', innerHTML: '<svg viewBox="0 0 40 26" width="34" height="22" aria-hidden="true"><rect class="lr" x="13" y="1" width="6" height="4" rx="1.5"/><rect class="lb" x="21" y="1" width="6" height="4" rx="1.5"/><path class="cb" d="M9 7.5h22l4.2 7.2c1.9.3 3.3 1.9 3.3 3.8v2.5c0 .8-.7 1.5-1.5 1.5H33a4 4 0 0 0-8 0H15a4 4 0 0 0-8 0H3c-.8 0-1.5-.7-1.5-1.5v-2.5c0-1.9 1.4-3.5 3.3-3.8z"/><path class="cw" d="M11 9.5h8.2v5.2H7.9zM20.8 9.5H29l3.1 5.2H20.8z"/><rect class="cs" x="2" y="16.5" width="36" height="2.2"/><circle class="ct" cx="11" cy="23" r="2.8"/><circle class="ct" cx="29" cy="23" r="2.8"/></svg>' }), document.body.appendChild(el), el);
   const possible = t => S.lv && S.lv.scr === 'app' && !ui.modal && !(S.role === 'pol' && S.polCur) && (window.scrollY || document.documentElement.scrollTop) <= 0 && !t.closest('.mod,#ovl,input,textarea,select,[contenteditable],.hscroll');
-  const poser = (d, cl) => { const e = ind(); e.className = 'ptr21' + (cl ? ' ' + cl : ''); e.style.transform = `translate(-50%, ${Math.min(d, MAX) - 56}px) rotate(${Math.min(d, MAX) * 3.2}deg)`; e.style.opacity = Math.min(1, d / SEUIL) };
+  const poser = (d, cl) => { const e = ind(); e.className = 'ptr21' + (cl ? ' ' + cl : ''); e.style.transform = `translate(-50%, ${Math.min(d, MAX) - 56}px)`; e.style.opacity = Math.min(1, d / SEUIL) };
   addEventListener('touchstart', e => { if (occupe || e.touches.length !== 1 || !possible(e.target)) { y0 = null; return } y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; actif = false }, { passive: true });
   addEventListener('touchmove', e => {
     if (y0 === null || occupe) return; const t = e.touches[0], d = t.clientY - y0, dx = Math.abs(t.clientX - x0);
@@ -5308,10 +5315,10 @@ Object.assign(LIVE, {
   const fin = async () => {
     if (y0 === null) return; y0 = null; if (!actif) return; actif = false;
     if (dy < SEUIL) { poser(0); return }
-    occupe = true; poser(SEUIL, 'tourne');
+    occupe = true; const t0 = Date.now(); poser(SEUIL, 'tourne'); ind().style.transform = 'translate(-50%, 16px)';
     try { if (S.role === 'pol') await polLoad(true); else if (typeof reload === 'function') { await reload(); render() } toast('Page actualisée') }
     catch (err) { toast('Actualisation impossible : vérifiez votre connexion') }
-    finally { occupe = false; poser(0) }
+    finally { const reste = 1150 - (Date.now() - t0); if (reste > 0) await new Promise(z => setTimeout(z, reste)); occupe = false; poser(0) }
   };
   addEventListener('touchend', fin, { passive: true }); addEventListener('touchcancel', fin, { passive: true });
 })();
@@ -5324,5 +5331,82 @@ Object.assign(LIVE, {
   const ec21 = LIVE.envchoix; LIVE.envchoix = function () { const r = ec21.apply(this, arguments); if (ui.modal) { ui.modal = lienWeb21(ui.modal); render() } return r };
   document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a.envw21'); if (!a) return; try { envMarquer(a.dataset.k) } catch (x) { } setTimeout(() => toast('Message ouvert dans un nouvel onglet : vérifiez-le puis touchez « Envoyer »'), 50) }, true);
 }
+
+// ══════════ Brouillons : reprise sur le même appareil (poste partagé), sur un autre appareil, et rappel d'expiration ══════════
+const joursRestants21 = () => { const e = S.lv && S.lv.pol && S.lv.pol.expire_le; return e ? Math.ceil((Date.parse(e) - Date.now()) / 864e5) : null };
+const dateFr21 = d => d ? new Date(d).toLocaleString('fr-CA', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '';
+{ const pk21 = polPick; polPick = function (ref) {
+  const s = stuOf(ref), F = s && s.F;
+  // Même appareil, brouillon déjà commencé : on confirme que c'est bien la même personne (ordinateur partagé au poste)
+  if (F && !F.rouverte && (F.policier_nom || '').trim() && !(S.pol21ok && S.pol21ok[ref])) {
+    ui.modal = `<div class="mod"><header><h2>Reprendre le brouillon ?</h2><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header><div class="bd" style="display:grid;gap:10px">
+      <p style="margin:0">Une fiche pour <b>${esc(s.nom)}</b> a été commencée sur cet appareil par <b>${esc(F.policier_nom)}</b>.</p>
+      <p class="mut" style="margin:0;font-size:13.5px">Si vous êtes une autre personne (par exemple sur un ordinateur partagé du poste), touchez « Je suis un autre policier » : vous commencerez votre propre fiche et la sienne restera intacte.</p></div>
+      <footer><button class="btn" data-a="polautre21" data-r="${esc(ref)}">Je suis un autre policier</button><span class="sp"></span><button class="btn p" data-a="polmoi21" data-r="${esc(ref)}">C’est moi : reprendre</button></footer></div>`;
+    return render();
+  }
+  const r = pk21.apply(this, arguments);
+  if (S.polCur === ref && !(stuOf(ref) || {}).F && S.lv.tok) {
+    sb.rpc('pol_brouillons_autres', { p_jeton: S.lv.tok, p_stag: s.id, p_session: polSid() }).then(({ data }) => {
+      if (S.polCur === ref && S.pol && data && data.length) { S.pol.autres21 = data; render() } }, () => { });
+  }
+  return r;
+} }
+Object.assign(LIVE, {
+  polmoi21: b => { const r = b.dataset.r; S.pol21ok = S.pol21ok || {}; S.pol21ok[r] = 1; ui.modal = null; polPick(r) },
+  polautre21: async b => { const r = b.dataset.r; ui.modal = null; polSidNouveau(); S.pol21ok = {}; await polLoad(true); polPick(r); toast('Nouvelle fiche : la fiche de votre collègue reste intacte') },
+  polrep21: b => { const x = (S.pol && S.pol.autres21 || []).find(y => y.id === b.dataset.f); if (!x) return;
+    if (!x.matricule) { ui.modal = `<div class="mod"><header><h2>Reprise impossible</h2></header><div class="bd"><p style="margin:0">Ce brouillon ne contient pas encore de matricule : il ne peut pas être repris de façon sécuritaire. Remplissez la fiche ici ; l’ancien brouillon sera ignoré.</p></div><footer><button class="btn p" data-a="close">Compris</button></footer></div>`; return render() }
+    ui.modal = `<div class="mod"><header><div><h2>Reprendre mon brouillon</h2><p class="mut" style="margin:4px 0 0">Commencé par ${esc(x.nom)} · modifié le ${esc(dateFr21(x.maj_le))}</p></div><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header>
+      <div class="bd" style="display:grid;gap:10px"><p style="margin:0">Pour confirmer qu’il s’agit bien de votre fiche, inscrivez <b>votre matricule</b>, tel que saisi dans le brouillon.</p>
+      <label class="f">Matricule<input class="in" id="rep21m" autocomplete="off" inputmode="text" maxlength="40"></label></div>
+      <footer><button class="btn" data-a="close">Annuler</button><span class="sp"></span><button class="btn p" data-a="polrepgo21" data-f="${esc(x.id)}">Reprendre</button></footer></div>`;
+    render(); setTimeout(() => document.getElementById('rep21m')?.focus(), 60) },
+  polrepgo21: async b => {
+    const ref = S.polCur, s = stuOf(ref), m = document.getElementById('rep21m')?.value || b.dataset.m || '';
+    if (!m.trim()) return toast('Inscrivez votre matricule');
+    const { data, error } = await sb.rpc('pol_reprendre', { p_jeton: S.lv.tok, p_stag: s.id, p_fiche: b.dataset.f, p_session: polSid(), p_matricule: m, p_remplacer: b.dataset.rem === '1' });
+    if (error) return toast('Reprise impossible : ' + frErr(error.message));
+    if (!data || !data.ok) {
+      const R = { matricule: 'Ce matricule ne correspond pas au brouillon. Vérifiez-le et réessayez.', trop: 'Trop d’essais aujourd’hui pour ce lien. Réessayez demain ou communiquez avec la coordination du cégep.', en_cours: 'Ce brouillon est ouvert en ce moment sur un autre appareil. Fermez-le là-bas ou réessayez dans 30 minutes.', introuvable: 'Ce brouillon n’existe plus (il a peut-être été transmis).', sans_matricule: 'Ce brouillon ne contient pas de matricule : il ne peut pas être repris.' };
+      if (data && data.raison === 'conflit') {
+        ui.modal = `<div class="mod"><header><h2>Remplacer la fiche commencée ici ?</h2></header><div class="bd"><p style="margin:0">Vous avez aussi commencé une fiche pour ${esc(s.nom)} sur cet appareil. En reprenant votre ancien brouillon, <b>la fiche commencée ici sera effacée</b>.</p></div>
+          <footer><button class="btn" data-a="close">Annuler</button><span class="sp"></span><button class="btn p" data-a="polrepgo21" data-f="${esc(b.dataset.f)}" data-m="${esc(m)}" data-rem="1">Reprendre mon ancien brouillon</button></footer></div>`;
+        return render();
+      }
+      return toast(R[data && data.raison] || 'Reprise impossible');
+    }
+    ui.modal = null; S.pol21ok = S.pol21ok || {}; S.pol21ok[ref] = 1; S.polCur = null; await polLoad(true); polPick(ref); toast('Brouillon repris : vous continuez là où vous étiez rendu');
+  }
+});
+{ const vpR21 = vPol; vPol = function () {
+  let h = vpR21.apply(this, arguments); if (S.role !== 'pol') return h;
+  const j = joursRestants21();
+  if (S.polCur && S.pol && !S.pol.sent) {
+    const A = (S.pol.autres21 || []).filter(x => !x.en_cours);
+    let bloc = '';
+    if (A.length) bloc += `<div class="rep21" role="note"><div><b>Un brouillon existe déjà pour ce stagiaire</b>${A.map(x => `<span>${esc(x.nom)} · modifié le ${esc(dateFr21(x.maj_le))} · ${x.nb} critère${x.nb > 1 ? 's' : ''} coté${x.nb > 1 ? 's' : ''}</span>`).join('')}<small>Commencé sur un autre appareil ou dans une fenêtre fermée ? Reprenez-le avec votre matricule.</small></div><div class="rep21b">${A.map(x => `<button class="btn p sm" data-a="polrep21" data-f="${esc(x.id)}">${A.length > 1 ? 'Reprendre (' + esc(x.nom) + ')' : 'C’est le mien : reprendre'}</button>`).join('')}</div></div>`;
+    if (j !== null && j <= 7) bloc += `<div class="exp21" role="note"><b>Le lien expire ${j <= 0 ? 'aujourd’hui' : j === 1 ? 'demain' : 'dans ' + j + ' jours'}.</b> Transmettez la fiche avant cette date : après, le brouillon ne sera plus accessible.</div>`;
+    if (bloc) { const k = h.indexOf('<div class="card'); h = k > 0 ? h.slice(0, k) + bloc + h.slice(k) : bloc + h }
+  } else if (!S.polCur && j !== null && j <= 7 && (S.stu || []).some(s => s.etat === 'brouillon')) {
+    const n = S.stu.filter(s => s.etat === 'brouillon').length;
+    const bloc = `<div class="exp21" role="note"><b>Le lien expire ${j <= 0 ? 'aujourd’hui' : j === 1 ? 'demain' : 'dans ' + j + ' jours'}.</b> ${n} fiche${n > 1 ? 's' : ''} commencée${n > 1 ? 's' : ''} n’${n > 1 ? 'ont' : 'a'} pas encore été transmise${n > 1 ? 's' : ''} : terminez-${n > 1 ? 'les' : 'la'} avant cette date.</div>`;
+    const k = h.indexOf('<div class="pqb21'); const k2 = k > 0 ? k : h.indexOf('<div class="grid g3');
+    h = k2 > 0 ? h.slice(0, k2) + bloc + h.slice(k2) : h;
+  }
+  return h;
+} }
+
+SEC_SIMPLE.push(['Reprise d’un brouillon protégée', 'Un brouillon commencé sur un autre appareil ne peut être repris qu’en inscrivant le matricule saisi dans la fiche ; après 5 essais erronés dans la journée, la reprise est bloquée pour ce lien. Sur un ordinateur partagé, Relève demande si c’est bien la même personne avant de rouvrir un brouillon.']);
+SEC_TI.push(['Reprise de brouillon', 'Identifiant d’appareil aléatoire (UUID) conservé dans le stockage local. RPC pol_brouillons_autres (nom, date, nombre de cotes ; jamais le matricule) et pol_reprendre (comparaison du matricule côté serveur, sans espaces ni casse ; compteur reprise_garde par lien et par jour qui survit aux échecs ; refus si la fiche est réservée par un autre appareil ; remplacement explicite d’une fiche vide). Chaque reprise est inscrite au journal.']);
+
+// ══════════ Fiches reçues : actions Ouvrir · Télécharger · Supprimer regroupées et espacées ══════════
+{ const vfA = vFic; vFic = function () {
+  const h = vfA.apply(this, arguments);
+  return h.replace(/<td>(<button class="btn sm" data-a="open" data-r="[^"]+">Ouvrir<\/button>[\s\S]*?)<\/td>/g, (m, inner) => {
+    if (!/data-a="ficdl"/.test(inner)) return m;
+    return '<td class="fact21c"><div class="fact21">' + inner.replace('>Télécharger cette fiche<', '><span class="fl21">Télécharger<span class="fs21"> cette fiche</span></span><').replace('>Supprimer cette fiche<', '><span class="fl21">Supprimer<span class="fs21"> cette fiche</span></span><') + '</div></td>';
+  });
+} }
 
 }
