@@ -5468,4 +5468,12 @@ SEC_SIMPLE.push(['Photos effacées à la fin des stages', 'Les photos des étudi
   ['Conservation limitée à 12 mois', 'Les fiches transmises sont supprimées automatiquement après la durée choisie par la coordination, de 1 à 12 mois au maximum ; il n’est plus possible de les garder indéfiniment. Les brouillons jamais transmis sont supprimés après le même délai. Un avis apparaît 30 jours avant pour permettre de télécharger les PDF.']);
 SEC_TI.push(['Purge des photos et plafond de conservation', 'Tâche quotidienne (pg_cron, sinon à la connexion de la coordination). app.purger_photos_etab : si une date est fixée (config.photos_purge_le, réglée par regler_purge_photos, coordination seulement, date ≥ aujourd’hui), supprime à cette date les photos versées jusqu’à cette date puis retire la date ; sinon supprime les photos des stagiaires ayant des quarts dès que l’établissement n’a plus aucun quart à la date du jour ou après. regler_conservation n’accepte que 1 à 12 mois (les réglages « jamais » ont été ramenés à 12) ; les brouillons inactifs au-delà du délai sont supprimés. Fonctions de purge inaccessibles aux rôles anon et authenticated ; chaque purge et chaque changement de réglage est journalisé.']);
 
+// ══════════ Ouverture : « Chargement sécurisé » déplacé dans la bande bleue (rien sur l'image du véhicule) ══════════
+{ const av21 = authView; authView = function () {
+  const h = av21.apply(this, arguments);
+  if (!(S.lv && S.lv.scr === 'loading')) return h;
+  return h.replace('<div class="auth">', '<div class="auth ld21">').replace(/<div class="frm"><div style="display:grid;gap:12px;justify-items:center"><span class="spin"><\/span><p class="mut">Chargement sécurisé…<\/p><\/div><\/div>/, '');
+} }
+try { const h = document.querySelector('header.top'); if (h && !h.querySelector('.topld21')) h.insertAdjacentHTML('beforeend', '<span class="topld21" role="status"><span class="tl21s"></span><span class="tl21t">Chargement sécurisé…</span></span>') } catch (e) { }
+
 }
