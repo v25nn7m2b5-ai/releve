@@ -2971,7 +2971,7 @@ const mdpcodeok13 = LIVE.mdpcodeok;
 if (mdpcodeok13) LIVE.mdpcodeok = async b => { const e = S.ens[+b.dataset.i]; const r = await mdpcodeok13(b); if (e) V3.dem = V3.dem.filter(d => d.user_id !== e.uid); V3.dem0 = V3.dem.length; return r };
 
 // ── Conservation des fiches archivées (0 à 12 mois) ──
-const moisConserv = () => +(DB.cfg && DB.cfg.retention_mois) || 0;
+const moisConserv = () => Math.min(12, Math.max(1, +(DB.cfg && DB.cfg.retention_mois) || 12));
 const addMois = (d, m) => { const x = new Date(d + 'T12:00'); x.setMonth(x.getMonth() + m); return x };
 function avisPurge() {
   const m = moisConserv(); if (!m || S.role === 'pol') return '';
@@ -2983,12 +2983,16 @@ function avisPurge() {
 const vPar13 = vPar;
 vPar = function () {
   const h = vPar13(), m = moisConserv();
-  const card = `<div class="card" id="conserv"><h3>Conservation des fiches archivées</h3><p class="mut" style="font-size:13.5px;margin:4px 0 10px">Après ce délai, les fiches transmises sont <b>supprimées définitivement</b> (loi 25 : ne garder que le temps nécessaire). Un avis apparaît 30 jours avant, pour la coordination et pour l’enseignant(e), afin de télécharger les PDF au besoin. La vérification se fait chaque jour automatiquement.</p>
-   <div class="row" style="gap:10px;flex-wrap:wrap"><label class="f" style="min-width:260px">Supprimer les fiches transmises après<select class="in" id="conservm">${Array.from({ length: 13 }, (_, i) => `<option value="${i}" ${i === m ? 'selected' : ''}>${i === 0 ? 'Jamais (aucune suppression automatique)' : i + ' mois'}</option>`).join('')}</select></label><button class="btn p" data-a="conservok" style="align-self:flex-end">Enregistrer</button></div></div>`;
+  const card = `<div class="card" id="conserv"><h3>Conservation des fiches archivées</h3><p class="mut" style="font-size:13.5px;margin:4px 0 10px">Après ce délai, les fiches transmises sont <b>supprimées définitivement</b> (loi 25 : ne garder que le temps nécessaire). Un avis apparaît 30 jours avant, pour la coordination et pour l’enseignant(e), afin de télécharger les PDF au besoin. La vérification se fait chaque jour automatiquement. Durée maximale : <b>12 mois</b>. Les brouillons jamais transmis sont supprimés après le même délai, et les <b>photos des étudiant(e)s sont effacées dès que tous les stages sont terminés</b> (aucun quart aujourd’hui ni à venir).</p>
+   <div class="row" style="gap:10px;flex-wrap:wrap"><label class="f" style="min-width:260px">Supprimer les fiches transmises après<select class="in" id="conservm">${Array.from({ length: 12 }, (_, j) => j + 1).map(i => `<option value="${i}" ${i === m ? 'selected' : ''}>${i} mois${i === 12 ? ' (maximum)' : ''}</option>`).join('')}</select></label><button class="btn p" data-a="conservok" style="align-self:flex-end">Enregistrer</button></div>
+   <div class="ph21c"><h4 style="margin:16px 0 4px">Effacement des photos des étudiant(e)s</h4>
+   <p class="mut" style="font-size:13.5px;margin:0 0 10px">${(() => { const d = DB.cfg && DB.cfg.photos_purge_le; const der = S.stu.flatMap(s => (s.q || []).map(q => q.d)).sort().pop(); const lendemain = der ? addD21(der, 1) : null;
+      return d ? `Les photos seront effacées le <b>${esc(dateLong21(d))}</b>. Celles versées après cette date (nouvelle cohorte) seront conservées.` : `Automatique : dès que tous les stages sont terminés${lendemain ? `, soit le <b>${esc(dateLong21(lendemain))}</b> selon l’horaire actuel` : ''}. Vous pouvez aussi fixer une date précise.` })()}</p>
+   <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end"><label class="f" style="min-width:200px">Effacer les photos le<input class="in" type="date" id="phdate21" min="${TODAY}" value="${esc((DB.cfg && DB.cfg.photos_purge_le) || '')}"></label><button class="btn p" data-a="phdateok21">Fixer la date</button>${DB.cfg && DB.cfg.photos_purge_le ? '<button class="btn" data-a="phdateauto21">Revenir à l’automatique</button>' : ''}</div></div></div>`;
   const i = h.lastIndexOf('</div>'); return i > 0 ? h.slice(0, i) + card + h.slice(i) : h + card;
 };
 LIVE.conservok = () => {
-  const m = +($('#conservm')?.value || 0);
+  const m = Math.min(12, Math.max(1, +($('#conservm')?.value || 12)));
   ui.modal = confirmBox('Durée de conservation', m ? `Les fiches transmises depuis plus de <b>${m} mois</b> seront supprimées définitivement, chaque jour automatiquement. Celles qui dépassent déjà ce délai seront supprimées lors de la prochaine vérification.` : 'Aucune fiche ne sera supprimée automatiquement.', `data-a="conservgo" data-m="${m}"`, 'Confirmer'); render();
 };
 LIVE.conservgo = async b => { const m = +b.dataset.m; await Q(sb.rpc('regler_conservation', { p_mois: m })); DB.cfg.retention_mois = m; ui.modal = null; toast(m ? 'Conservation : ' + m + ' mois' : 'Aucune suppression automatique'); render() };
@@ -3084,6 +3088,17 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => { const o = document.getElementById('hp'); if (o && !o.hidden && e.key === 'Escape') { o.hidden = true; e.stopPropagation() } }, true);
 
 ['hsave', 'photos', 'phsave', 'phdel', 'phdelall', 'phdelallok', 'demmdp', 'conservok', 'conservgo', 'mdpcodeok'].forEach(k => { const f = LIVE[k]; if (!f || f.__v13) return; const g = function () { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r }; g.__verrou = true; g.__v13 = true; LIVE[k] = g });
+
+const addD21 = (d, n) => { const x = new Date(d + 'T12:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10) };
+const dateLong21 = d => new Date(d + 'T12:00').toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+LIVE.phdateok21 = () => {
+  const d = $('#phdate21')?.value; if (!d) return toast('Choisissez une date');
+  if (d < TODAY) return toast('La date doit être aujourd’hui ou plus tard');
+  ui.modal = confirmBox('Effacement des photos', `Toutes les photos des étudiant(e)s versées jusqu’au <b>${esc(dateLong21(d))}</b> seront <b>effacées définitivement</b> à cette date${d === TODAY ? ' (dès maintenant)' : ''}. Les policiers et les enseignant(e)s ne les verront plus. Cette action sera inscrite au journal.`, `data-a="phdatego21" data-d="${d}"`, 'Confirmer'); render();
+};
+LIVE.phdatego21 = async b => { const d = b.dataset.d; await Q(sb.rpc('regler_purge_photos', { p_date: d })); ui.modal = null;
+  if (d === TODAY) { delete DB.cfg.photos_purge_le; toast('Photos effacées'); try { await reload() } catch (e) { } } else { DB.cfg.photos_purge_le = d; toast('Effacement des photos prévu le ' + dateLong21(d)) } render() };
+LIVE.phdateauto21 = async () => { await Q(sb.rpc('regler_purge_photos', { p_date: null })); delete DB.cfg.photos_purge_le; toast('Effacement automatique à la fin des stages'); render() };
 
 // ══════════ Vague 4 : Face ID / Touch ID / Windows Hello à la place du code à 6 chiffres ══════════
 // Deuxième facteur WebAuthn (gratuit, sans application ni SMS). Le code à 6 chiffres reste en secours.
@@ -3273,7 +3288,8 @@ const G_COORD = [
     '<b>Dossier loi 25 :</b> dans <b>Sécurité et journal d’activités</b>, touchez « Dossier loi 25 », vérifiez les éléments « à compléter », puis « Imprimer / PDF » et remettez-le à la personne responsable de la protection des renseignements personnels du cégep.'] },
   { id: 'g-par', t: 'Paramètres et réglages', img: '14_par', s: [
     'Barème des cotes, critères et pondérations (total de 100), logos, nom de l’établissement et durée de validité des liens.',
-    '<b>Conservation des fiches archivées :</b> de « Jamais » à 12 mois. Après ce délai, les fiches sont supprimées automatiquement ; un avis apparaît 30 jours avant pour la coordination et l’enseignant(e).',
+    '<b>Conservation des fiches archivées :</b> de 1 à 12 mois (12 au maximum). Après ce délai, les fiches transmises et les brouillons abandonnés sont supprimés automatiquement ; un avis apparaît 30 jours avant pour la coordination et l’enseignant(e).',
+    '<b>Photos des étudiant(e)s :</b> effacées automatiquement dès que tous les stages sont terminés (plus aucun quart aujourd’hui ni à venir). Les étudiant(e)s qui n’ont encore aucun quart, comme une nouvelle cohorte en préparation, gardent leur photo. Dans <b>Paramètres → Conservation</b>, vous pouvez plutôt <b>fixer une date précise</b> : à cette date, toutes les photos versées jusque-là sont effacées (celles d’une nouvelle cohorte versées ensuite sont conservées). Chaque suppression est inscrite au journal.',
     '<b>Notifications sur cet appareil :</b> activez l’interrupteur pour être avisé(e) dès qu’une fiche est transmise (et, pour la coordination, quand des liens expirent dans moins de 3 jours). Le nombre de fiches non lues s’affiche sur l’icône de Relève installée. Sur iPhone, ajoutez d’abord Relève à l’écran d’accueil.'] }
 ];
 const G_ENS = [
@@ -4884,7 +4900,7 @@ function dossier21() {
     ['Conservation au-delà du nécessaire', 'Moyenne', 'Moyenne', mois ? `Suppression automatique après ${mois} mois, corbeille de 30 jours` : 'Réglage de conservation <b>à définir</b>, corbeille de 30 jours', mois ? 'Faible' : 'Moyen'],
     ['PDF conservé sur un appareil personnel', 'Moyenne', 'Moyenne', 'Mention confidentielle, aucun résultat chiffré dans la copie du policier, silhouette au lieu de la photo', 'Moyen (dépend des utilisateurs)'],
     ['Incident chez le fournisseur d’hébergement', 'Très faible', 'Élevée', 'Chiffrement en transit et au repos, sauvegardes quotidiennes, hébergement au Québec', 'Faible']])}</section>
-  <section class="pd-s"><h2 class="pd-t">7. Conservation et destruction</h2><ul><li>Fiches transmises : ${mois ? `supprimées automatiquement ${mois} mois après leur transmission` : '<b>durée à fixer dans Paramètres</b> (selon le calendrier de conservation du cégep)'}.</li><li>Fiches retirées par la coordination : restaurables 30 jours, puis supprimées.</li><li>Liens des policiers : expirent après ${S.params.expire || 60} jours ; liens d’autoévaluation : 60 jours.</li><li>Réponses au sondage des policiers : 3 ans (anonymes).</li><li>Fin de session : retrait des étudiant(e)s et des quarts par la coordination (suppression définitive après confirmation).</li></ul></section>
+  <section class="pd-s"><h2 class="pd-t">7. Conservation et destruction</h2><ul><li>Fiches transmises : ${mois ? `supprimées automatiquement ${mois} mois après leur transmission` : '<b>durée à fixer dans Paramètres</b> (selon le calendrier de conservation du cégep)'}.</li><li>Brouillons jamais transmis : supprimés après le même délai, comptés depuis leur dernière modification.</li><li>Photos des étudiant(e)s : effacées automatiquement dès que tous les stages de l’établissement sont terminés.</li><li>Fiches retirées par la coordination : restaurables 30 jours, puis supprimées.</li><li>Liens des policiers : expirent après ${S.params.expire || 60} jours ; liens d’autoévaluation : 60 jours.</li><li>Réponses au sondage des policiers : 3 ans (anonymes).</li><li>Fin de session : retrait des étudiant(e)s et des quarts par la coordination (suppression définitive après confirmation).</li></ul></section>
   <section class="pd-s"><h2 class="pd-t">8. Droits des personnes et incidents</h2><ul><li>Demande d’accès ou de rectification : adressée à la coordination des stages, qui peut produire le PDF de la fiche ou corriger les données d’identification.</li><li>Incident de confidentialité (lien transmis par erreur, compte compromis, PDF perdu) : révoquer le lien ou désactiver le compte immédiatement dans Relève, aviser la personne responsable de la protection des renseignements personnels, évaluer le risque de préjudice sérieux, puis inscrire l’incident au <b>registre des incidents</b> du cégep.</li></ul>
    ${T(['Date', 'Description de l’incident', 'Personnes visées', 'Préjudice sérieux ?', 'Mesures prises'], [['', '', '', '', ''], ['', '', '', '', '']])}</section>
   <div class="pd-c">Relève · Dossier généré automatiquement à partir de la configuration réelle. Ce document ne constitue pas un avis juridique.</div></div>`;
@@ -5446,5 +5462,8 @@ SEC_TI.push(['Reprise de brouillon', 'Identifiant d’appareil aléatoire (UUID)
     document.body ? go() : addEventListener('DOMContentLoaded', go);
   } catch (x) { }
 })();
+
+SEC_SIMPLE.push(['Photos effacées à la fin des stages', 'Dès que tous les stages sont terminés (plus aucun quart aujourd’hui ni à venir), les photos des étudiant(e)s sont effacées automatiquement de la base de données. Les fiches sont conservées 12 mois au maximum, puis supprimées.']);
+SEC_TI.push(['Purge des photos et plafond de conservation', 'Tâche quotidienne (pg_cron, sinon à la connexion de la coordination) : app.purger_photos_etab supprime les photos des stagiaires ayant des quarts lorsque l’établissement n’a plus aucun quart à la date du jour ou après ; regler_conservation n’accepte que 1 à 12 mois ; les brouillons inactifs au-delà du délai sont aussi supprimés. Chaque purge est journalisée.']);
 
 }
