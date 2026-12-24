@@ -1021,10 +1021,11 @@ const totDet = L => { if (!L.length) return 'aucun quart'; const c = {}; L.forEa
 // Horaires : grille modifiable d'un clic
 vHor = function () {
   const a = DB.cfg.hdeb || '2027-01-18', z = DB.cfg.hfin || '2027-05-16', all = !!DB.cfg.hall, cols = [];
-  for (let d = a; d <= z && cols.length < 140; d = add(d, 1)) { const w = dt(d).getDay(); if (all || w === 5 || w === 6 || w === 0) cols.push(d) }
+  const dq = new Set(S.stu.filter(s => s.svc).flatMap(s => (s.q || []).map(q => q.d)));
+  for (let d = a; d <= z && cols.length < 400; d = add(d, 1)) { if (dq.has(d)) cols.push(d) }
   const coord = S.role === 'coord';
   return `<div class="vh fade"><div><h1>Horaire</h1><p>Jour 7 h–19 h · Soir 15 h–0 h · Nuit 19 h–4 h · CGA (jamais proposé au moniteur). ${coord ? 'Touchez une case pour ajouter, modifier ou retirer un quart (une confirmation est demandée). ' : ''}Touchez un nom ou une date pour garder la ligne ou la colonne en surbrillance.</p></div></div>
- ${coord ? `<div class="card fade" style="margin-bottom:16px"><div class="row"><label class="f" style="width:170px">Du<input class="in" type="date" id="hdeb" value="${a}"></label><label class="f" style="width:170px">Au<input class="in" type="date" id="hfin" value="${z}"></label><button class="btn sm" data-a="hrange" style="align-self:flex-end">Appliquer</button><span class="sp"></span><button class="btn sm" data-a="hall" style="align-self:flex-end">${all ? 'Fins de semaine seulement' : 'Afficher tous les jours'}</button></div><p class="mut" style="font-size:13px;margin:10px 0 0">Les horaires se remplissent seuls avec « Importer et placer automatiquement » dans Liste des étudiant(e)s.</p></div>` : ''}
+ ${coord ? `<div class="card fade" style="margin-bottom:16px"><div class="row"><label class="f" style="width:170px">Du<input class="in" type="date" id="hdeb" value="${a}"></label><label class="f" style="width:170px">Au<input class="in" type="date" id="hfin" value="${z}"></label><button class="btn sm" data-a="hrange" style="align-self:flex-end">Appliquer</button><span class="sp"></span><button class="btn sm" data-a="hadd21" style="align-self:flex-end">+ Ajouter un quart</button></div><p class="mut" style="font-size:13px;margin:10px 0 0">Les horaires se remplissent seuls avec « Importer et placer automatiquement » dans Liste des étudiant(e)s.</p></div>` : ''}
  <div class="card fade"><div class="scroll hscroll"><table class="hg"><thead><tr><th class="hg0">${(() => { const q = S.stu.filter(s => s.svc).flatMap(s => s.q.filter(x => cols.includes(x.d))); return `<span class="hg0t" title="${esc(totDet(q))}"><span>Total des quarts</span><span class="hnbw"><span class="hnb t">${q.length}</span></span></span>` })()}</th>${cols.map(d => `<th data-hd="${d}" class="${ui.hcol === d ? 'hcsel' : ''}" title="Cliquez sur la date pour garder la colonne en surbrillance">${dt(d).getDate()} ${M[dt(d).getMonth()].slice(0, 3)}<br><span class="mut">${J[dt(d).getDay()].slice(0, 3)}</span>${(() => { const q = S.stu.filter(s => s.svc).flatMap(s => s.q.filter(x => x.d === d)); return `<span class="hnb${q.length ? '' : ' z'}" title="${esc(totDet(q))}">${q.length}</span>` })()}</th>`).join('')}</tr></thead><tbody>
  ${S.stu.filter(s => s.svc).map(s => `<tr data-hr="${s.ref}" class="${ui.hsel === s.ref ? 'hsel' : ''}"><td class="n" title="Cliquez sur le nom pour garder la ligne en surbrillance"><div class="row" style="flex-wrap:nowrap;gap:8px">${logoSvc(s.svc, 24)}<span class="hnm">${esc(s.nom)}</span>${(() => { const n = s.q.filter(x => cols.includes(x.d)); return `<span class="hnbw"><span class="hnb r${n.length ? '' : ' z'}" title="${esc(totDet(n))}">${n.length}</span></span>` })()}</div></td>${cols.map(d => { const q = s.q.find(x => x.d === d); const cell = q ? `<span class="hc ${q.c}${q.m ? ' qmod' : ''}" title="${fdl(d)} · ${q.h}–${q.f}${q.m ? ' · modifié par ' + esc(q.m) : ''}">${q.c}</span>` : '<span class="hc"></span>'; return `<td class="${ui.hcol === d ? 'hcsel' : ''}">${coord ? `<button class="hbtn" data-a="hcell" data-r="${s.ref}" data-d="${d}" aria-label="${esc(s.nom)}, ${fdl(d)}">${cell}</button>` : cell}</td>` }).join('')}</tr>`).join('') || `<tr><td class="mut" style="padding:20px">Assignez d’abord un service aux étudiant(e)s.</td></tr>`}</tbody></table></div></div>`
 };
@@ -2993,7 +2994,7 @@ const vHor13 = vHor;
 vHor = function () {
   const a0 = DB.cfg.hdeb || '2027-01-18', z0 = DB.cfg.hfin || '2027-05-16', all = !!DB.cfg.hall;
   const Q = S.stu.filter(s => s.svc).flatMap(s => (s.q || []));
-  const hors = Q.filter(q => q.d < a0 || q.d > z0), cach = Q.filter(q => q.d >= a0 && q.d <= z0 && !all && ![5, 6, 0].includes(dt(q.d).getDay()));
+  const hors = Q.filter(q => q.d < a0 || q.d > z0), cach = [];
   const h = vHor13(); if (!hors.length && !cach.length) return h;
   const D = Q.map(q => q.d).sort(), lo = D[0] < a0 ? D[0] : a0, hi = D[D.length - 1] > z0 ? D[D.length - 1] : z0;
   const msg = [hors.length ? `<b>${hors.length} quart${hors.length > 1 ? 's' : ''}</b> hors de la période choisie (${fd(a0)} au ${fd(z0)})` : '', cach.length ? `<b>${cach.length} quart${cach.length > 1 ? 's' : ''}</b> en semaine (affichage « fins de semaine seulement »)` : ''].filter(Boolean).join(' et ');
@@ -3195,8 +3196,9 @@ const G_COORD = [
     'Les photos sont réduites et compressées (environ 25 Ko), visibles seulement par la coordination, l’enseignant(e) et le policier du poste. Obtenez le consentement des étudiant(e)s.'] },
   { id: 'g-hor', t: 'Horaire', img: '19_hor', s: [
     'Les étudiant(e)s sont classé(e)s de celui ou celle qui termine son stage le plus tôt à celui ou celle qui le termine le plus tard.',
-    'Touchez une case pour <b>ajouter, modifier ou retirer un quart</b> : choisissez le type (Jour, Soir, Nuit, CGA), puis les <b>heures de début et de fin</b>, qui varient d’un service à l’autre.',
-    'Le tableau affiche <b>exactement la période choisie</b> (« Du » et « Au », puis « Appliquer ») : aucune colonne de plus. Si les dates choisies excluaient des quarts déjà planifiés, Relève refuse le changement, liste les quarts concernés et propose la période adaptée qui les couvre tous (« Appliquer du … au … »). Si des quarts tombent tout de même hors de la période (par exemple après un import, ou en semaine en mode « fins de semaine seulement »), un bandeau bleu l’indique avec leur nombre et un bouton pour élargir la période ou afficher tous les jours.',
+    'Touchez une case pour <b>ajouter, modifier ou retirer un quart</b> ce jour-là : choisissez le type (Jour, Soir, Nuit, CGA), puis les <b>heures de début et de fin</b>, qui varient d’un service à l’autre.',
+    'Le tableau n’affiche <b>que les journées qui comportent au moins un quart</b>, dans la période choisie (« Du » et « Au », puis « Appliquer ») : aucune colonne vide. Pour un quart sur une nouvelle date, touchez <b>« + Ajouter un quart »</b>, choisissez l’étudiant(e) et la date : la journée apparaît aussitôt dans le tableau.',
+    'Si les dates choisies excluaient des quarts déjà planifiés, Relève refuse le changement, liste les quarts concernés et propose la période adaptée qui les couvre tous (« Appliquer du … au … »). Si des quarts tombent tout de même hors de la période (par exemple après un import), un bandeau bleu l’indique avec un bouton pour élargir la période.',
     '<b>Touchez le nom</b> d’un(e) étudiant(e) : sa ligne reste en surbrillance, même en défilant vers la droite. <b>Touchez une date</b> : sa colonne reste en surbrillance. Touchez de nouveau pour retirer. La case au croisement est plus foncée.',
     '<b>Totaux :</b> la pastille sous chaque date donne le nombre de quarts de la journée ; celle à droite du nom donne le nombre de quarts de l’étudiant(e) ; « Total des quarts » donne le total de la période. Au survol, le détail par type s’affiche (ex. « 4 soir · 4 nuit »).',
     'La barre de défilement horizontale reste toujours accessible au bas du tableau, et l’horaire ne bouge plus seul pendant que vous le consultez.',
@@ -5250,5 +5252,24 @@ LIVE.hrange = () => {
   render();
 };
 { const hw21 = LIVE.hwiden13; LIVE.hwiden13 = b => { ui.modal = null; hw21(b) } }
+
+// ══════════ Horaire : seulement les journées qui comportent au moins un quart ; ajout d'un quart sur une nouvelle date ══════════
+Object.assign(LIVE, {
+  hadd21: () => {
+    const L = S.stu.filter(s => s.svc).sort((a, b) => a.nom.localeCompare(b.nom)), d0 = DB.cfg.hdeb || TODAY;
+    if (!L.length) return toast('Assignez d’abord un service aux étudiant(e)s');
+    ui.modal = `<div class="mod"><header><h2>Ajouter un quart</h2></header><div class="bd" style="display:grid;gap:12px">
+     <label class="f">Étudiant(e)<select class="in" id="ha21s">${L.map(s => `<option value="${s.ref}">${esc(s.nom)}</option>`).join('')}</select></label>
+     <label class="f">Date<input class="in" type="date" id="ha21d" value="${d0}"></label>
+     <p class="mut" style="margin:0;font-size:13px">Le tableau n’affiche que les journées qui comportent au moins un quart : la nouvelle date y apparaîtra dès que le quart sera ajouté.</p></div>
+     <footer><button class="btn" data-a="close">Annuler</button><button class="btn p" data-a="hadd21go">Continuer</button></footer></div>`;
+    render();
+  },
+  hadd21go: () => {
+    const r = $('#ha21s')?.value, d = $('#ha21d')?.value; if (!r || !d) return toast('Choisissez l’étudiant(e) et la date');
+    const s = stuOf(r); if (s && s.q.some(q => q.d === d)) toast('Cet(te) étudiant(e) a déjà un quart ce jour-là : vous pouvez le modifier');
+    LIVE.hcell({ dataset: { r, d } });
+  }
+});
 
 }
