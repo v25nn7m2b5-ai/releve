@@ -5216,7 +5216,7 @@ const aEvaluer21 = () => S.stu.filter(s => s.etat !== 'transmise');
   let h = vpo21d.apply(this, arguments); if (S.role !== 'pol' || !S.lv.tok) return h;
   S.stu.forEach(s => { if (s.etat === 'transmise') return;
     const re = new RegExp(`(<button class="stc[^"]*" data-a="polpick" data-r="${s.ref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}">[\\s\\S]*?)</button>`);
-    h = h.replace(re, (m, a) => `${a}<span class="stqr21" aria-hidden="true">${qrSvg21(lienStag21(s.ref), 68)}<small>Scannez pour ouvrir cette fiche sur votre cellulaire</small></span></button>`) });
+    h = h.replace(re, (m, a) => `${a}<span class="stqr21" aria-hidden="true">${qrSvg21(lienStag21(s.ref), 128)}<small>Scannez pour ouvrir cette fiche sur votre cellulaire</small></span></button>`) });
   const n = aEvaluer21().length;
   const bar = n ? `<div class="pqb21"><div><b>Cartes QR pour le babillard du poste</b><span>Imprimez une carte par stagiaire : chaque policier scanne celle de son stagiaire pour ouvrir directement sa fiche sur son cellulaire.</span></div><button class="btn tb21b" data-a="pqprint21"><span class="tb21i" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></span>Imprimer les cartes (${n})</button></div>` : '';
   const k = h.indexOf('<div class="grid g3 fade"'); return k > 0 ? h.slice(0, k) + bar + h.slice(k) : h;
@@ -5276,6 +5276,22 @@ Object.assign(LIVE, {
 { const vpoC = vPoste; vPoste = function () {
   const h = vpoC.apply(this, arguments); if (S.role !== 'pol') return h;
   return h.replace(/(<button class="stc[^"]*" data-a="polpick" data-r="[^"]*">)([\s\S]*?)(<\/button>)/g, (m, a, b, c) => a + '<span class="stin">' + b + '</span>' + c);
+} }
+
+// ══════════ Tableau de bord : « À faire maintenant » — texte à gauche, actions alignées à droite ══════════
+{ const vdA = vDash; vDash = function () {
+  let h = vdA.apply(this, arguments);
+  const m = h.match(/(À faire maintenant<\/h3>)<ul[^>]*>([\s\S]*?)<\/ul>/); if (!m) return h;
+  const lis = m[2].replace(/<li( class="([^"]*)")?>([\s\S]*?)<\/li>/g, (x, _, cl, body) => {
+    const k = body.lastIndexOf('<button'); if (k < 0) return `<li class="af21 ${cl || ''}"><span class="af21t">${body}</span></li>`;
+    let txt = body.slice(0, k).trim(), btn = body.slice(k).replace(/ style="[^"]*"/, '').replace('class="btn ghost sm"', 'class="af21b"').replace('>Voir dans Étudiant(e)s<', '>Voir la liste<');
+    txt = txt.replace(/^<b>([^<]*)<\/b> : ([\s\S]*?) manquant\.$/, (y, n, q) => `<b>${n}</b><small>${q.charAt(0).toUpperCase() + q.slice(1)} manquant</small>`)
+             .replace(/^<b>Revue des accès<\/b> de fin de session à faire\.$/, '<b>Revue des accès</b><small>Fin de session : à faire</small>')
+             .replace(/^… et (\d+) (autres? dossiers? incomplets?)\.$/, '<b>+ $1 $2</b>')
+             .replace(/^(\d+) moniteurs? n’ont pas encore transmis leur fiche\.$/, (y, n) => `<b>${n} moniteur${n > 1 ? 's' : ''}</b><small>Fiche${n > 1 ? 's' : ''} pas encore transmise${n > 1 ? 's' : ''}</small>`);
+    return `<li class="af21 ${cl || ''}"><span class="af21t">${txt}</span>${btn}</li>`;
+  });
+  return h.slice(0, m.index) + m[1] + '<ul class="af21l">' + lis + '</ul>' + h.slice(m.index + m[0].length);
 } }
 
 }
