@@ -957,8 +957,8 @@ html{overscroll-behavior-y:contain}
 .ptr21.tourne .cB,.ptr21.pret .cB{animation:ptr21b .6s step-end infinite}
 .ptr21.tourne .cR,.ptr21.pret .cR{animation:ptr21r .6s step-end infinite}
 .ptr21.tourne .cA,.ptr21.pret .cA{animation:ptr21a .6s step-end infinite}
-@keyframes ptr21b{0%{opacity:1}9%{opacity:0}16%{opacity:1}25%{opacity:0}32%{opacity:1}41%{opacity:0}100%{opacity:0}}
-@keyframes ptr21r{0%{opacity:0}50%{opacity:1}59%{opacity:0}66%{opacity:1}75%{opacity:0}82%{opacity:1}91%{opacity:0}100%{opacity:0}}
+@keyframes ptr21b{0%{opacity:1}12%{opacity:0}17%{opacity:1}29%{opacity:0}34%{opacity:1}46%{opacity:0}100%{opacity:0}}
+@keyframes ptr21r{0%{opacity:0}50%{opacity:1}62%{opacity:0}67%{opacity:1}79%{opacity:0}84%{opacity:1}96%{opacity:0}100%{opacity:0}}
 @keyframes ptr21a{0%{opacity:1}5%{opacity:0}25%{opacity:1}30%{opacity:0}50%{opacity:1}55%{opacity:0}75%{opacity:1}80%{opacity:0}100%{opacity:0}}
 
 /* bouton Évaluer bien visible (clair et sombre) */
@@ -982,7 +982,20 @@ html{overscroll-behavior-y:contain}
  .fact21 .fs21{display:none}
 }
 .ver21{opacity:.55;font-variant-numeric:tabular-nums}
+
+/* témoin : éclats bien visibles même en petit */
+.pc21 .cB{filter:brightness(1.7) saturate(1.6) drop-shadow(0 0 3px #4d8dff) drop-shadow(0 0 8px #2f6bff) drop-shadow(0 0 16px #2f6bff)}
+.pc21 .cR{filter:brightness(1.7) saturate(1.6) drop-shadow(0 0 3px #ff4a3d) drop-shadow(0 0 8px #ff2a2a) drop-shadow(0 0 16px #ff2a2a)}
+.pc21 .cA{filter:brightness(1.5) drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #e8f0ff)}
+.ptr21.tourne .pc21,.ptr21.pret .pc21{filter:brightness(.8)}
+
+.pc21 b{position:absolute;width:34px;height:22px;margin:-11px 0 0 -17px;border-radius:50%;opacity:0;pointer-events:none;mix-blend-mode:screen}
+.pc21 b.s{width:24px;height:16px;margin:-8px 0 0 -12px}
+.pc21 .hB{background:radial-gradient(closest-side,#fff 0,#9cc2ff 22%,#2f6bff 50%,rgb(47 107 255/0) 100%)}
+.pc21 .hR{background:radial-gradient(closest-side,#fff 0,#ffb4ab 22%,#ff2a2a 50%,rgb(255 42 42/0) 100%)}
+.ptr21.tourne .hB,.ptr21.pret .hB{animation:ptr21b .6s step-end infinite}
+.ptr21.tourne .hR,.ptr21.pret .hR{animation:ptr21r .6s step-end infinite}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
-<script src="app.js?v=21f0791b98"></script>
+<script src="app.js?v=b867b2545b"></script>
 </body></html>
