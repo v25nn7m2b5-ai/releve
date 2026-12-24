@@ -953,10 +953,7 @@ html{overscroll-behavior-y:contain}
 .pc21 i{position:absolute;inset:0;background:center/contain no-repeat;opacity:0;transition:opacity .15s}
 .pc21 .cB{background-image:url(ptr22_bleu.png?v=1)}.pc21 .cR{background-image:url(ptr22_rouge.png?v=1)}.pc21 .cA{background-image:url(ptr22_blanc.png?v=1)}
 .ptr21.tire .pc21 i{opacity:.25}
-.ptr21.pret .pc21 i{opacity:.9}
-.ptr21.tourne .cB,.ptr21.pret .cB{animation:ptr21b .6s step-end infinite}
-.ptr21.tourne .cR,.ptr21.pret .cR{animation:ptr21r .6s step-end infinite}
-.ptr21.tourne .cA,.ptr21.pret .cA{animation:ptr21a .6s step-end infinite}
+.ptr21.pret .pc21 i{opacity:0}
 @keyframes ptr21b{0%{opacity:1}12%{opacity:0}17%{opacity:1}29%{opacity:0}34%{opacity:1}46%{opacity:0}100%{opacity:0}}
 @keyframes ptr21r{0%{opacity:0}50%{opacity:1}62%{opacity:0}67%{opacity:1}79%{opacity:0}84%{opacity:1}96%{opacity:0}100%{opacity:0}}
 @keyframes ptr21a{0%{opacity:1}5%{opacity:0}25%{opacity:1}30%{opacity:0}50%{opacity:1}55%{opacity:0}75%{opacity:1}80%{opacity:0}100%{opacity:0}}
@@ -993,9 +990,10 @@ html{overscroll-behavior-y:contain}
 .pc21 b.s{width:24px;height:16px;margin:-8px 0 0 -12px}
 .pc21 .hB{background:radial-gradient(closest-side,#fff 0,#9cc2ff 22%,#2f6bff 50%,rgb(47 107 255/0) 100%)}
 .pc21 .hR{background:radial-gradient(closest-side,#fff 0,#ffb4ab 22%,#ff2a2a 50%,rgb(255 42 42/0) 100%)}
-.ptr21.tourne .hB,.ptr21.pret .hB{animation:ptr21b .6s step-end infinite}
-.ptr21.tourne .hR,.ptr21.pret .hR{animation:ptr21r .6s step-end infinite}
+
+.ptr21[data-ph=b] .cB,.ptr21[data-ph=b] .hB,.ptr21[data-ph=b] .cA,.ptr21[data-ph=r] .cR,.ptr21[data-ph=r] .hR{opacity:1!important}
+.pc21 i,.pc21 b{transition:none!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
-<script src="app.js?v=b867b2545b"></script>
+<script src="app.js?v=c501b4a150"></script>
 </body></html>

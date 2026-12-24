@@ -5305,7 +5305,10 @@ Object.assign(LIVE, {
   let y0 = null, x0 = 0, dy = 0, actif = false, occupe = false, el = null;
   const ind = () => el || (el = Object.assign(document.createElement('div'), { className: 'ptr21', innerHTML: '<span class="pc21" aria-hidden="true"><i class="cB"></i><i class="cR"></i><i class="cA"></i><b class="hB" style="left:38%;top:5%"></b><b class="hR" style="left:62%;top:5%"></b><b class="hB s" style="left:39%;top:49%"></b><b class="hR s" style="left:62%;top:49%"></b></span>' }), document.body.appendChild(el), el);
   const possible = t => S.lv && S.lv.scr === 'app' && !ui.modal && !(S.role === 'pol' && S.polCur) && (window.scrollY || document.documentElement.scrollTop) <= 0 && !t.closest('.mod,#ovl,input,textarea,select,[contenteditable],.hscroll');
-  const poser = (d, cl) => { const e = ind(); e.className = 'ptr21' + (cl ? ' ' + cl : ''); e.style.transform = `translate(-50%, ${Math.min(d, MAX) - 52}px)`; e.style.opacity = Math.min(1, d / SEUIL) };
+  const SEQ = ['b', '', 'b', '', 'b', '', 'r', '', 'r', '', 'r', ''];
+  let tFl = null, iFl = 0;
+  const flash = on => { const e = ind(); if (on && !tFl) { iFl = 0; tFl = setInterval(() => { e.dataset.ph = SEQ[iFl++ % SEQ.length] }, 85) } else if (!on && tFl) { clearInterval(tFl); tFl = null; e.dataset.ph = '' } };
+  const poser = (d, cl) => { const e = ind(); flash(/pret|tourne/.test(cl || '')); e.className = 'ptr21' + (cl ? ' ' + cl : ''); e.style.transform = `translate(-50%, ${Math.min(d, MAX) - 52}px)`; e.style.opacity = Math.min(1, d / SEUIL) };
   addEventListener('touchstart', e => { if (occupe || e.touches.length !== 1 || !possible(e.target)) { y0 = null; return } y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; actif = false }, { passive: true });
   addEventListener('touchmove', e => {
     if (y0 === null || occupe) return; const t = e.touches[0], d = t.clientY - y0, dx = Math.abs(t.clientX - x0);
