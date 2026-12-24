@@ -3257,7 +3257,7 @@ const G_COORD = [
     'Imprimez-le ou enregistrez-le en PDF, puis utilisez-le pour une rencontre de 15 minutes avec l’étudiant(e). Conservez-le dans son dossier de stage.'] },
   { id: 'g-finses', t: 'Fin de session : rapport, revue des accès, dossier loi 25', img: '25_fin', s: [
     '<b>« Rapport de fin de session (PDF) »</b> (Tableau de bord, en haut à droite) : synthèse <b>anonymisée</b> pour le département ou la direction : taux de réponse, résultats par savoir et évolution depuis la session précédente, critères prioritaires, résultats par service (à partir de 3 fiches), qualité des fiches et avis des policiers.',
-    '<b>Revue des accès :</b> en fin de session, un bandeau vous invite à la faire. Dans <b>Enseignant(e)s</b>, désactivez les comptes qui ne doivent plus avoir accès, puis touchez <b>« Je confirme la revue »</b> : la date est conservée et la confirmation inscrite au journal.',
+    '<b>Revue des accès :</b> en fin de session, un rappel apparaît dans la carte « À faire maintenant » du Tableau de bord. Dans <b>Enseignant(e)s</b>, désactivez les comptes qui ne doivent plus avoir accès, puis touchez <b>« Je confirme la revue »</b> : la date est conservée et la confirmation inscrite au journal.',
     '<b>Dossier loi 25 :</b> dans <b>Sécurité et journal d’activités</b>, touchez « Dossier loi 25 », vérifiez les éléments « à compléter », puis « Imprimer / PDF » et remettez-le à la personne responsable de la protection des renseignements personnels du cégep.'] },
   { id: 'g-par', t: 'Paramètres et réglages', img: '14_par', s: [
     'Barème des cotes, critères et pondérations (total de 100), logos, nom de l’établissement et durée de validité des liens.',
@@ -4831,7 +4831,8 @@ async function rapport21() {
 LIVE.rapport21 = () => rapport21();
 { const vd21 = vDash; vDash = function () {
   let h = vd21.apply(this, arguments); if (S.role !== 'coord' || S.view !== 'dash') return h;
-  const ban = revueDue21() && S.ens.length ? `<div class="card rvb21" role="note"><span><b>Revue des accès à faire.</b> En fin de session, confirmez que chaque compte actif doit conserver son accès.</span><button class="btn sm" data-a="nav" data-v="ens">Faire la revue</button></div>` : '';
+  const ban = '';
+  if (revueDue21() && S.ens.length) { const m = h.match(/À faire maintenant<\/h3><ul[^>]*>/); if (m) { const p = m.index + m[0].length; h = h.slice(0, p) + `<li class="rv21li"><b>Revue des accès</b> de fin de session à faire. <button class="btn ghost sm" data-a="nav" data-v="ens" style="padding:0 6px;min-height:28px;color:var(--g2)">Faire la revue</button></li>` + h.slice(p) } }
   const btn = `<button class="btn rp21b" data-a="rapport21" title="Synthèse anonymisée de la session, à imprimer ou enregistrer en PDF"><span class="rp21i" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 17v-3M12 17v-6M15 17v-4"/></svg></span>Rapport de fin de session</button>`;
   const cle = '<button class="btn au" data-a="nav" data-v="env">', fin = 'Préparer les envois</button>';
   const i = h.indexOf(cle);
