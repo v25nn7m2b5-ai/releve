@@ -905,7 +905,35 @@ select.mqflash21{animation:mqf21 1.2s ease 2}@keyframes mqf21{0%,100%{box-shadow
 @media print{#printzone .cp21g{display:grid!important}}
 .cp21c p,.cp21w,.cp21t span{white-space:normal!important}.cp21c p{max-width:100%}.cp21t>div>span{display:block}
 .hx21{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}.hx21p{padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#1f9d6b 12%,var(--pane));border-left:4px solid #1f9d6b;font-size:14px}
+
+.stin>b{font:800 22px Archivo,sans-serif}.stin>.pill{align-self:flex-start}.stc .stin .go{font-weight:700}
+.pqb21{flex-wrap:nowrap}.pqb21>div{flex:1 1 auto;min-width:0}.pqb21>.btn{flex:none;width:auto!important}
+@media(max-width:700px){.pqb21{flex-wrap:wrap}}
+/* carte stagiaire policier : disposition compacte en largeur */
+.stc{container-type:inline-size}
+.stin{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"ph pi pi" "ph nm nm" "lb lb lb" "ul ul ul" "go go qr";column-gap:14px;row-gap:6px;align-items:center;width:100%;flex:1;align-content:start}
+.stin:not(:has(.stph)){grid-template-areas:"pi pi pi" "nm nm nm" "lb lb lb" "ul ul ul" "go go qr"}
+.stin>.stph{grid-area:ph;width:60px;height:60px;margin:0}
+.stin>.pill{grid-area:pi;align-self:end;justify-self:start}.stin>b{grid-area:nm;align-self:start;line-height:1.1}
+.stin>.mut{grid-area:lb;margin-top:4px}.stin>ul{grid-area:ul}
+.stin>.go{grid-area:go;margin-top:6px!important;align-self:end}
+.stin>.stqr21{grid-area:qr;justify-self:end;align-self:end;width:auto;margin:0;padding:0;border:0;gap:8px}
+.stin>.stqr21 svg{width:56px;height:56px}.stin>.stqr21 small{max-width:13ch;text-align:right;font-size:10.5px}
+@container (min-width:600px){
+ .stin{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"ph pi go qr" "ph nm go qr" "ph lb go qr" "ph ul go qr";column-gap:22px;row-gap:5px;align-items:start}
+ .stin:not(:has(.stph)){grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"pi go qr" "nm go qr" "lb go qr" "ul go qr"}
+ .stin>.stph{grid-area:ph;width:88px;height:88px;margin:4px 0 0;align-self:center}
+ .stin>.stqr21 svg{width:68px;height:68px}.stin>.stqr21 small{max-width:none}
+ .stin>.pill{grid-area:pi;justify-self:start}
+ .stin>b{grid-area:nm;line-height:1.15}
+ .stin>.mut{grid-area:lb;margin-top:4px}
+ .stin>ul{grid-area:ul;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));column-gap:18px;row-gap:6px}
+ .stin>.go{grid-area:go;align-self:center;margin:0!important;white-space:nowrap}
+ .stin>.stqr21{grid-area:qr;flex-direction:column;justify-content:center;align-self:stretch;justify-self:stretch;width:128px;margin:0;padding:0 0 0 22px;border-top:0;border-left:1px dashed var(--line);text-align:center}
+ .stin>b{align-self:auto}.stin>.pill{align-self:auto}
+ .stin>.stqr21 small{text-align:center;font-size:11px}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
-<script src="app.js?v=aa3741999e"></script>
+<script src="app.js?v=e7e5cb41d5"></script>
 </body></html>

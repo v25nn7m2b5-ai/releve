@@ -5272,4 +5272,10 @@ Object.assign(LIVE, {
   }
 });
 
+// ══════════ Policier : carte de stagiaire compacte quand elle est large (photo · infos · bouton · QR sur une rangée) ══════════
+{ const vpoC = vPoste; vPoste = function () {
+  const h = vpoC.apply(this, arguments); if (S.role !== 'pol') return h;
+  return h.replace(/(<button class="stc[^"]*" data-a="polpick" data-r="[^"]*">)([\s\S]*?)(<\/button>)/g, (m, a, b, c) => a + '<span class="stin">' + b + '</span>' + c);
+} }
+
 }
