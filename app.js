@@ -3145,7 +3145,7 @@ const G_COORD = [
   { id: 'g-debut', t: 'Premiers pas', img: '30_dash', s: [
     'Ouvrez Relève et connectez-vous avec votre courriel, votre mot de passe et le code à 6 chiffres de votre application d’authentification (double authentification obligatoire).',
     'Le <b>Tableau de bord</b> résume la session : fiches reçues, liens en attente, résultat moyen, dossiers incomplets et la carte « À faire maintenant » (dossiers à compléter, moniteurs à relancer et, en fin de session, la revue des accès).',
-    'En haut à droite, deux boutons côte à côte : <b>« Rapport de fin de session »</b> (synthèse anonymisée en PDF) et <b>« Préparer les envois »</b> (liens sécurisés aux services de police).',
+    'En haut à droite, <b>« Rapport de fin de session »</b> produit la synthèse anonymisée de la session en PDF. Les liens aux services de police se préparent dans le menu <b>« Envois aux services »</b>.',
     'Le graphique « en direct » et l’« Analyse de la cohorte » se mettent à jour seuls toutes les 30 secondes : inutile de recharger la page.',
     'La carte <b>« Liens en attente »</b> est cliquable (« Voir › ») : elle affiche les liens envoyés dont la fiche n’est pas encore revenue, et permet de <b>supprimer</b> un lien (il cesse aussitôt de fonctionner).',
     'Astuce : sur cellulaire, ajoutez Relève à l’écran d’accueil (Safari : Partager → « Sur l’écran d’accueil ») pour l’ouvrir comme une application. Le menu principal défile alors avec la page.',
@@ -4838,7 +4838,7 @@ LIVE.rapport21 = () => rapport21();
   const btn = `<button class="btn rp21b" data-a="rapport21" title="Synthèse anonymisée de la session, à imprimer ou enregistrer en PDF"><span class="rp21i" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 17v-3M12 17v-6M15 17v-4"/></svg></span>Rapport de fin de session</button>`;
   const cle = '<button class="btn au" data-a="nav" data-v="env">', fin = 'Préparer les envois</button>';
   const i = h.indexOf(cle);
-  if (i >= 0) { const j = h.indexOf(fin, i); if (j > 0) { const k = j + fin.length; h = h.slice(0, i) + '<div class="vhact21">' + btn + h.slice(i, k) + '</div>' + h.slice(k); const e = h.indexOf('</div>', h.indexOf('</div>', i + 20) + 1); const fv = h.indexOf('</div>', h.lastIndexOf(fin) + fin.length + 6); return ban ? h.slice(0, fv + 6) + ban + h.slice(fv + 6) : h } }
+  if (i >= 0) { const j = h.indexOf(fin, i); if (j > 0) { const k = j + fin.length; h = h.slice(0, i) + '<div class="vhact21">' + btn + '</div>' + h.slice(k); const e = h.indexOf('</div>', h.indexOf('</div>', i + 20) + 1); const fv = h.indexOf('</div>', h.lastIndexOf(fin) + fin.length + 6); return ban ? h.slice(0, fv + 6) + ban + h.slice(fv + 6) : h } }
   return apresVh21(h, `<div class="row rp21r">${btn}</div>` + ban);
 } }
 
