@@ -5305,7 +5305,7 @@ Object.assign(LIVE, {
   let y0 = null, x0 = 0, dy = 0, actif = false, occupe = false, el = null;
   const ind = () => el || (el = Object.assign(document.createElement('div'), { className: 'ptr21', innerHTML: '<span class="pc21" aria-hidden="true"><i class="cB"></i><i class="cR"></i><i class="cA"></i></span>' }), document.body.appendChild(el), el);
   const possible = t => S.lv && S.lv.scr === 'app' && !ui.modal && !(S.role === 'pol' && S.polCur) && (window.scrollY || document.documentElement.scrollTop) <= 0 && !t.closest('.mod,#ovl,input,textarea,select,[contenteditable],.hscroll');
-  const poser = (d, cl) => { const e = ind(); e.className = 'ptr21' + (cl ? ' ' + cl : ''); e.style.transform = `translate(-50%, ${Math.min(d, MAX) - 92}px)`; e.style.opacity = Math.min(1, d / SEUIL) };
+  const poser = (d, cl) => { const e = ind(); e.className = 'ptr21' + (cl ? ' ' + cl : ''); e.style.transform = `translate(-50%, ${Math.min(d, MAX) - 110}px)`; e.style.opacity = Math.min(1, d / SEUIL) };
   addEventListener('touchstart', e => { if (occupe || e.touches.length !== 1 || !possible(e.target)) { y0 = null; return } y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; actif = false }, { passive: true });
   addEventListener('touchmove', e => {
     if (y0 === null || occupe) return; const t = e.touches[0], d = t.clientY - y0, dx = Math.abs(t.clientX - x0);
@@ -5315,10 +5315,10 @@ Object.assign(LIVE, {
   const fin = async () => {
     if (y0 === null) return; y0 = null; if (!actif) return; actif = false;
     if (dy < SEUIL) { poser(0); return }
-    occupe = true; const t0 = Date.now(); poser(SEUIL, 'tourne'); ind().style.transform = 'translate(-50%, 16px)';
+    occupe = true; const t0 = Date.now(); poser(SEUIL, 'tourne'); ind().style.transform = 'translate(-50%, 14px)';
     try { if (S.role === 'pol') await polLoad(true); else if (typeof reload === 'function') { await reload(); render() } toast('Page actualisée') }
     catch (err) { toast('Actualisation impossible : vérifiez votre connexion') }
-    finally { const reste = 1150 - (Date.now() - t0); if (reste > 0) await new Promise(z => setTimeout(z, reste)); occupe = false; poser(0) }
+    finally { const reste = 4900 - (Date.now() - t0); if (reste > 0) await new Promise(z => setTimeout(z, reste)); occupe = false; poser(0) }
   };
   addEventListener('touchend', fin, { passive: true }); addEventListener('touchcancel', fin, { passive: true });
 })();
