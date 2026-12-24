@@ -3149,6 +3149,7 @@ LIVE.wacopie = () => { const t = document.getElementById('waerr')?.textContent |
 const GUIDE_MAJ = '23 décembre 2026';
 const G_COORD = [
   { id: 'g-debut', t: 'Premiers pas', img: '30_dash', s: [
+    '<b>Sur cellulaire :</b> tirez la page vers le bas depuis le haut de l’écran pour l’<b>actualiser</b>, comme dans les autres applications. Sur la page du policier, l’actualisation n’est offerte que dans la liste des stagiaires, pas pendant qu’il remplit une fiche.',
     'Ouvrez Relève et connectez-vous avec votre courriel, votre mot de passe et le code à 6 chiffres de votre application d’authentification (double authentification obligatoire).',
     'Le <b>Tableau de bord</b> résume la session : fiches reçues, liens en attente, résultat moyen, dossiers incomplets et la carte « À faire maintenant » (dossiers à compléter, moniteurs à relancer et, en fin de session, la revue des accès).',
     'En haut à droite, <b>« Rapport de fin de session »</b> produit la synthèse anonymisée de la session en PDF. Les liens aux services de police se préparent dans le menu <b>« Envois aux services »</b>.',
@@ -5293,5 +5294,30 @@ Object.assign(LIVE, {
   });
   return h.slice(0, m.index) + m[1] + '<ul class="af21l">' + lis + '</ul>' + h.slice(m.index + m[0].length);
 } }
+
+// ══════════ Mobile : tirer vers le bas pour actualiser (comme dans les applications) ══════════
+(() => {
+  if (!('ontouchstart' in window)) return;
+  const SEUIL = 72, MAX = 110;
+  let y0 = null, x0 = 0, dy = 0, actif = false, occupe = false, el = null;
+  const ind = () => el || (el = Object.assign(document.createElement('div'), { className: 'ptr21', innerHTML: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg>' }), document.body.appendChild(el), el);
+  const possible = t => S.lv && S.lv.scr === 'app' && !ui.modal && !(S.role === 'pol' && S.polCur) && (window.scrollY || document.documentElement.scrollTop) <= 0 && !t.closest('.mod,#ovl,input,textarea,select,[contenteditable],.hscroll');
+  const poser = (d, cl) => { const e = ind(); e.className = 'ptr21' + (cl ? ' ' + cl : ''); e.style.transform = `translate(-50%, ${Math.min(d, MAX) - 56}px) rotate(${Math.min(d, MAX) * 3.2}deg)`; e.style.opacity = Math.min(1, d / SEUIL) };
+  addEventListener('touchstart', e => { if (occupe || e.touches.length !== 1 || !possible(e.target)) { y0 = null; return } y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; actif = false }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (y0 === null || occupe) return; const t = e.touches[0], d = t.clientY - y0, dx = Math.abs(t.clientX - x0);
+    if (!actif) { if (d > 8 && d > dx * 1.5 && (window.scrollY || 0) <= 0) actif = true; else if (d < -4 || dx > 12) { y0 = null; return } else return }
+    dy = d * .55; if (e.cancelable) e.preventDefault(); poser(dy, (dy >= SEUIL ? 'pret ' : '') + 'tire');
+  }, { passive: false });
+  const fin = async () => {
+    if (y0 === null) return; y0 = null; if (!actif) return; actif = false;
+    if (dy < SEUIL) { poser(0); return }
+    occupe = true; poser(SEUIL, 'tourne');
+    try { if (S.role === 'pol') await polLoad(true); else if (typeof reload === 'function') { await reload(); render() } toast('Page actualisée') }
+    catch (err) { toast('Actualisation impossible : vérifiez votre connexion') }
+    finally { occupe = false; poser(0) }
+  };
+  addEventListener('touchend', fin, { passive: true }); addEventListener('touchcancel', fin, { passive: true });
+})();
 
 }

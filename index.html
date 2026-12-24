@@ -945,7 +945,14 @@ select.mqflash21{animation:mqf21 1.2s ease 2}@keyframes mqf21{0%,100%{box-shadow
 .af21t b{overflow-wrap:anywhere}.af21t small{font-size:12.5px;color:var(--mut);margin-top:1px}
 .af21b{border:1px solid color-mix(in srgb,var(--g2) 35%,transparent);background:color-mix(in srgb,var(--g2) 8%,transparent);color:var(--g2);font-weight:600;font-size:13px;line-height:1;padding:8px 12px;border-radius:99px;white-space:nowrap;cursor:pointer;justify-self:end;width:118px;text-align:center}
 .af21b:hover{background:color-mix(in srgb,var(--g2) 16%,transparent)}
+
+/* tirer pour actualiser (mobile) */
+html{overscroll-behavior-y:contain}
+.ptr21{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;z-index:9999;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--pane);color:var(--g2);box-shadow:0 6px 18px -6px rgb(0 0 0/.35),0 0 0 1px var(--line);transform:translate(-50%,-56px);opacity:0;pointer-events:none;transition:transform .25s ease,opacity .25s ease,color .15s}
+.ptr21.pret{color:#c9a227}.ptr21.tire{transition:opacity .1s}
+.ptr21.tourne{transition:none;animation:ptr21r .8s linear infinite}
+@keyframes ptr21r{from{transform:translate(-50%,16px) rotate(0)}to{transform:translate(-50%,16px) rotate(360deg)}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
-<script src="app.js?v=290569adef"></script>
+<script src="app.js?v=eac5449b67"></script>
 </body></html>
