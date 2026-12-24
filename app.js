@@ -2991,12 +2991,17 @@ LIVE.conservgo = async b => { const m = +b.dataset.m; await Q(sb.rpc('regler_con
 // ── Horaire : la période s'élargit seule pour montrer tous les quarts (aucun quart « caché ») ──
 const vHor13 = vHor;
 vHor = function () {
-  const a0 = DB.cfg.hdeb || '2027-01-18', z0 = DB.cfg.hfin || '2027-05-16', D = S.stu.flatMap(s => (s.q || []).map(q => q.d)).sort();
-  if (!D.length || (D[0] >= a0 && D[D.length - 1] <= z0)) return vHor13();
-  const sa = DB.cfg.hdeb, sz = DB.cfg.hfin; DB.cfg.hdeb = D[0] < a0 ? D[0] : a0; DB.cfg.hfin = D[D.length - 1] > z0 ? D[D.length - 1] : z0;
-  try { const e0 = DB.cfg.hdeb, e1 = DB.cfg.hfin; return `<div class="dembar" style="background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a"><span>↔ Certains quarts tombent hors de la période choisie (${fd(a0)} au ${fd(z0)}) : l’affichage est élargi du <b>${fd(DB.cfg.hdeb)}</b> au <b>${fd(DB.cfg.hfin)}</b> pour qu’aucun quart ne soit caché.</span></div>` + vHor13().replace(`id="hdeb" value="${e0}"`, `id="hdeb" value="${a0}"`).replace(`id="hfin" value="${e1}"`, `id="hfin" value="${z0}"`) }
-  finally { DB.cfg.hdeb = sa; DB.cfg.hfin = sz }
+  const a0 = DB.cfg.hdeb || '2027-01-18', z0 = DB.cfg.hfin || '2027-05-16', all = !!DB.cfg.hall;
+  const Q = S.stu.filter(s => s.svc).flatMap(s => (s.q || []));
+  const hors = Q.filter(q => q.d < a0 || q.d > z0), cach = Q.filter(q => q.d >= a0 && q.d <= z0 && !all && ![5, 6, 0].includes(dt(q.d).getDay()));
+  const h = vHor13(); if (!hors.length && !cach.length) return h;
+  const D = Q.map(q => q.d).sort(), lo = D[0] < a0 ? D[0] : a0, hi = D[D.length - 1] > z0 ? D[D.length - 1] : z0;
+  const msg = [hors.length ? `<b>${hors.length} quart${hors.length > 1 ? 's' : ''}</b> hors de la période choisie (${fd(a0)} au ${fd(z0)})` : '', cach.length ? `<b>${cach.length} quart${cach.length > 1 ? 's' : ''}</b> en semaine (affichage « fins de semaine seulement »)` : ''].filter(Boolean).join(' et ');
+  const btn = S.role === 'coord' ? `${hors.length ? `<button class="btn sm" data-a="hwiden13" data-a0="${lo}" data-z0="${hi}">Élargir au ${fd(lo)} – ${fd(hi)}</button>` : ''}${cach.length ? '<button class="btn sm" data-a="hall">Afficher tous les jours</button>' : ''}` : '';
+  const ban = `<div class="dembar" style="background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px"><span style="flex:1 1 320px">↔ ${msg} : non affiché${hors.length + cach.length > 1 ? 's' : ''} dans le tableau.</span>${btn}</div>`;
+  const k = h.indexOf('<div class="card fade"><div class="scroll hscroll">'); return k > 0 ? h.slice(0, k) + ban + h.slice(k) : ban + h;
 };
+LIVE.hwiden13 = b => { saveCfg({ hdeb: b.dataset.a0, hfin: b.dataset.z0 }); render() };
 
 // ── Horaire : ajout / modification d'un quart avec heures au choix (varient d'un service à l'autre) ──
 const NOMQ = { J: 'Jour', S: 'Soir', N: 'Nuit', CGA: 'CGA' };
@@ -3191,7 +3196,7 @@ const G_COORD = [
   { id: 'g-hor', t: 'Horaire', img: '19_hor', s: [
     'Les étudiant(e)s sont classé(e)s de celui ou celle qui termine son stage le plus tôt à celui ou celle qui le termine le plus tard.',
     'Touchez une case pour <b>ajouter, modifier ou retirer un quart</b> : choisissez le type (Jour, Soir, Nuit, CGA), puis les <b>heures de début et de fin</b>, qui varient d’un service à l’autre.',
-    'Si des quarts tombent hors de la période choisie, l’affichage s’élargit tout seul pour n’en cacher aucun.',
+    'Le tableau affiche <b>exactement la période choisie</b> (« Du » et « Au », puis « Appliquer ») : aucune colonne de plus. Si des quarts tombent hors de cette période (ou en semaine en mode « fins de semaine seulement »), un bandeau bleu l’indique avec leur nombre et un bouton pour élargir la période ou afficher tous les jours.',
     '<b>Touchez le nom</b> d’un(e) étudiant(e) : sa ligne reste en surbrillance, même en défilant vers la droite. <b>Touchez une date</b> : sa colonne reste en surbrillance. Touchez de nouveau pour retirer. La case au croisement est plus foncée.',
     '<b>Totaux :</b> la pastille sous chaque date donne le nombre de quarts de la journée ; celle à droite du nom donne le nombre de quarts de l’étudiant(e) ; « Total des quarts » donne le total de la période. Au survol, le détail par type s’affiche (ex. « 4 soir · 4 nuit »).',
     'La barre de défilement horizontale reste toujours accessible au bas du tableau, et l’horaire ne bouge plus seul pendant que vous le consultez.',
