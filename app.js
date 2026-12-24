@@ -4832,7 +4832,11 @@ LIVE.rapport21 = () => rapport21();
 { const vd21 = vDash; vDash = function () {
   let h = vd21.apply(this, arguments); if (S.role !== 'coord' || S.view !== 'dash') return h;
   const ban = revueDue21() && S.ens.length ? `<div class="card rvb21" role="note"><span><b>Revue des accès à faire.</b> En fin de session, confirmez que chaque compte actif doit conserver son accès.</span><button class="btn sm" data-a="nav" data-v="ens">Faire la revue</button></div>` : '';
-  return apresVh21(h, `<div class="row rp21r"><button class="btn sm" data-a="rapport21">Rapport de fin de session (PDF)</button></div>` + ban);
+  const btn = `<button class="btn rp21b" data-a="rapport21" title="Synthèse anonymisée de la session, à imprimer ou enregistrer en PDF"><span class="rp21i" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 17v-3M12 17v-6M15 17v-4"/></svg></span>Rapport de fin de session</button>`;
+  const cle = '<button class="btn au" data-a="nav" data-v="env">', fin = 'Préparer les envois</button>';
+  const i = h.indexOf(cle);
+  if (i >= 0) { const j = h.indexOf(fin, i); if (j > 0) { const k = j + fin.length; h = h.slice(0, i) + '<div class="vhact21">' + btn + h.slice(i, k) + '</div>' + h.slice(k); const e = h.indexOf('</div>', h.indexOf('</div>', i + 20) + 1); const fv = h.indexOf('</div>', h.lastIndexOf(fin) + fin.length + 6); return ban ? h.slice(0, fv + 6) + ban + h.slice(fv + 6) : h } }
+  return apresVh21(h, `<div class="row rp21r">${btn}</div>` + ban);
 } }
 
 // ══════════ (6) Dossier loi 25 ══════════
@@ -5117,24 +5121,31 @@ const carteCalib21 = () => {
 function retroHTML21(ref) {
   const s = stuOf(ref), f = S.fiches[ref]; if (!s || !f) return '';
   const v = svcOf(s.svc) || {}, a = AUTO21[s.id] && AUTO21[s.id].statut === 'transmise' ? AUTO21[s.id] : null, pc = f.cot || {};
-  const cr = CRIT.map(c => ({ c, k: pc[c.id], v: coteV21(pc[c.id]), ae: a ? a.cotes[c.id] : null, ve: a ? coteV21(a.cotes[c.id]) : null })).filter(x => x.v != null);
+  const cr = CRIT.map(c => ({ c, sec: SECTIONS.find(x => x.c.includes(c)), k: pc[c.id], v: coteV21(pc[c.id]), ae: a ? a.cotes[c.id] : null, ve: a ? coteV21(a.cotes[c.id]) : null })).filter(x => x.v != null);
   const forces = cr.filter(x => x.v >= .9).sort((p, q) => q.v - p.v).slice(0, 6);
-  const travail = cr.filter(x => x.v <= .6).sort((p, q) => p.v - q.v);
+  const travail = cr.filter(x => x.v <= .6).sort((p, q) => p.v - q.v).slice(0, 6);
   const ecarts = a ? cr.filter(x => x.ve != null && Math.abs(x.ve - x.v) >= .15).sort((p, q) => Math.abs(q.ve - q.v) - Math.abs(p.ve - p.v)).slice(0, 6) : [];
+  const sc = score(pc), scA = a ? score(a.cotes) : null;
   const parts = f.parts || [f], comms = [];
-  parts.forEach(p => { const cm = p.comm || {}; SECTIONS.forEach(se => { const t = ((cm[se.id] || [])[0] || '') + ' ' + ((cm[se.id] || [])[1] || ''); if (t.trim()) comms.push([se.nom, t.trim()]) }); if ((cm.gen || '').trim()) comms.push(['Commentaire général', cm.gen.trim()]) });
+  parts.forEach(p => { const cm = p.comm || {}; SECTIONS.forEach(se => { const t = [((cm[se.id] || [])[0] || ''), ((cm[se.id] || [])[1] || '')].filter(x => x.trim()).join(' '); if (t.trim()) comms.push([se.nom, t.trim()]) }); if ((cm.gen || '').trim()) comms.push(['Général', cm.gen.trim()]) });
   const suj = (travail.length ? travail : cr.slice().sort((p, q) => p.v - q.v)).slice(0, 2);
-  const li = x => `<li><b>${esc(x.c.nom)}</b> ${pastille21(x.k)}${x.ae ? ` <span class="rtae">étudiant(e) : ${pastille21(x.ae)}</span>` : ''}</li>`;
+  const pp = k => { const c = COTES.find(x => x.k === k); return c ? `<span class="rp" style="background:${c.c};color:${c.t}">${esc(c.l)}</span>` : '<span class="rp rpv">—</span>' };
+  const tab = (L, vide) => L.length ? `<table class="rtt"><thead><tr><th>Critère</th><th>Policier</th>${a ? '<th>Étudiant(e)</th>' : ''}</tr></thead><tbody>${L.map(x => `<tr><td><b>${esc(x.c.nom)}</b><small>${esc(x.sec ? x.sec.nom : '')}</small></td><td>${pp(x.k)}</td>${a ? `<td>${pp(x.ae)}</td>` : ''}</tr>`).join('')}</tbody></table>` : `<p class="rtv">${vide}</p>`;
+  let n = 0; const H = t => `<h2 class="rth"><span>${++n}</span>${t}</h2>`;
+  const q = ['Quel moment de ton stage t’a le plus marqué(e), et pourquoi ?'];
+  if (suj[0]) q.push(`Le policier a coté « ${esc(suj[0].c.nom)} » ${esc(coteL21(suj[0].k).toLowerCase())} : comment l’as-tu vécu sur le terrain ?`);
+  if (ecarts[0]) q.push(`Tu t’es coté(e) ${esc(coteL21(ecarts[0].ae).toLowerCase())} en « ${esc(ecarts[0].c.nom)} », le policier ${esc(coteL21(ecarts[0].k).toLowerCase())} : qu’est-ce qui explique cette différence ?`);
+  q.push('Qu’est-ce que tu ferais autrement lors de ton prochain stage ?');
   return `<div class="pdfdoc rt21">
-   <section class="pd-h">${logoInst(56)}<div class="pd-hi"><div class="pd-k">Rencontre de rétroaction · stage en milieu policier</div><h1>${esc(s.nom)}</h1><div class="pd-m">${s.groupe ? esc(s.groupe) + ' · ' : ''}${esc(v.nom || v.court || '')}${s.svc === 'SQ' && s.poste ? ' · ' + esc(s.poste) : ''} · fiche reçue le ${fd(f.date)}${a ? ' · autoévaluation transmise' : ''}</div><div class="pd-m">Date de la rencontre : ____________________ · Durée suggérée : 15 minutes</div></div></section>
-   <div class="rtg"><section class="pd-s"><h2 class="pd-t">1. Forces reconnues par le policier</h2>${forces.length ? `<ul class="rtl">${forces.map(li).join('')}</ul>` : '<p class="mut">Aucune cote « Supérieur » ou « Exceptionnel ».</p>'}</section>
-   <section class="pd-s"><h2 class="pd-t">2. Points à travailler</h2>${travail.length ? `<ul class="rtl">${travail.map(li).join('')}</ul>` : '<p class="mut">Aucune cote « Insuffisant » ou « À améliorer ».</p>'}</section></div>
-   ${a ? `<section class="pd-s"><h2 class="pd-t">3. Écarts de perception (autoévaluation et policier)</h2>${ecarts.length ? `<ul class="rtl">${ecarts.map(x => `<li><b>${esc(x.c.nom)}</b> : étudiant(e) ${pastille21(x.ae)} · policier ${pastille21(x.k)} <span class="ec21 ${x.ve > x.v ? 'up' : 'dn'}">${x.ve > x.v ? 'se surestime' : 'se sous-estime'}</span></li>`).join('')}</ul>` : '<p>Perceptions cohérentes : aucun écart de 15 points ou plus.</p>'}</section>` : ''}
-   <section class="pd-s"><h2 class="pd-t">${a ? 4 : 3}. Commentaires du policier</h2>${comms.length ? comms.map(([t, c]) => `<p class="rtc"><b>${esc(t)} :</b> ${esc(c.length > 420 ? c.slice(0, 420) + '…' : c)}</p>`).join('') : '<p class="mut">Aucun commentaire écrit.</p>'}</section>
-   <section class="pd-s"><h2 class="pd-t">${a ? 5 : 4}. Questions pour amorcer l’échange</h2><ol class="rtq"><li>Quel moment de ton stage t’a le plus marqué(e), et pourquoi ?</li>${suj[0] ? `<li>Le policier a coté « ${esc(suj[0].c.nom)} » ${esc(coteL21(suj[0].k).toLowerCase())} : comment l’as-tu vécu sur le terrain ?</li>` : ''}${ecarts[0] ? `<li>Tu t’es coté(e) ${esc(coteL21(ecarts[0].ae).toLowerCase())} en « ${esc(ecarts[0].c.nom)} », le policier ${esc(coteL21(ecarts[0].k).toLowerCase())} : qu’est-ce qui explique cette différence ?</li>` : ''}<li>Qu’est-ce que tu ferais autrement lors de ton prochain stage ?</li></ol></section>
-   <section class="pd-s"><h2 class="pd-t">${a ? 6 : 5}. Deux objectifs pour le prochain stage</h2><p class="mut" style="font-size:12px;margin:0 0 8px">Précis, observables et réalisables. Pistes : ${suj.map(x => esc(x.c.nom)).join(' · ') || '—'}.</p>
-    <div class="rto"><div><b>Objectif 1</b><span></span><span></span><small>Comment le policier pourra l’observer :</small><span></span></div><div><b>Objectif 2</b><span></span><span></span><small>Comment le policier pourra l’observer :</small><span></span></div></div></section>
-   <section class="pd-s rts"><div><span></span>Étudiant(e)</div><div><span></span>Enseignant(e)</div><div><span></span>Date</div></section>
+   <header class="rthd">${logoInst(52)}<div><div class="rtk">Rencontre de rétroaction · stage en milieu policier</div><h1>${esc(s.nom)}</h1><div class="rtm">${[s.groupe, v.court || v.nom, s.svc === 'SQ' && s.poste ? s.poste.replace(/^Poste de la /, '') : '', 'fiche reçue le ' + fd(f.date)].filter(Boolean).map(esc).join('<i>·</i>')}</div></div>
+    <div class="rtdt"><span>Date de la rencontre</span><b></b><small>Durée suggérée : 15 minutes</small></div></header>
+   <div class="rtkp"><div><span>Résultat (policier)</span><b>${pct21(sc.p)}</b></div>${a ? `<div><span>Autoévaluation</span><b>${pct21(scA.p)}</b></div>` : ''}<div class="ok"><span>Forces</span><b>${forces.length}</b></div><div class="wa"><span>À travailler</span><b>${travail.length}</b></div>${a ? `<div class="ec"><span>Écarts de perception</span><b>${ecarts.length}</b></div>` : ''}</div>
+   <div class="rt2"><section>${H('Forces reconnues')}${tab(forces, 'Aucune cote « Supérieur » ou « Exceptionnel ».')}</section><section>${H('Points à travailler')}${tab(travail, 'Aucune cote « Insuffisant » ou « À améliorer ».')}</section></div>
+   ${a ? `<section>${H('Écarts de perception')}${ecarts.length ? `<table class="rtt"><thead><tr><th>Critère</th><th>Étudiant(e)</th><th>Policier</th><th>Lecture</th></tr></thead><tbody>${ecarts.map(x => `<tr><td><b>${esc(x.c.nom)}</b></td><td>${pp(x.ae)}</td><td>${pp(x.k)}</td><td><span class="rtl ${x.ve > x.v ? 'up' : 'dn'}">${x.ve > x.v ? '▲ se surestime' : '▼ se sous-estime'}</span></td></tr>`).join('')}</tbody></table>` : '<p class="rtv">Perceptions cohérentes : aucun écart de 15 points ou plus.</p>'}</section>` : ''}
+   <section>${H('Ce que le policier a écrit')}${comms.length ? `<div class="rtcg">${comms.map(([t, c]) => `<blockquote><span>${esc(t)}</span>${esc(c.length > 380 ? c.slice(0, 380) + '…' : c)}</blockquote>`).join('')}</div>` : '<p class="rtv">Aucun commentaire écrit.</p>'}</section>
+   <div class="rt2"><section>${H('Pour amorcer l’échange')}<ol class="rtq">${q.map(x => `<li>${x}</li>`).join('')}</ol></section>
+   <section>${H('Deux objectifs pour le prochain stage')}<p class="rtv" style="margin-bottom:6px">Précis, observables, réalisables.${suj.length ? ' Pistes : ' + suj.map(x => esc(x.c.nom)).join(', ') + '.' : ''}</p><div class="rto"><div><b>1</b><span></span><span></span></div><div><b>2</b><span></span><span></span></div></div></section></div>
+   <footer class="rts"><div><span></span>Signature de l’étudiant(e)</div><div><span></span>Signature de l’enseignant(e)</div></footer>
    <div class="pd-c">Relève · Document confidentiel (loi 25) : à conserver dans le dossier de stage de l’étudiant(e).</div></div>`;
 }
 LIVE.retro21 = b => { const h = retroHTML21(b.dataset.r); if (!h) return toast('Aucune fiche reçue pour cet(te) étudiant(e)'); ui.modal = null; render(); imprimer21(h) };
