@@ -948,17 +948,16 @@ select.mqflash21{animation:mqf21 1.2s ease 2}@keyframes mqf21{0%,100%{box-shadow
 
 /* tirer pour actualiser (mobile) */
 html{overscroll-behavior-y:contain}
-.ptr21{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;z-index:9999;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:var(--pane);box-shadow:0 6px 18px -6px rgb(0 0 0/.35),0 0 0 1px var(--line);transform:translate(-50%,-56px);opacity:0;pointer-events:none;transition:transform .25s ease,opacity .25s ease}
-.ptr21{color:#14213d}.ptr21 .cb{fill:currentColor}.ptr21 .cw{fill:#cfe3f5}.ptr21 .cs{fill:#fff;opacity:.9}.ptr21 .ct{fill:#0b1220}
-.ptr21 .lr{fill:#e11d48;opacity:.35}.ptr21 .lb{fill:#2563eb;opacity:.35}
-.ptr21.pret .lr,.ptr21.pret .lb{opacity:1}
+.ptr21{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;z-index:9999;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#16203a,#070b16);box-shadow:0 8px 22px -6px rgb(0 0 0/.55),0 0 0 1px rgb(255 255 255/.08);transform:translate(-50%,-70px);opacity:0;pointer-events:none;transition:transform .25s ease,opacity .25s ease}
+.ptr21 .lb,.ptr21 .lr,.ptr21 .la{opacity:.35}.ptr21 .hb,.ptr21 .hr,.ptr21 .ha{opacity:0}
+.ptr21.pret .lb,.ptr21.pret .lr,.ptr21.pret .la{opacity:1}.ptr21.pret .hb,.ptr21.pret .hr{opacity:.55}.ptr21.pret .ha{opacity:.5}
 .ptr21.tire{transition:opacity .1s}
-@media(prefers-color-scheme:dark){html:not([data-theme=light]) .ptr21{color:#dfe8f3}html:not([data-theme=light]) .ptr21 .cw{fill:#5b7a99}}
-html[data-theme=dark] .ptr21{color:#dfe8f3}html[data-theme=dark] .ptr21 .cw{fill:#5b7a99}
-.ptr21.tourne .lr{animation:ptr21r .36s steps(1) 3}.ptr21.tourne .lb{animation:ptr21b .36s steps(1) 3}
-.ptr21.tourne{box-shadow:0 6px 18px -6px rgb(0 0 0/.35),0 0 0 1px var(--line),0 0 22px -2px rgb(225 29 72/.35)}
-@keyframes ptr21r{0%{opacity:1;filter:drop-shadow(0 0 4px #e11d48)}50%{opacity:.25;filter:none}}
-@keyframes ptr21b{0%{opacity:.25;filter:none}50%{opacity:1;filter:drop-shadow(0 0 4px #2563eb)}}
+.ptr21.tourne .lb,.ptr21.tourne .hb{animation:ptr21b .36s steps(1) 3}
+.ptr21.tourne .lr,.ptr21.tourne .hr{animation:ptr21r .36s steps(1) 3}
+.ptr21.tourne .la,.ptr21.tourne .ha{animation:ptr21a .18s steps(1) 6}
+@keyframes ptr21b{0%{opacity:1}50%{opacity:.12}}
+@keyframes ptr21r{0%{opacity:.12}50%{opacity:1}}
+@keyframes ptr21a{0%{opacity:1}50%{opacity:.25}}
 
 /* bouton Évaluer bien visible (clair et sombre) */
 .stc:not(.dim) .go{background:linear-gradient(135deg,#f2c744,#e8962e)!important;color:#10231c!important;padding:9px 16px!important;font-weight:800;box-shadow:0 6px 14px -6px rgb(232 150 46/.6);border-radius:99px}
@@ -982,5 +981,5 @@ html[data-theme=dark] .ptr21{color:#dfe8f3}html[data-theme=dark] .ptr21 .cw{fill
 }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
-<script src="app.js?v=a1e0e6d18b"></script>
+<script src="app.js?v=4f647ad084"></script>
 </body></html>
