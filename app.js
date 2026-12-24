@@ -5165,4 +5165,18 @@ SEC_TI.push(
   ['Rencontre de rétroaction', 'Gabarit généré côté client à partir de la fiche, de l’autoévaluation et des commentaires (420 caractères au plus par commentaire), puis imprimé via #printzone. Aucun stockage ni envoi.']
 );
 
+// ══════════ Liste des étudiant(e)s : barre d'actions organisée (Inscrire | Outils) ══════════
+{ const ve21f = vEtu; vEtu = function () {
+  const h = ve21f.apply(this, arguments);
+  const deb = h.indexOf('<div class="row"><button class="btn au" data-a="imp"'); if (deb < 0) return h;
+  const seg = h.slice(deb), grab = re => (seg.match(re) || [''])[0];
+  const imp = grab(/<button class="btn au" data-a="imp"[\s\S]*?<\/button>/), add = grab(/<button class="btn p" data-a="addstu">[\s\S]*?<\/button>/), ph = grab(/<button class="btn" data-a="photos">[\s\S]*?<\/button>/), cq = grab(/<button class="btn" data-a="cartes21">[\s\S]*?<\/button>/);
+  const last = [imp, add, ph, cq].filter(Boolean).map(b => seg.indexOf(b) + b.length).reduce((a, b) => Math.max(a, b), 0);
+  const fin = seg.indexOf('</div>', last); if (fin < 0) return h;
+  const addN = add ? `<button class="btn tb21b" data-a="addstu"><span class="tb21i" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 19.5c.9-3.4 3.4-5.3 6.5-5.3 1.4 0 2.7.4 3.7 1.1"/><path d="M18 14v6M15 17h6"/></svg></span>Ajouter un(e) étudiant(e)</button>` : '';
+  const phN = ph.replace('class="btn"', 'class="btn tb21b"'), cqN = cq.replace('class="btn"', 'class="btn tb21b"');
+  const bar = `<div class="tb21"><div class="tb21g"><span class="tb21l">Inscrire</span><div class="tb21r">${imp}${addN}</div></div>${phN || cqN ? `<div class="tb21g"><span class="tb21l">Outils</span><div class="tb21r">${phN}${cqN}</div></div>` : ''}</div>`;
+  return h.slice(0, deb) + bar + h.slice(deb + fin + 6);
+} }
+
 }
