@@ -3255,11 +3255,9 @@ const G_COORD = [
     'Remettez chaque carte <b>en main propre</b> en classe : l’étudiant(e) scanne son code avec son cellulaire, se cote sur chaque critère et touche « Transmettre ». Détruisez les cartes non remises.',
     '<b>Carte perdue ?</b> Touchez le pictogramme Autoévaluation de l’étudiant(e), puis « Créer un nouveau lien ». <b>Demande à annuler ?</b> « Annuler la demande » au même endroit.',
     'Les pastilles du pictogramme se mettent à jour d’elles-mêmes : orange tant que l’autoévaluation est en attente, verte ✓ dès qu’elle est transmise.'] },
-  { id: 'g-calib', t: 'Calibration des évaluateurs', img: '28_calib', s: [
+  { id: 'g-calib', t: 'Calibration des évaluateurs', img: '28b_calib', s: [
     'Au bas de l’onglet <b>Services de police</b>, la carte <b>« Calibration des évaluateurs »</b> compare la moyenne des fiches de chaque service à celle de la cohorte. Un service qui cote <b>8 points ou plus</b> au-dessus ou au-dessous est signalé « nettement plus généreux » ou « nettement plus sévère » (à partir de 3 fiches).',
     'À interpréter avec prudence : un écart peut aussi refléter de vraies différences entre stagiaires. Aucun policier n’est nommé.',
-    '<b>Exercice de calibration (facultatif) :</b> sur la page de leur lien, les policiers voient une petite carte « Exercice de calibration ». S’ils le souhaitent, ils cotent un stagiaire fictif (6 critères, 2 minutes), puis voient le consensus de l’équipe enseignante, avec une explication pour chaque critère. Rien n’est obligatoire ni bloquant.',
-    'Les résultats sont anonymes. La carte indique le taux de cotes identiques ou proches du consensus, et les critères où les moniteurs cotent systématiquement plus haut ou plus bas : un bon point de départ pour une rencontre avec les services partenaires.',
     'Le <b>rapport de fin de session</b> reprend ces constats dans une section « Calibration des évaluateurs ».'] },
   { id: 'g-retro', t: 'Rencontre de rétroaction clé en main', img: '29_retro', s: [
     'Ouvrez une fiche reçue, puis touchez <b>« Préparer la rencontre (PDF) »</b>.',
@@ -3302,7 +3300,6 @@ const G_POL = [
     'La fiche envoyée au responsable ne contient <b>aucun résultat chiffré</b> (seulement les cotes, les commentaires et la signature) et la photo de l’étudiant(e) est remplacée par une silhouette. Seuls l’enseignant(e) et la coordination voient les résultats chiffrés et la photo.',
     'Tant que la fiche n’est pas envoyée au responsable, Relève empêche de revenir à la liste des stagiaires sans répondre « Envoyer maintenant » ou « Je l’ai déjà envoyée ».',
     '<b>Pas de réseau ?</b> Le policier peut continuer : la fiche est conservée sur son appareil et <b>transmise automatiquement</b> dès le retour du signal (un bandeau l’indique ; il suffit de garder la page ouverte). La copie locale est effacée dès l’envoi.',
-    'Sur la page du lien, une carte propose un <b>exercice de calibration facultatif</b> (stagiaire fictif, 2 minutes, anonyme) ; le policier peut l’ignorer.',
     'Après l’envoi, un <b>sondage anonyme</b> de 3 questions (30 secondes) lui est proposé ; il peut le refuser. La copie PDF qu’il envoie porte aussi le code QR de vérification.'] }
 ];
 function gSection(x, i) {
@@ -4833,7 +4830,7 @@ async function rapport21() {
     <div class="rpd21">${COTES.filter(c => dist[c.k]).map(c => `<span style="flex:${dist[c.k]};background:${c.c};color:${c.t}" title="${esc(c.l)}">${Math.round(dist[c.k] / totC * 100)} %</span>`).join('')}</div><div class="rpdl21">${COTES.filter(c => dist[c.k]).map(c => `<span><i style="background:${c.c}"></i>${esc(c.l)}</span>`).join('')}</div></section>
    <section class="pd-s"><h2 class="pd-t">Critères à travailler en priorité</h2><table class="tbl"><thead><tr><th>Critère</th><th>Savoir</th><th>Moyenne</th>${P ? '<th>Évolution</th>' : ''}</tr></thead><tbody>${faibles.map(x => `<tr><td>${esc(x.c.nom)}</td><td>${esc((SECTIONS.find(s => s.id === x.sid) || {}).nom || '')}</td><td><b>${pct21(x.m)}</b></td>${P ? `<td>${d.crit && d.crit[x.c.id] != null ? ecart21(d.crit[x.c.id], x.m) : '—'}</td>` : ''}</tr>`).join('')}</tbody></table></section>
    <section class="pd-s"><h2 class="pd-t">Par service de police</h2><table class="tbl"><thead><tr><th>Service</th><th>Fiches</th><th>Moyenne</th></tr></thead><tbody>${Object.entries(parSvc).sort((a, b) => b[1].length - a[1].length).map(([k, v]) => { const sv = svcOf(k) || {}; return `<tr><td>${esc(sv.nom || sv.court || k)}</td><td>${v.length}</td><td>${v.length >= 3 ? pct21(cMoy(v)) : '<span class="mut">moins de 3 fiches</span>'}</td></tr>` }).join('')}</tbody></table><p class="rpn21">La moyenne n’est affichée qu’à partir de 3 fiches, pour éviter d’identifier un(e) stagiaire.</p></section>
-   ${(() => { const T = tendances21(), fl = T.L.filter(x => x.n >= 3 && Math.abs(x.m - T.g) >= .08); const r = CAL21.res; return `<section class="pd-s"><h2 class="pd-t">Calibration des évaluateurs</h2><p>${fl.length ? fl.map(x => { const sv = svcOf(x.k) || {}; return `${esc(sv.court || sv.nom || x.k)} cote nettement ${x.m < T.g ? 'plus bas' : 'plus haut'} que la cohorte (${Math.round((x.m - T.g) * 100)} points, ${x.n} fiches)` }).join(' ; ') + '.' : 'Aucun service ne s’écarte nettement de la moyenne de la cohorte (seuil : 8 points, à partir de 3 fiches).'}</p>${r && r.n ? `<p>Exercice de calibration des moniteurs : ${r.n} réponse${r.n > 1 ? 's' : ''} anonyme${r.n > 1 ? 's' : ''}, ${Math.round((+r.concord) * 100)} % des cotes identiques ou proches du consensus.</p>` : ''}</section>` })()}
+   ${(() => { const T = tendances21(), fl = T.L.filter(x => x.n >= 3 && Math.abs(x.m - T.g) >= .08); const r = CAL21.res; return `<section class="pd-s"><h2 class="pd-t">Calibration des évaluateurs</h2><p>${fl.length ? fl.map(x => { const sv = svcOf(x.k) || {}; return `${esc(sv.court || sv.nom || x.k)} cote nettement ${x.m < T.g ? 'plus bas' : 'plus haut'} que la cohorte (${Math.round((x.m - T.g) * 100)} points, ${x.n} fiches)` }).join(' ; ') + '.' : 'Aucun service ne s’écarte nettement de la moyenne de la cohorte (seuil : 8 points, à partir de 3 fiches).'}</p></section>` })()}
    <section class="pd-s"><h2 class="pd-t">Qualité des fiches</h2><p>${R.length ? `${R.length} fiche${R.length > 1 ? 's' : ''} signalée${R.length > 1 ? 's' : ''} à vérifier : ${motifs.uni} avec toutes les cotes identiques, ${motifs.icom} avec « Insuffisant » sans commentaire, ${motifs.vite} remplie${motifs.vite > 1 ? 's' : ''} en moins de 4 minutes.` : 'Aucune fiche signalée par le repérage automatique.'}</p>
     ${ae.length ? `<p>Autoévaluations comparées aux fiches : ${coh} critère${coh > 1 ? 's' : ''} cohérent${coh > 1 ? 's' : ''}, ${sur} surestimé${sur > 1 ? 's' : ''} et ${sous} sous-estimé${sous > 1 ? 's' : ''} par les étudiant(e)s (écart de 15 points ou plus).</p>` : ''}</section>
    <section class="pd-s"><h2 class="pd-t">Avis des policiers moniteurs</h2>${so && so.n ? `<p>${so.n} réponse${so.n > 1 ? 's' : ''} anonyme${so.n > 1 ? 's' : ''} · clarté moyenne de la fiche : <b>${(+so.clarte).toFixed(1).replace('.', ',')} / 5</b> · temps médian : <b>${so.minutes_med != null ? Math.round(so.minutes_med) + ' minutes' : '—'}</b></p>${(so.suggestions || []).length ? `<ul>${so.suggestions.slice(0, 10).map(s => `<li>${esc(s.t)}</li>`).join('')}</ul>` : ''}` : '<p class="mut">Aucune réponse au sondage pour l’instant.</p>'}</section>
@@ -5113,7 +5110,7 @@ Object.assign(LIVE, {
   }
 });
 { const vpo21c = vPol; vPol = function () {
-  const h = vpo21c.apply(this, arguments); if (S.role !== 'pol' || S.polCur || !casCrit21().length) return h;
+  const h = vpo21c.apply(this, arguments); return h; // exercice de calibration retiré définitivement (déc. 2026)
   let deja = false; try { deja = localStorage.getItem('rv_cal21') === '1' } catch (e) { }
   return h + `<div class="pw"><div class="card cl21b"><div><b>Exercice de calibration${deja ? ' · déjà fait, merci !' : ''}</b><p class="mut" style="margin:2px 0 0;font-size:13.5px">Facultatif, 2 minutes, anonyme : cotez un stagiaire fictif et comparez votre jugement au consensus de l’équipe enseignante.</p></div><button class="btn sm" data-a="cal21">${deja ? 'Refaire' : 'Essayer'}</button></div></div>`;
 } }
@@ -5131,8 +5128,7 @@ const carteCalib21 = () => {
      ${Object.entries(r.ecarts || {}).filter(([, m]) => Math.abs(+m) >= .5).map(([id, m]) => { const c = CRIT.find(x => x.id === id); return c ? `<p class="cl21e">${+m > 0 ? '▲' : '▼'} <b>${esc(c.nom)}</b> : les moniteurs cotent en moyenne ${Math.abs(+m).toFixed(1).replace('.', ',')} niveau ${+m > 0 ? 'plus haut' : 'plus bas'} que le consensus.</p>` : '' }).join('') || '<p class="mut" style="margin:6px 0 0">Aucun écart systématique : les moniteurs jugent comme l’équipe enseignante.</p>'}`
     : '<p class="mut" style="margin:6px 0 0">Aucun exercice pour l’instant. Il est proposé (facultatif) aux policiers sur la page de leur lien.</p>';
   return `<div class="card cl21w"><h3 style="margin:0 0 4px">Calibration des évaluateurs</h3><p class="mut" style="margin:0 0 10px;font-size:13.5px">Les services qui cotent nettement plus haut ou plus bas que la moyenne de la cohorte (écart de 8 points ou plus, à partir de 3 fiches). Un écart peut aussi refléter de vraies différences entre stagiaires : à interpréter avec prudence, sans nommer de policier.</p>
-   ${T.L.length ? `<div class="hscroll"><table class="tbl"><thead><tr><th>Service</th><th>Fiches</th><th>Moyenne (écart à la cohorte, ${pct21(T.g)})</th><th>Tendance</th></tr></thead><tbody>${lignes}</tbody></table></div>` : '<p class="mut">Aucune fiche reçue pour l’instant.</p>'}
-   <h4 style="margin:14px 0 4px">Exercice de calibration des moniteurs (cas fictif, anonyme)</h4>${ex}</div>`;
+   ${T.L.length ? `<div class="hscroll"><table class="tbl"><thead><tr><th>Service</th><th>Fiches</th><th>Moyenne (écart à la cohorte, ${pct21(T.g)})</th><th>Tendance</th></tr></thead><tbody>${lignes}</tbody></table></div>` : '<p class="mut">Aucune fiche reçue pour l’instant.</p>'}</div>`;
 };
 { const vs21c = vSvc; vSvc = function () { const h = vs21c.apply(this, arguments); if (S.role !== 'coord') return h; if (!CAL21.res && !CAL21.ch) { CAL21.ch = 1; lireCal21().then(() => { CAL21.ch = 0; if (S.view === 'svc') render() }) } return h + carteCalib21() } }
 
@@ -5175,11 +5171,11 @@ LIVE.retro21 = b => { const h = retroHTML21(b.dataset.r); if (!h) return toast('
 } }
 
 SEC_SIMPLE.push(
-  ['Calibration des évaluateurs sans nommer personne', 'Les tendances de cotation sont présentées par service (à partir de 3 fiches), jamais par policier. L’exercice de calibration est facultatif : un policier peut coter un stagiaire fictif, et seuls les écarts au consensus sont conservés, sans nom, matricule ni poste.'],
+  ['Calibration des évaluateurs sans nommer personne', 'Les tendances de cotation sont présentées par service (à partir de 3 fiches), jamais par policier.'],
   ['Rencontre de rétroaction', 'Le document de rencontre est produit dans le navigateur, à partir de la fiche et de l’autoévaluation. Il porte la mention « confidentiel » et rien n’est envoyé ailleurs.']
 );
 SEC_TI.push(
-  ['Calibration', 'Tendances par service calculées côté client (moyenne du service comparée à la moyenne de la cohorte, seuil de 8 points, n ≥ 3). Exercice facultatif : RPC pol_calibration (jeton du lien, clés validées contre criteres_etab, écarts entiers de −4 à 4, au plus 5 par lien et par jour via calib_garde séparée). Table calibrations sans identifiant (etab_id, concordance, n, écarts, jour), purgée après 3 ans. Lecture agrégée par lire_calibrations (coordination).'],
+  ['Calibration', 'Tendances par service calculées côté client (moyenne du service comparée à la moyenne de la cohorte, seuil de 8 points, n ≥ 3).'],
   ['Rencontre de rétroaction', 'Gabarit généré côté client à partir de la fiche, de l’autoévaluation et des commentaires (420 caractères au plus par commentaire), puis imprimé via #printzone. Aucun stockage ni envoi.']
 );
 
