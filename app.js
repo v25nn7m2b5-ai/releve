@@ -665,7 +665,7 @@ async function boot() {
   const hp = new URLSearchParams(location.hash.slice(1));
   if (hp.get('type') === 'recovery') S.lv.recovery = true;
   let tok = hp.get('p');
-  if (tok) { sessionStorage.setItem('rv_tok', tok); history.replaceState(null, '', location.pathname) }
+  if (tok) { sessionStorage.setItem('rv_tok', tok); const pk = hp.get('s'); if (pk) sessionStorage.setItem('rv_pick', pk); history.replaceState(null, '', location.pathname) }
   else tok = sessionStorage.getItem('rv_tok');
   if (tok) { S.role = 'pol'; S.lv.tok = tok; return polLoad() }
   sb.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') { S.lv.scr = 'newpass'; render() } });
@@ -3196,7 +3196,7 @@ const G_COORD = [
   { id: 'g-hor', t: 'Horaire', img: '19_hor', s: [
     'Les étudiant(e)s sont classé(e)s de celui ou celle qui termine son stage le plus tôt à celui ou celle qui le termine le plus tard.',
     'Touchez une case pour <b>ajouter, modifier ou retirer un quart</b> : choisissez le type (Jour, Soir, Nuit, CGA), puis les <b>heures de début et de fin</b>, qui varient d’un service à l’autre.',
-    'Le tableau affiche <b>exactement la période choisie</b> (« Du » et « Au », puis « Appliquer ») : aucune colonne de plus. Si des quarts tombent hors de cette période (ou en semaine en mode « fins de semaine seulement »), un bandeau bleu l’indique avec leur nombre et un bouton pour élargir la période ou afficher tous les jours.',
+    'Le tableau affiche <b>exactement la période choisie</b> (« Du » et « Au », puis « Appliquer ») : aucune colonne de plus. Si les dates choisies excluaient des quarts déjà planifiés, Relève refuse le changement, liste les quarts concernés et propose la période adaptée qui les couvre tous (« Appliquer du … au … »). Si des quarts tombent tout de même hors de la période (par exemple après un import, ou en semaine en mode « fins de semaine seulement »), un bandeau bleu l’indique avec leur nombre et un bouton pour élargir la période ou afficher tous les jours.',
     '<b>Touchez le nom</b> d’un(e) étudiant(e) : sa ligne reste en surbrillance, même en défilant vers la droite. <b>Touchez une date</b> : sa colonne reste en surbrillance. Touchez de nouveau pour retirer. La case au croisement est plus foncée.',
     '<b>Totaux :</b> la pastille sous chaque date donne le nombre de quarts de la journée ; celle à droite du nom donne le nombre de quarts de l’étudiant(e) ; « Total des quarts » donne le total de la période. Au survol, le détail par type s’affiche (ex. « 4 soir · 4 nuit »).',
     'La barre de défilement horizontale reste toujours accessible au bas du tableau, et l’horaire ne bouge plus seul pendant que vous le consultez.',
@@ -3285,7 +3285,9 @@ const G_ENS = [
 const G_POL = [
   { id: 'g-p1', t: 'Le policier : ouvrir le lien', img: '15_pol_liste2', mob: true, s: [
     'Le responsable reçoit un lien par courriel et le transmet au policier moniteur. Aucun compte ni mot de passe.',
-    'Le policier touche la carte de son stagiaire (photo, quarts prévus, état de la fiche).'] },
+    'Le policier touche la carte de son stagiaire (photo, quarts prévus, état de la fiche).',
+    'Sur ordinateur, chaque carte porte un <b>code QR</b> : le policier le scanne avec son cellulaire pour ouvrir directement la fiche de ce stagiaire.',
+    '<b>Babillard du poste :</b> le bouton <b>« Imprimer les cartes »</b> produit une feuille avec une carte par stagiaire (nom, prochains quarts, code QR). Affichée dans une zone réservée aux policiers, elle permet à chaque moniteur d’ouvrir la bonne fiche en un geste. La feuille rappelle la date d’expiration du lien ; retirez-la à la fin du stage. Les fiches déjà transmises n’y figurent pas.'] },
   { id: 'g-p2', t: 'Identification (obligatoire)', img: '16_pol_id', mob: true, s: [
     'Le policier inscrit son <b>nom complet et son matricule</b> : impossible de continuer sans eux.'] },
   { id: 'g-p3', t: 'Quarts accompagnés', img: '17_pol_quarts', mob: true, s: [
@@ -5191,5 +5193,62 @@ SEC_TI.push(
   const bar = `<div class="tb21"><div class="tb21g"><span class="tb21l">Inscrire</span><div class="tb21r">${imp}${addN}</div></div>${phN || cqN ? `<div class="tb21g"><span class="tb21l">Outils</span><div class="tb21r">${phN}${cqN}</div></div>` : ''}</div>`;
   return h.slice(0, deb) + bar + h.slice(deb + fin + 6);
 } }
+
+// ══════════ Policier : code QR par stagiaire (ouverture directe sur cellulaire) + cartes à imprimer pour le babillard ══════════
+const lienStag21 = ref => SITE + '#p=' + encodeURIComponent(S.lv.tok || '') + '&s=' + encodeURIComponent(ref);
+function ouvrirPick21() {
+  let pk = null; try { pk = sessionStorage.getItem('rv_pick') } catch (e) { } if (!pk) return true;
+  if (S.role !== 'pol' || S.lv.scr !== 'app' || !S.lv.pol) return false;
+  try { sessionStorage.removeItem('rv_pick') } catch (e) { }
+  if (!S.lv.polErr) { const s = S.stu.find(x => x.ref === pk);
+    if (!s) toast('Ce stagiaire n’est plus associé à ce lien');
+    else if (s.etat === 'transmise') toast('La fiche de ' + s.nom + ' est déjà transmise');
+    else if (s.etat === 'en_cours') toast('La fiche de ' + s.nom + ' est en cours de saisie par un collègue');
+    else try { polPick(pk) } catch (e) { } }
+  return true;
+}
+{ const pl21 = polLoad; polLoad = async function () { const r = await pl21.apply(this, arguments); ouvrirPick21(); return r } }
+{ let n = 0; const t = setInterval(() => { if (ouvrirPick21() || ++n > 100) clearInterval(t) }, 200) }
+const aEvaluer21 = () => S.stu.filter(s => s.etat !== 'transmise');
+{ const vpo21d = vPoste; vPoste = function () {
+  let h = vpo21d.apply(this, arguments); if (S.role !== 'pol' || !S.lv.tok) return h;
+  S.stu.forEach(s => { if (s.etat === 'transmise') return;
+    const re = new RegExp(`(<button class="stc[^"]*" data-a="polpick" data-r="${s.ref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}">[\\s\\S]*?)</button>`);
+    h = h.replace(re, (m, a) => `${a}<span class="stqr21" aria-hidden="true">${qrSvg21(lienStag21(s.ref), 68)}<small>Scannez pour ouvrir cette fiche sur votre cellulaire</small></span></button>`) });
+  const n = aEvaluer21().length;
+  const bar = n ? `<div class="pqb21"><div><b>Cartes QR pour le babillard du poste</b><span>Imprimez une carte par stagiaire : chaque policier scanne celle de son stagiaire pour ouvrir directement sa fiche sur son cellulaire.</span></div><button class="btn tb21b" data-a="pqprint21"><span class="tb21i" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></span>Imprimer les cartes (${n})</button></div>` : '';
+  const k = h.indexOf('<div class="grid g3 fade"'); return k > 0 ? h.slice(0, k) + bar + h.slice(k) : h;
+} }
+function cartesPolHTML21() {
+  const D = S.lv.pol || {}, L = aEvaluer21(), exp = D.expire_le ? new Date(D.expire_le).toLocaleDateString('fr-CA', { dateStyle: 'long' }) : '';
+  const lieu = D.poste || (D.service && D.service.nom) || '';
+  const cartes = L.map(s => { const qs = (s.q || []).filter(q => q.c !== 'CGA').slice(0, 4);
+    return `<div class="cp21c"><div class="cp21h">${logoInst(26)}<span>Fiche d’appréciation de stage</span></div><div class="cp21n">${esc(s.nom)}</div>
+     ${qs.length ? `<div class="cp21d">${qs.map(q => `<span>${esc(fdl(q.d))}</span>`).join('')}</div>` : ''}
+     <div class="cp21q">${qrSvg21(lienStag21(s.ref), 150)}</div><p>Scannez avec votre cellulaire pour ouvrir directement la fiche de <b>${esc(s.nom.split(' ')[0])}</b>.</p></div>` }).join('');
+  return `<div class="cp21">
+   <div class="cp21t"><div><b>${esc(lieu)}</b><span>Stagiaires de ${esc(S.params.inst || 'techniques policières')} : fiches d’appréciation à remplir</span></div><div class="cp21w">Affichage réservé à une zone <b>non accessible au public</b>. Ces codes donnent accès aux fiches des stagiaires du poste${exp ? ` jusqu’au <b>${esc(exp)}</b>` : ''}. Retirez la feuille à la fin du stage.</div></div>
+   <div class="cp21g">${cartes}</div></div>`;
+}
+LIVE.pqprint21 = () => { if (!aEvaluer21().length) return toast('Toutes les fiches sont déjà transmises'); imprimer21(cartesPolHTML21()) };
+SEC_SIMPLE.push(['Cartes QR du babillard (policiers)', 'Le policier peut imprimer une carte par stagiaire, avec un code QR qui ouvre directement sa fiche. La feuille indique d’être affichée seulement dans une zone non accessible au public, et précise la date d’expiration du lien. Aucune photo ni résultat n’y figure. Le lien peut être révoqué en un clic par la coordination.']);
+SEC_TI.push(['Cartes QR du poste', 'Le code QR encode le lien du poste (même jeton haché côté serveur, même expiration et même révocation) suivi du paramètre &s=référence. Ce paramètre ouvre la fiche du stagiaire après validation du jeton. Il n’élargit pas l’accès : on voit seulement les stagiaires de ce lien, comme avec le lien d’origine. Le jeton est retiré de l’adresse au chargement (history.replaceState). La référence de sélection est conservée en sessionStorage, puis effacée.']);
+
+// ══════════ Horaire : une période qui exclurait des quarts est refusée, avec une période adaptée proposée ══════════
+LIVE.hrange = () => {
+  const a = $('#hdeb').value, z = $('#hfin').value; if (!a || !z || a > z) return toast('Période invalide : la date de fin doit suivre la date de début');
+  const Q = S.stu.filter(s => s.svc).flatMap(s => (s.q || []).map(q => ({ s, q })));
+  const hors = Q.filter(x => x.q.d < a || x.q.d > z);
+  if (!hors.length) { saveCfg({ hdeb: a, hfin: z }); return render() }
+  const D = Q.map(x => x.q.d).sort(), lo = D[0] < a ? D[0] : a, hi = D[D.length - 1] > z ? D[D.length - 1] : z;
+  const ex = hors.slice().sort((p, q) => p.q.d.localeCompare(q.q.d));
+  ui.modal = `<div class="mod"><header><h2>Cette période exclurait des quarts</h2></header><div class="bd" style="display:grid;gap:10px">
+   <p style="margin:0">Du <b>${fd(a)}</b> au <b>${fd(z)}</b>, <b>${hors.length} quart${hors.length > 1 ? 's' : ''}</b> déjà planifié${hors.length > 1 ? 's' : ''} ne serai${hors.length > 1 ? 'ent' : 't'} plus visible${hors.length > 1 ? 's' : ''} dans le tableau :</p>
+   <ul class="hx21">${ex.slice(0, 8).map(x => `<li><b>${esc(x.s.nom)}</b> · ${esc(fdl(x.q.d))} <span class="hc ${x.q.c}" style="width:20px;height:20px;font-size:10px;display:inline-grid">${x.q.c === 'CGA' ? 'C' : x.q.c}</span></li>`).join('')}${ex.length > 8 ? `<li class="mut">… et ${ex.length - 8} autre${ex.length - 8 > 1 ? 's' : ''}</li>` : ''}</ul>
+   <div class="hx21p">Période adaptée qui couvre tous les quarts : <b>du ${fd(lo)} au ${fd(hi)}</b></div></div>
+   <footer><button class="btn" data-a="close">Garder la période actuelle</button><button class="btn p" data-a="hwiden13" data-a0="${lo}" data-z0="${hi}">Appliquer du ${fd(lo)} au ${fd(hi)}</button></footer></div>`;
+  render();
+};
+{ const hw21 = LIVE.hwiden13; LIVE.hwiden13 = b => { ui.modal = null; hw21(b) } }
 
 }
