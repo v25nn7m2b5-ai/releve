@@ -3142,9 +3142,10 @@ LIVE.wacopie = () => { const t = document.getElementById('waerr')?.textContent |
 // ══════════ Guide d'utilisation illustré (mis à jour à chaque version) ══════════
 const GUIDE_MAJ = '23 décembre 2026';
 const G_COORD = [
-  { id: 'g-debut', t: 'Premiers pas', img: '01_dash', s: [
+  { id: 'g-debut', t: 'Premiers pas', img: '30_dash', s: [
     'Ouvrez Relève et connectez-vous avec votre courriel, votre mot de passe et le code à 6 chiffres de votre application d’authentification (double authentification obligatoire).',
-    'Le <b>Tableau de bord</b> résume la session : fiches reçues, liens en attente, résultat moyen, dossiers incomplets et la carte « À faire maintenant ».',
+    'Le <b>Tableau de bord</b> résume la session : fiches reçues, liens en attente, résultat moyen, dossiers incomplets et la carte « À faire maintenant » (dossiers à compléter, moniteurs à relancer et, en fin de session, la revue des accès).',
+    'En haut à droite, deux boutons côte à côte : <b>« Rapport de fin de session »</b> (synthèse anonymisée en PDF) et <b>« Préparer les envois »</b> (liens sécurisés aux services de police).',
     'Le graphique « en direct » et l’« Analyse de la cohorte » se mettent à jour seuls toutes les 30 secondes : inutile de recharger la page.',
     'La carte <b>« Liens en attente »</b> est cliquable (« Voir › ») : elle affiche les liens envoyés dont la fiche n’est pas encore revenue, et permet de <b>supprimer</b> un lien (il cesse aussitôt de fonctionner).',
     'Astuce : sur cellulaire, ajoutez Relève à l’écran d’accueil (Safari : Partager → « Sur l’écran d’accueil ») pour l’ouvrir comme une application. Le menu principal défile alors avec la page.',
@@ -3169,6 +3170,7 @@ const G_COORD = [
     'Touchez la pastille « N stagiaires » pour voir la liste des stagiaires du service et leurs quarts faits / prévus.',
     '<b>Avis des policiers moniteurs</b> (au bas de l’onglet) : résumé du sondage anonyme rempli après l’envoi des fiches (clarté de la fiche sur 5, temps médian, suggestions).'] },
   { id: 'g-etu', t: 'Liste des étudiant(e)s et import automatique', img: '27_etu', s: [
+    'Sous le titre, les boutons sont regroupés en deux familles : <b>Inscrire</b> (« Importer et placer automatiquement », « Ajouter un(e) étudiant(e) ») et <b>Outils</b> (« Photos », « Autoévaluations (cartes QR) »).',
     'Touchez <b>« Importer et placer automatiquement »</b> (bouton doré) et déposez les horaires reçus : Excel, Word (<b>.docx et ancien .doc</b>), PDF (même numérisé) ou photo. Tout est lu <b>dans votre navigateur</b> (loi 25).',
     'Relève reconnaît les noms, le service, le poste SQ et chaque quart, puis fait des contre-vérifications : année, jour de la semaine, durée, chevauchements, repos, doublons, comparaison avec l’horaire existant.',
     '<b>Fiches du SPVQ :</b> le Service de police de la Ville de Québec est reconnu même si son nom n’apparaît que dans le logo, et chaque fiche donne exactement ses <b>4 quarts</b> (2 jours et 2 nuits).',
@@ -3215,9 +3217,9 @@ const G_COORD = [
     'Touchez « Ouvrir » : onglet <b>Tableau de bord</b> (anneaux, barres, profil des 23 critères), onglet <b>Fiche</b>, onglet <b>Journal des changements</b>.',
     '« Imprimer » produit une mise en page A4 soignée ; « Télécharger le PDF » enregistre le fichier.',
     '<b>« Rouvrir »</b> (après confirmation) permet au policier de corriger sa fiche avec le lien de son poste. Elle reste visible avec la mention « En correction » ; les changements apparaissent ensuite dans le journal.'] },
-  { id: 'g-sec', t: 'Sécurité et journal d’activités', img: '13_sec', s: [
+  { id: 'g-sec', t: 'Sécurité et journal d’activités', img: '31_sec', s: [
     'Le journal indique qui a fait quoi et quand. « Exporter » produit un fichier Excel.',
-    'Touchez <b>« Protections en place »</b> : version simple et version détaillée pour un service informatique (TI).',
+    'En haut à droite : <b>« Dossier loi 25 »</b> (document de conformité à imprimer) et <b>« Protections en place »</b> (version simple et version détaillée pour un service informatique, TI).',
     '« Protections en place » présente aussi, en bref et pour les TI, toutes les mesures qui protègent les photos des étudiant(e)s (accès restreint, anti-copie, floutage, filigrane quasi invisible, résolution réduite, impression).',
     'Les cartes du haut résument les liens actifs, la double authentification (exigée) et les comptes. L’activation de Face ID, la suppression des liens et la suppression ou la restauration des fiches sont inscrites au journal.',
     '<b>« Dossier loi 25 »</b> (coordination) produit un document prêt à remettre à la personne responsable de la protection des renseignements personnels : finalités, inventaire des renseignements avec les nombres réels, hébergement, mesures de sécurité, analyse des risques (EFVP), conservation et registre des incidents. Touchez « Imprimer / PDF ».',
@@ -4875,7 +4877,13 @@ function dossier21() {
 }
 const dossierModal21 = () => `<div class="mod wide"><header><div><h2>Dossier loi 25</h2><p class="mut" style="margin:4px 0 0">EFVP, inventaire des renseignements, conservation et incidents : prêt à remettre au responsable de la protection des renseignements personnels.</p></div><span class="sp"></span><button class="btn ghost sm" data-a="close" aria-label="Fermer">✕</button></header><div class="bd l25w">${dossier21()}</div><footer><button class="btn" data-a="close">Fermer</button><button class="btn p" data-a="loi25p">Imprimer / PDF</button></footer></div>`;
 Object.assign(LIVE, { loi25: () => { ui.modal = dossierModal21(); render() }, loi25p: () => { ui.modal = null; render(); imprimer21(dossier21()) } });
-{ const vse21 = vSec; vSec = function () { const h = vse21.apply(this, arguments); return S.role === 'coord' ? h.replace('<button class="btn p" data-a="secinfo"', '<button class="btn" data-a="loi25">Dossier loi 25</button><button class="btn p" data-a="secinfo"') : h } }
+{ const vse21 = vSec; vSec = function () {
+  const h = vse21.apply(this, arguments); const m = h.match(/<button class="btn p" data-a="secinfo">[\s\S]*?<\/button>/); if (!m) return h;
+  const ico = p => `<span class="tb21i" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${p}</svg></span>`;
+  const loi = S.role === 'coord' ? `<button class="btn tb21b" data-a="loi25" title="EFVP, inventaire des renseignements, conservation et incidents">${ico('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>')}Dossier loi 25</button>` : '';
+  const prot = `<button class="btn tb21b" data-a="secinfo" title="En bref et pour les TI">${ico('<path d="M12 3.2 18.6 6v5.2c0 4.3-2.8 7.9-6.6 9.3-3.8-1.4-6.6-5-6.6-9.3V6z"/><path d="m9 12 2.1 2.1L15.2 10"/>')}Protections en place</button>`;
+  return h.replace(m[0], `<div class="vhact21">${loi}${prot}</div>`);
+} }
 
 // ══════════ (11) Accessibilité (WCAG 2.2) ══════════
 (function () {
