@@ -5429,4 +5429,22 @@ SEC_TI.push(['Reprise de brouillon', 'Identifiant d’appareil aléatoire (UUID)
   setTimeout(verifier, 4000);
 })();
 
+// ══════════ Témoin d'actualisation aussi au rechargement de la page (PC et cellulaire) ══════════
+(() => {
+  try {
+    const nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+    if (nav.type !== 'reload') return; // seulement quand on actualise la page, pas à la première ouverture
+    const e = Object.assign(document.createElement('div'), { className: 'ptr21 tourne', innerHTML: '<span class="pc21" aria-hidden="true"><i class="cB"></i><i class="cR"></i><i class="cA"></i><b class="hB" style="left:38%;top:5%"></b><b class="hR" style="left:62%;top:5%"></b><b class="hB s" style="left:39%;top:49%"></b><b class="hR s" style="left:62%;top:49%"></b></span>' });
+    e.setAttribute('role', 'status'); e.setAttribute('aria-label', 'Actualisation');
+    const SEQ = ['b', '', 'b', '', 'b', '', 'r', '', 'r', '', 'r', '']; let i = 0;
+    const go = () => {
+      document.body.appendChild(e);
+      requestAnimationFrame(() => { e.style.opacity = '1'; e.style.transform = 'translate(-50%, 16px)' });
+      const t = setInterval(() => { e.dataset.ph = SEQ[i++ % SEQ.length] }, 85);
+      setTimeout(() => { e.style.opacity = '0'; e.style.transform = 'translate(-50%, -52px)'; setTimeout(() => { clearInterval(t); e.remove() }, 300) }, 1800);
+    };
+    document.body ? go() : addEventListener('DOMContentLoaded', go);
+  } catch (x) { }
+})();
+
 }
