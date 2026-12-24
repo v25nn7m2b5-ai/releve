@@ -5320,4 +5320,13 @@ Object.assign(LIVE, {
   addEventListener('touchend', fin, { passive: true }); addEventListener('touchcancel', fin, { passive: true });
 })();
 
+// ══════════ Envois : « Outlook Web » et « Gmail » en vrais liens (fiables sur iPhone, application installée et bloqueurs de fenêtres) ══════════
+{ const urlWeb21 = (k, w) => { const m = envMsg(k); if (!m) return ''; const e = encodeURIComponent;
+    return w === 'g' ? `https://mail.google.com/mail/?view=cm&fs=1&to=${e(m.to)}&su=${e(m.su)}&body=${e(m.body)}` : `https://outlook.office.com/mail/deeplink/compose?to=${e(m.to)}&subject=${e(m.su)}&body=${e(m.body)}` };
+  const lienWeb21 = h => h.replace(/<button class="btn sm" data-a="envweb" data-k="([^"]*)" data-w="([og])"([^>]*)>([^<]*)<\/button>/g, (x, k, w, att, lab) => { const u = urlWeb21(k, w); return u ? `<a class="btn sm envw21" href="${esc(u)}" target="_blank" rel="noopener noreferrer" data-k="${k}"${att}>${lab}</a>` : x });
+  const em21 = envoisModal; envoisModal = function () { return lienWeb21(em21.apply(this, arguments)) };
+  const ec21 = LIVE.envchoix; LIVE.envchoix = function () { const r = ec21.apply(this, arguments); if (ui.modal) { ui.modal = lienWeb21(ui.modal); render() } return r };
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a.envw21'); if (!a) return; try { envMarquer(a.dataset.k) } catch (x) { } setTimeout(() => toast('Message ouvert dans un nouvel onglet : vérifiez-le puis touchez « Envoyer »'), 50) }, true);
+}
+
 }
