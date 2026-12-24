@@ -5450,7 +5450,7 @@ SEC_TI.push(['Reprise de brouillon', 'Identifiant d’appareil aléatoire (UUID)
 (() => {
   try {
     const nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
-    if (nav.type !== 'reload') return; // seulement quand on actualise la page, pas à la première ouverture
+    // à l'ouverture du site et à chaque actualisation
     const e = Object.assign(document.createElement('div'), { className: 'ptr21 tourne', innerHTML: '<span class="pc21" aria-hidden="true"><i class="cB"></i><i class="cR"></i><i class="cA"></i><b class="hB" style="left:38%;top:5%"></b><b class="hR" style="left:62%;top:5%"></b><b class="hB s" style="left:39%;top:49%"></b><b class="hR s" style="left:62%;top:49%"></b></span>' });
     e.setAttribute('role', 'status'); e.setAttribute('aria-label', 'Actualisation');
     const SEQ = ['b', '', 'b', '', 'b', '', 'r', '', 'r', '', 'r', '']; let i = 0;
@@ -5474,6 +5474,6 @@ SEC_TI.push(['Purge des photos et plafond de conservation', 'Tâche quotidienne 
   if (!(S.lv && S.lv.scr === 'loading')) return h;
   return h.replace('<div class="auth">', '<div class="auth ld21">').replace(/<div class="frm"><div style="display:grid;gap:12px;justify-items:center"><span class="spin"><\/span><p class="mut">Chargement sécurisé…<\/p><\/div><\/div>/, '');
 } }
-try { const h = document.querySelector('header.top'); if (h && !h.querySelector('.topld21')) h.insertAdjacentHTML('beforeend', '<span class="topld21" role="status"><span class="tl21s"></span><span class="tl21t">Chargement sécurisé…</span></span>') } catch (e) { }
+try { const h = document.querySelector('header.top'); if (h && !h.querySelector('.topld21')) h.insertAdjacentHTML('beforeend', '<span class="topld21" role="status"><span class="tl21t">Chargement sécurisé…</span></span>') } catch (e) { }
 
 }
