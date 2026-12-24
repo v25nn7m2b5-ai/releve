@@ -5305,7 +5305,7 @@ Object.assign(LIVE, {
   let y0 = null, x0 = 0, dy = 0, actif = false, occupe = false, el = null;
   const ind = () => el || (el = Object.assign(document.createElement('div'), { className: 'ptr21', innerHTML: '<span class="pc21" aria-hidden="true"><i class="cB"></i><i class="cR"></i><i class="cA"></i></span>' }), document.body.appendChild(el), el);
   const possible = t => S.lv && S.lv.scr === 'app' && !ui.modal && !(S.role === 'pol' && S.polCur) && (window.scrollY || document.documentElement.scrollTop) <= 0 && !t.closest('.mod,#ovl,input,textarea,select,[contenteditable],.hscroll');
-  const poser = (d, cl) => { const e = ind(); e.className = 'ptr21' + (cl ? ' ' + cl : ''); e.style.transform = `translate(-50%, ${Math.min(d, MAX) - 70}px)`; e.style.opacity = Math.min(1, d / SEUIL) };
+  const poser = (d, cl) => { const e = ind(); e.className = 'ptr21' + (cl ? ' ' + cl : ''); e.style.transform = `translate(-50%, ${Math.min(d, MAX) - 60}px)`; e.style.opacity = Math.min(1, d / SEUIL) };
   addEventListener('touchstart', e => { if (occupe || e.touches.length !== 1 || !possible(e.target)) { y0 = null; return } y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; actif = false }, { passive: true });
   addEventListener('touchmove', e => {
     if (y0 === null || occupe) return; const t = e.touches[0], d = t.clientY - y0, dx = Math.abs(t.clientX - x0);
@@ -5318,7 +5318,7 @@ Object.assign(LIVE, {
     occupe = true; const t0 = Date.now(); poser(SEUIL, 'tourne'); ind().style.transform = 'translate(-50%, 16px)';
     try { if (S.role === 'pol') await polLoad(true); else if (typeof reload === 'function') { await reload(); render() } toast('Page actualisée') }
     catch (err) { toast('Actualisation impossible : vérifiez votre connexion') }
-    finally { const reste = 1950 - (Date.now() - t0); if (reste > 0) await new Promise(z => setTimeout(z, reste)); occupe = false; poser(0) }
+    finally { const reste = 1000 - (Date.now() - t0); if (reste > 0) await new Promise(z => setTimeout(z, reste)); occupe = false; poser(0) }
   };
   addEventListener('touchend', fin, { passive: true }); addEventListener('touchcancel', fin, { passive: true });
 })();
@@ -5408,5 +5408,22 @@ SEC_TI.push(['Reprise de brouillon', 'Identifiant d’appareil aléatoire (UUID)
     return '<td class="fact21c"><div class="fact21">' + inner.replace('>Télécharger cette fiche<', '><span class="fl21">Télécharger<span class="fs21"> cette fiche</span></span><').replace('>Supprimer cette fiche<', '><span class="fl21">Supprimer<span class="fs21"> cette fiche</span></span><') + '</div></td>';
   });
 } }
+
+// ══════════ Mise à jour automatique : au retour dans l'application, recharge si une nouvelle version est en ligne ══════════
+(() => {
+  const vActuelle = (document.querySelector('script[src*="app.js?v="]') || {}).src?.split('v=')[1] || '';
+  let enCours = false;
+  const verifier = async () => {
+    if (enCours || !vActuelle || document.hidden) return; enCours = true;
+    try {
+      const t = await fetch('index.html?maj=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '');
+      const v = (t.match(/app\.js\?v=([a-z0-9]+)/) || [])[1];
+      const occupe = ui.modal || (S.role === 'pol' && S.polCur) || (S.lv && S.lv.dirty);
+      if (v && v !== vActuelle && !occupe) location.reload();
+    } catch (e) { } finally { enCours = false }
+  };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(verifier, 400) });
+  setTimeout(verifier, 4000);
+})();
 
 }
