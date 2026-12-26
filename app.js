@@ -3253,8 +3253,8 @@ const G_COORD = [
     '<b>« Rouvrir »</b> (après confirmation) permet au policier de corriger sa fiche avec le lien de son poste. Elle reste visible avec la mention « En correction » ; les changements apparaissent ensuite dans le journal.'] },
   { id: 'g-sec', t: 'Sécurité et journal d’activités', img: '31_sec', s: [
     'Le journal indique qui a fait quoi et quand. « Exporter » produit un fichier Excel.',
-    'En haut à droite : <b>« Dossier loi 25 »</b> (document de conformité à imprimer) et <b>« Protections en place »</b> (version simple et version détaillée pour un service informatique, TI).',
-    '« Protections en place » présente aussi, en bref et pour les TI, toutes les mesures qui protègent les photos des étudiant(e)s (accès restreint, anti-copie, floutage, filigrane quasi invisible, résolution réduite, impression).',
+    'En haut à droite : <b>« Dossier loi 25 »</b> (document de conformité à imprimer) et <b>« Protections »</b> (version simple et version détaillée pour un service informatique, TI).',
+    '« Protections » présente aussi, en bref et pour les TI, toutes les mesures qui protègent les photos des étudiant(e)s (accès restreint, anti-copie, floutage, filigrane quasi invisible, résolution réduite, impression).',
     'Les cartes du haut résument les liens actifs, la double authentification (exigée) et les comptes. L’activation de Face ID, la suppression des liens et la suppression ou la restauration des fiches sont inscrites au journal.',
     '<b>« Dossier loi 25 »</b> (coordination) produit un document prêt à remettre à la personne responsable de la protection des renseignements personnels : finalités, inventaire des renseignements avec les nombres réels, hébergement, mesures de sécurité, analyse des risques (EFVP), conservation et registre des incidents. Touchez « Imprimer / PDF ».',
     'Le journal inscrit aussi chaque <b>consultation de photo agrandie</b> (par le personnel ou un policier) et chaque <b>connexion depuis un nouvel appareil</b> ; un message vous en avise à l’écran.'] },
@@ -4918,7 +4918,7 @@ Object.assign(LIVE, { loi25: () => { ui.modal = dossierModal21(); render() }, lo
   const h = vse21.apply(this, arguments); const m = h.match(/<button class="btn p" data-a="secinfo">[\s\S]*?<\/button>/); if (!m) return h;
   const ico = p => `<span class="tb21i" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${p}</svg></span>`;
   const loi = S.role === 'coord' ? `<button class="btn tb21b" data-a="loi25" title="EFVP, inventaire des renseignements, conservation et incidents">${ico('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>')}Dossier loi 25</button>` : '';
-  const prot = `<button class="btn tb21b" data-a="secinfo" title="En bref et pour les TI">${ico('<path d="M12 3.2 18.6 6v5.2c0 4.3-2.8 7.9-6.6 9.3-3.8-1.4-6.6-5-6.6-9.3V6z"/><path d="m9 12 2.1 2.1L15.2 10"/>')}Protections en place</button>`;
+  const prot = `<button class="btn tb21b" data-a="secinfo" title="En bref et pour les TI">${ico('<path d="M12 3.2 18.6 6v5.2c0 4.3-2.8 7.9-6.6 9.3-3.8-1.4-6.6-5-6.6-9.3V6z"/><path d="m9 12 2.1 2.1L15.2 10"/>')}Protections</button>`;
   return h.replace(m[0], `<div class="vhact21">${loi}${prot}</div>`);
 } }
 
