@@ -5532,4 +5532,28 @@ document.addEventListener('click', e => {
   setInterval(retablir, 1000);
 })();
 
+// ══════════ Mobile : taquet de défilement à droite (Horaire) ══════════
+(() => {
+  if (!('ontouchstart' in window)) return;
+  const t = Object.assign(document.createElement('div'), { className: 'tq21', innerHTML: '<span></span>' }); t.setAttribute('aria-hidden', 'true');
+  let actif = false, y0 = 0, s0 = 0, cache = 0;
+  const maj = () => {
+    const vis = S && S.view === 'hor' && !ui.modal && matchMedia('(max-width: 820px)').matches;
+    const H = document.documentElement.scrollHeight, V = innerHeight;
+    if (!vis || H <= V * 1.3) { t.classList.remove('on'); return }
+    if (!t.isConnected) document.body.appendChild(t);
+    const h = 56, top = 70 + (V - 70 - h - 20) * (scrollY / (H - V));
+    t.style.transform = `translateY(${Math.max(70, top)}px)`; t.classList.add('on');
+    if (!actif) { t.classList.add('vu'); clearTimeout(cache); cache = setTimeout(() => t.classList.remove('vu'), 1600) }
+  };
+  addEventListener('scroll', maj, { passive: true }); addEventListener('resize', maj);
+  new MutationObserver(() => requestAnimationFrame(maj)).observe(document.body, { childList: true, subtree: false });
+  setInterval(maj, 1500);
+  t.addEventListener('touchstart', e => { actif = true; y0 = e.touches[0].clientY; s0 = scrollY; t.classList.add('vu', 'pris') }, { passive: true });
+  t.addEventListener('touchmove', e => { if (!actif) return; e.preventDefault(); const H = document.documentElement.scrollHeight, V = innerHeight;
+    const ratio = (H - V) / (V - 70 - 56 - 20); scrollTo(0, s0 + (e.touches[0].clientY - y0) * ratio) }, { passive: false });
+  const fin = () => { actif = false; t.classList.remove('pris'); maj() };
+  t.addEventListener('touchend', fin); t.addEventListener('touchcancel', fin);
+})();
+
 }

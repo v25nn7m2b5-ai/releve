@@ -1071,7 +1071,35 @@ body:has(.auth.ld21) .topcopy{margin-left:18px}
 .phclose21{position:absolute;top:16px;right:18px;width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;background:rgb(255 255 255/.94);color:#0b1f18;cursor:pointer;box-shadow:0 6px 18px rgb(0 0 0/.35);z-index:2;filter:none!important}
 .phclose21:hover{background:#fff;transform:scale(1.06)}
 .phclose21:focus-visible{outline:3px solid var(--au);outline-offset:2px}
+
+/* ── Retouches mobiles et dégradés (déc. 26) ── */
+.tq21{position:fixed;top:0;right:2px;z-index:9000;width:26px;height:56px;display:none;align-items:center;justify-content:center;touch-action:none;opacity:.35;transition:opacity .25s}
+.tq21.on{display:flex}.tq21.vu,.tq21.pris{opacity:1}
+.tq21 span{width:8px;height:48px;border-radius:99px;background:linear-gradient(180deg,#f6d55c,#e1a93a);box-shadow:0 2px 8px rgb(0 0 0/.45),0 0 0 2px rgb(0 0 0/.25)}
+.tq21.pris span{width:10px}
+/* Horaire : pastilles qui passaient par-dessus les dates et les noms (iOS) */
+.hg thead th,.hg td.n,.hg th:first-child{transform:translateZ(0)}
+.hg thead th{z-index:5!important}.hg th:first-child{z-index:6!important}.hg td.n{z-index:4!important}
+@media(hover:none){.hc{transition:none!important}[data-a="hcell"]:hover .hc{transform:none!important}}
+.hg .hnbw{width:auto!important;min-width:30px}
+.hg .hnb{text-align:center;font-variant-numeric:tabular-nums}
+.hg0t .hnb.t{display:inline-flex!important;align-items:center;justify-content:center;min-width:32px;padding:1px 8px}
+/* Pastilles et encadrés verts : même dégradé que les boutons principaux */
+.pill.ok,.pill.link,.af21b,.inc21d summary~*,.dembar .btn,.acc21c{background:linear-gradient(135deg,#1c7556,#0f3d2e 75%)!important;color:#eafff5!important;border-color:transparent!important;box-shadow:0 6px 14px -8px rgb(15 61 46/.8),inset 0 1px 0 rgb(255 255 255/.14)}
+.acc21c::after{border-color:#eafff5!important}
+.af21b:hover,.pill.link:hover{filter:brightness(1.1)}
+@media(max-width:700px){
+ .ics21r{width:100%}.ics21r .btn{width:100%;justify-content:center;min-height:46px;background:linear-gradient(135deg,#145a43,#0f3d2e 70%)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 8px 18px -10px rgb(15 61 46/.8),inset 0 1px 0 rgb(255 255 255/.12)}
+ .vh>.btn{width:100%;justify-content:center;margin-top:4px}
+ [data-a=gprint]{width:100%;justify-content:center;min-height:46px;background:linear-gradient(135deg,#f6d55c,#e1a93a)!important;border-color:#d9a43a!important;color:#1b1300!important;box-shadow:0 8px 18px -10px rgb(201 162 39/.9),inset 0 1px 0 rgb(255 255 255/.45)}
+ /* Étudiant(e)s : chaque étudiant sur une carte bleue */
+ .etab tbody tr{background:radial-gradient(120% 140% at 0% 0%,#163f5c 0%,#0b2236 55%,#081a2a 100%)!important;border:0!important;border-radius:18px!important;padding:14px!important;margin:0 0 12px!important;box-shadow:0 14px 30px -16px rgb(8 26 42/.8)!important;color:#eef4fb}
+ .etab tbody tr td{border:0!important;background:transparent!important}
+ .etab tbody tr .ewho b{color:#fff}.etab tbody tr .eref,.etab tbody tr .mut,.etab tbody tr label,.etab tbody tr small{color:rgb(220 232 245/.75)!important}
+ .etab tbody tr select.in,.etab tbody tr .in{background:rgb(255 255 255/.08)!important;border-color:rgb(255 255 255/.16)!important;color:#fff!important}
+ .etab tbody tr [data-a=delstu],.etab tbody tr .lnk{color:#ffb4ab!important}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
-<script src="app.js?v=07b589d0d4"></script>
+<script src="app.js?v=91ee021ef9"></script>
 </body></html>
