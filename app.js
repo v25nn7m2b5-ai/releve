@@ -5556,4 +5556,49 @@ document.addEventListener('click', e => {
   t.addEventListener('touchend', fin); t.addEventListener('touchcancel', fin);
 })();
 
+// ══════════ Mobile (iPhone) : en-tête des dates et colonne des noms figés par calques ══════════
+// Safari iOS peut peindre les pastilles par-dessus les cellules « collantes » pendant le défilement.
+// On pose donc, hors de la zone qui défile, des copies visuelles (non cliquables) de l'en-tête et de la colonne des noms.
+(() => {
+  if (!('ontouchstart' in window)) return;
+  let planifie = 0;
+  const nettoyer = c => c.querySelectorAll(':scope > .hfz21').forEach(x => x.remove());
+  const construire = () => {
+    planifie = 0;
+    document.querySelectorAll('.hscroll > table.hg').forEach(t => {
+      const s = t.parentNode, card = s.parentNode; if (!card) return;
+      nettoyer(card);
+      const th0 = t.querySelector('thead tr').children[0]; if (!th0) return;
+      if (getComputedStyle(card).position === 'static') card.style.position = 'relative';
+      const hH = t.tHead.getBoundingClientRect().height, w0 = th0.getBoundingClientRect().width;
+      const top = s.offsetTop, left = s.offsetLeft, W = s.clientWidth, H = s.clientHeight;
+      const mk = (cls, css) => { const d = document.createElement('div'); d.className = 'hfz21 ' + cls; d.setAttribute('aria-hidden', 'true'); Object.assign(d.style, { top: top + 'px', left: left + 'px' }, css); card.appendChild(d); return d };
+      // En-tête (dates)
+      const ths = [...t.tHead.rows[0].children].map(c => c.getBoundingClientRect().width);
+      const ch = t.cloneNode(false); ch.appendChild(t.tHead.cloneNode(true));
+      Object.assign(ch.style, { width: t.offsetWidth + 'px', tableLayout: 'fixed', margin: 0 });
+      [...ch.tHead.rows[0].children].forEach((c, i) => { c.style.width = c.style.minWidth = c.style.maxWidth = ths[i] + 'px'; c.style.height = hH + 'px' });
+      const oh = mk('hfh21', { width: W + 'px', height: hH + 'px' }); oh.appendChild(ch);
+      // Colonne des noms
+      const cl = t.cloneNode(true); cl.querySelectorAll('tr').forEach(tr => { while (tr.children.length > 1) tr.lastElementChild.remove() });
+      const hs = [...t.rows].map(r => r.getBoundingClientRect().height);
+      Object.assign(cl.style, { width: w0 + 'px', tableLayout: 'fixed', margin: 0 });
+      [...cl.rows].forEach((r, i) => { r.style.height = hs[i] + 'px'; const c = r.children[0]; if (c) c.style.width = c.style.minWidth = c.style.maxWidth = w0 + 'px' });
+      const ol = mk('hfl21', { width: w0 + 'px', height: H + 'px' }); ol.appendChild(cl);
+      // Coin (« Total des quarts »)
+      const cc = t.cloneNode(false); const th = t.tHead.cloneNode(true); while (th.rows[0].children.length > 1) th.rows[0].lastElementChild.remove(); cc.appendChild(th);
+      Object.assign(cc.style, { width: w0 + 'px', tableLayout: 'fixed', margin: 0 }); th.rows[0].children[0].style.height = hH + 'px';
+      const oc = mk('hfc21', { width: w0 + 'px', height: hH + 'px' }); oc.appendChild(cc);
+      const sync = () => { ch.style.transform = `translate3d(${-s.scrollLeft}px,0,0)`; cl.style.transform = `translate3d(0,${-s.scrollTop}px,0)` };
+      sync();
+      if (!s.__hfz21) { s.__hfz21 = 1; s.addEventListener('scroll', () => { const c = s.parentNode && s.parentNode.querySelector('.hfh21 table'), l = s.parentNode && s.parentNode.querySelector('.hfl21 table'); if (c) c.style.transform = `translate3d(${-s.scrollLeft}px,0,0)`; if (l) l.style.transform = `translate3d(0,${-s.scrollTop}px,0)` }, { passive: true }) }
+      if (!t.__hfz21) { t.__hfz21 = 1; new MutationObserver(() => planifier()).observe(t, { attributes: true, attributeFilter: ['class'], subtree: true }) }
+    });
+  };
+  const planifier = () => { if (!planifie) planifie = requestAnimationFrame(() => setTimeout(construire, 0)) };
+  new MutationObserver(ms => { if (ms.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && (n.matches?.('table.hg,.hscroll') || n.querySelector?.('table.hg'))))) planifier() }).observe(document.body, { childList: true, subtree: true });
+  addEventListener('resize', planifier); addEventListener('orientationchange', planifier);
+  planifier();
+})();
+
 }
