@@ -1,6 +1,6 @@
 // Relève · service worker : coque de l'application disponible hors ligne (aucune donnée personnelle en cache)
-const V = 'releve-81cf9cee15';
-const COQUE = ['./', './index.html', './app.js?v=81cf9cee15', './fond.jpg?v=6', './icone-192.png', './manifest.webmanifest'];
+const V = 'releve-2c4d07cbc6';
+const COQUE = ['./', './index.html', './app.js?v=2c4d07cbc6', './fond.jpg?v=6', './icone-192.png', './manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(COQUE).catch(() => { })).then(() => self.skipWaiting())) });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())) });
 self.addEventListener('fetch', e => {
