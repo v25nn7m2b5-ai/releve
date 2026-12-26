@@ -1093,13 +1093,19 @@ body:has(.auth.ld21) .topcopy{margin-left:18px}
  .vh>.btn{width:100%;justify-content:center;margin-top:4px}
  [data-a=gprint]{width:100%;justify-content:center;min-height:46px;background:linear-gradient(135deg,#f6d55c,#e1a93a)!important;border-color:#d9a43a!important;color:#1b1300!important;box-shadow:0 8px 18px -10px rgb(201 162 39/.9),inset 0 1px 0 rgb(255 255 255/.45)}
  /* Étudiant(e)s : chaque étudiant sur une carte bleue */
- .etab tbody tr{background:radial-gradient(120% 140% at 0% 0%,#163f5c 0%,#0b2236 55%,#081a2a 100%)!important;border:0!important;border-radius:18px!important;padding:14px!important;margin:0 0 12px!important;box-shadow:0 14px 30px -16px rgb(8 26 42/.8)!important;color:#eef4fb}
+ .etab tbody tr{background:linear-gradient(135deg,#145a43,#0f3d2e 70%)!important;border:0!important;border-radius:18px!important;padding:14px!important;margin:0 0 12px!important;box-shadow:0 14px 30px -16px rgb(15 61 46/.85)!important;color:#eefaf4}
  .etab tbody tr td{border:0!important;background:transparent!important}
- .etab tbody tr .ewho b{color:#fff}.etab tbody tr .eref,.etab tbody tr .mut,.etab tbody tr label,.etab tbody tr small{color:rgb(220 232 245/.75)!important}
+ .etab tbody tr .ewho b{color:#fff}.etab tbody tr .eref,.etab tbody tr .mut,.etab tbody tr label,.etab tbody tr small{color:rgb(220 245 233/.78)!important}
  .etab tbody tr select.in,.etab tbody tr .in{background:rgb(255 255 255/.08)!important;border-color:rgb(255 255 255/.16)!important;color:#fff!important}
  .etab tbody tr [data-a=delstu],.etab tbody tr .lnk{color:#ffb4ab!important}
 }
+
+/* Encadrés verts (boutons secondaires) : vert dégradé partout */
+.btn:not(.p):not(.au):not(.ghost):not(.danger):not(.danger-o):not([disabled]):not(.tog){background:linear-gradient(135deg,#145a43,#0f3d2e 70%)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 8px 18px -12px rgb(15 61 46/.8),inset 0 1px 0 rgb(255 255 255/.12)}
+.btn:not(.p):not(.au):not(.ghost):not(.danger):not(.danger-o):not(.tog) svg{color:#fff}
+.btn:not(.p):not(.au):not(.ghost):not(.danger):not(.danger-o):not(.tog):hover{filter:brightness(1.12)}
+.btn.tb21b .tb21i{background:rgb(255 255 255/.14)!important;color:#fff!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
-<script src="app.js?v=91ee021ef9"></script>
+<script src="app.js?v=969592c24d"></script>
 </body></html>
