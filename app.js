@@ -3684,7 +3684,7 @@ document.addEventListener('click', e => {
 function zoomPhoto(img) {
   const v = document.createElement('div'); v.className = 'phzoom'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', img.alt || 'Photo');
   const nom = (img.alt || '').replace(/^Photo de /, '') || (img.closest('tr,.row,.card,.srow,.srow2,.who')?.querySelector('b,h2')?.textContent || '');
-  v.innerHTML = `<figure><img src="${img.src}" alt="${esc(img.alt || nom)}"><figcaption>${esc(nom)}</figcaption></figure><button class="phx" aria-label="Fermer">✕</button>`;
+  v.innerHTML = `<figure><img src="${img.src}" alt="${esc(img.alt || nom)}"><figcaption>${esc(nom)}</figcaption></figure><button class="phclose21" aria-label="Fermer la photo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>`;
   const fermer = () => { v.classList.remove('on'); setTimeout(() => v.remove(), 180); document.removeEventListener('keydown', esc1, true) };
   const esc1 = e => { if (e.key === 'Escape') { e.stopPropagation(); fermer() } };
   v.addEventListener('click', fermer); document.addEventListener('keydown', esc1, true);
@@ -5521,5 +5521,15 @@ document.addEventListener('click', e => {
   const s = h.closest('.gsec'); s.classList.toggle('gouv21'); h.setAttribute('aria-expanded', s.classList.contains('gouv21') ? 'true' : 'false');
   if (s.classList.contains('gouv21')) setTimeout(() => s.scrollIntoView({ block: 'start', behavior: 'smooth' }), 30);
 });
+
+// ══════════ Flou anti-capture : les photos reviennent dès que la fenêtre est de nouveau active ══════════
+(() => {
+  let derniereTouche = 0;
+  document.addEventListener('keydown', e => { const k = (e.key || '').toLowerCase(); if (k === 'printscreen' || ((e.ctrlKey || e.metaKey) && e.shiftKey)) derniereTouche = Date.now() }, true);
+  const retablir = () => { if (!document.hidden && document.hasFocus() && Date.now() - derniereTouche > 2500) document.documentElement.classList.remove('phmask') };
+  ['pointermove', 'pointerdown', 'wheel', 'touchstart', 'focusin'].forEach(ev => document.addEventListener(ev, retablir, { passive: true, capture: true }));
+  document.addEventListener('keydown', e => { const k = (e.key || '').toLowerCase(); if (k !== 'printscreen' && !(e.ctrlKey || e.metaKey || e.shiftKey)) retablir() }, true);
+  setInterval(retablir, 1000);
+})();
 
 }
