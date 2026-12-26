@@ -1011,7 +1011,10 @@ function envoisModal(keys) {
 vEnv = function () {
   const D = destList(), inc = S.stu.filter(s => s.svc && manque(s).length);
   return `<div class="vh fade"><div><h1>Envois aux services de police</h1><p>Chaque poste de la SQ, et chaque autre service, reçoit un seul lien sécurisé. Le policier y touche la carte de son stagiaire. Le lien ne montre que les stagiaires complets de ce poste et expire ${S.params.expire} jours après sa création.</p></div><button class="btn au" data-a="prep">Préparer les envois</button></div>
- ${inc.length ? `<div class="card fade" style="margin-bottom:16px;border-color:color-mix(in srgb,var(--warn) 45%,var(--line))"><b style="color:var(--warn)">${inc.length} dossier(s) incomplet(s), exclus des liens</b><div class="mut" style="font-size:13.5px;margin-top:6px">${inc.map(s => esc(s.nom) + ' (' + manque(s).join(', ') + ')').join(' · ')}</div></div>` : ''}
+ ${inc.length ? `<div class="card fade" style="margin-bottom:16px;border-color:color-mix(in srgb,var(--warn) 45%,var(--line))"><b style="color:var(--warn)">${inc.length} dossier(s) incomplet(s), exclus des liens</b>${(() => { const G = {}; inc.forEach(s => manque(s).forEach(m => (G[m] = G[m] || []).push(s.nom)));
+   return Object.entries(G).map(([m, L]) => { L.sort((a, b) => a.localeCompare(b, 'fr')); const li = x => `<li>${esc(x)}</li>`;
+     return `<div class="inc21g"><div class="inc21h">${esc(m.charAt(0).toUpperCase() + m.slice(1))} manquant <span class="inc21n">${L.length}</span></div><ul class="inc21l">${L.slice(0, 8).map(li).join('')}</ul>${L.length > 8 ? `<details class="inc21d"><summary>Voir les ${L.length - 8} autres</summary><ul class="inc21l">${L.slice(8).map(li).join('')}</ul></details>` : ''}</div>` }).join('') })()}
+   <button class="btn sm" data-a="nav" data-v="etu" style="margin-top:12px">Compléter dans Étudiant(e)s</button></div>` : ''}
  <div class="card fade"><div class="row"><h3>Destinataires</h3><span class="sp"></span><span class="mut" style="font-size:13px">un lien par poste SQ · un lien par service</span></div><div style="display:grid;margin-top:8px">${D.map(x => { const t = x.n.filter(z => S.fiches[z.ref]).length, u = S.lv.tok[x.key]; return `<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap">${logoSvc(x.v.id, 32)}<div style="flex:1;min-width:0"><b>${esc(x.poste ? x.poste : x.v.court)}</b><div class="mut" style="font-size:12.5px">${esc(x.mail || 'courriel à compléter')} · ${x.n.map(z => esc(z.nom)).join(', ')}</div>${x.lien ? `<div class="mut" style="font-size:12px">Lien créé le ${fd(x.lien.cree_le.slice(0, 10))} · expire le ${fd(x.lien.expire_le.slice(0, 10))}</div>` : ''}</div><span class="pill ${t === x.n.length ? 'ok' : t ? 'au' : ''}">${t} / ${x.n.length} transmise${x.n.length > 1 ? 's' : ''}</span>
   ${x.lien ? (u ? `<button class="btn sm" data-a="copylien" data-k="${x.key}">Copier</button><button class="btn p sm" data-a="maillien" data-k="${x.key}">Courriel</button>` : `<button class="btn sm" data-a="mklien" data-k="${x.key}" title="Remplace l’ancien lien">Recréer</button>`) + `<button class="btn ghost sm" data-a="revlien" data-i="${x.lien.id}" data-k="${x.key}">Révoquer</button>` : `<button class="btn p sm" data-a="mklien" data-k="${x.key}">Créer le lien</button>`}</div>` }).join('') || '<p class="empty">Aucun dossier complet pour l’instant : assignez un(e) superviseur(e), un service et, pour la SQ, un poste.</p>'}</div>
  <p class="mut" style="font-size:12.5px;margin:12px 0 0">Pour votre sécurité, un lien n’est visible qu’au moment de sa création. Pour le renvoyer plus tard, touchez « Recréer » : l’ancien cesse de fonctionner et le nouveau garde les brouillons déjà commencés.</p></div>`
@@ -3168,6 +3171,7 @@ LIVE.wacopie = () => { const t = document.getElementById('waerr')?.textContent |
 const GUIDE_MAJ = '23 décembre 2026';
 const G_COORD = [
   { id: 'g-debut', t: 'Premiers pas', img: '30_dash', s: [
+    '<b>Sur cellulaire, affichage allégé :</b> les longues sections se replient pour éviter de défiler sans fin. Touchez le titre d’une section (ou la flèche) pour l’ouvrir ou la refermer : analyse de la cohorte dans le Tableau de bord, liste des postes dans Services, barème et critères dans Paramètres, et chaque section de ce guide. Les indicateurs du Tableau de bord s’affichent deux par deux.',
     '<b>Sur cellulaire :</b> tirez la page vers le bas depuis le haut de l’écran pour l’<b>actualiser</b>, comme dans les autres applications. Sur la page du policier, l’actualisation n’est offerte que dans la liste des stagiaires, pas pendant qu’il remplit une fiche.',
     'Ouvrez Relève et connectez-vous avec votre courriel, votre mot de passe et le code à 6 chiffres de votre application d’authentification (double authentification obligatoire).',
     'Le <b>Tableau de bord</b> résume la session : fiches reçues, liens en attente, résultat moyen, dossiers incomplets et la carte « À faire maintenant » (dossiers à compléter, moniteurs à relancer et, en fin de session, la revue des accès).',
@@ -3229,6 +3233,8 @@ const G_COORD = [
     'Les <b>raccourcis</b> (7 h, 15 h, 19 h, 23 h 15…) remplissent l’heure d’un seul geste. Touchez « OK » pour confirmer.'] },
   { id: 'g-env', t: 'Envois aux services', img: '10_env', s: [
     'Touchez <b>« Préparer les envois »</b> : un seul lien sécurisé par poste SQ et par service, avec seulement les dossiers complets.',
+    'Les <b>dossiers incomplets</b> sont regroupés par information manquante (ex. « Superviseur manquant »), avec le nombre et la liste des noms en points de forme ; au-delà de 8 noms, touchez « Voir les autres ». Le bouton « Compléter dans Étudiant(e)s » vous y mène directement.',
+    'Les liens sont toujours envoyés au <b>responsable des stages</b> inscrit dans « Services de police », y compris le lien de chaque poste de la SQ.',
     '<b>Ouvrez Outlook d’abord.</b> Puis choisissez : « Courriel (Outlook) », « Outlook Web » (compte du cégep), « Gmail » ou « Copier le message ». Le message est déjà rédigé : vérifiez-le et touchez « Envoyer ».',
     'Pour des raisons de sécurité, un lien n’est affiché qu’à sa création. Pour le renvoyer, touchez « Recréer » : l’ancien cesse de fonctionner et les brouillons sont conservés.',
     '« Révoquer » (ici) ou « Supprimer » (carte « Liens en attente » du tableau de bord) désactive un lien immédiatement. Si votre session a expiré, Relève vous demande simplement de vous reconnecter.'] },
@@ -5312,7 +5318,16 @@ Object.assign(LIVE, {
              .replace(/^(\d+) moniteurs? n’ont pas encore transmis leur fiche\.$/, (y, n) => `<b>${n} moniteur${n > 1 ? 's' : ''}</b><small>Fiche${n > 1 ? 's' : ''} pas encore transmise${n > 1 ? 's' : ''}</small>`);
     return `<li class="af21 ${cl || ''}"><span class="af21t">${txt}</span>${btn}</li>`;
   });
-  return h.slice(0, m.index) + m[1] + '<ul class="af21l">' + lis + '</ul>' + h.slice(m.index + m[0].length);
+  let L2 = lis.match(/<li class="af21[^"]*">[\s\S]*?<\/li>/g) || [];
+  const estInc = x => />Compléter<\/button>/.test(x) || /<b>\+ \d+ autres? dossiers?/.test(x);
+  if (L2.filter(x => />Compléter<\/button>/.test(x)).length >= 3) {
+    const inc = (S.stu || []).filter(s => typeof manque === 'function' && manque(s).length), G = {};
+    inc.forEach(s => manque(s).forEach(q => G[q] = (G[q] || 0) + 1));
+    const det = Object.entries(G).sort((a, b) => b[1] - a[1]).map(([q, n]) => q.charAt(0).toUpperCase() + q.slice(1) + ' manquant : ' + n).join(' · ');
+    const i0 = L2.findIndex(estInc);
+    L2 = L2.filter(x => !estInc(x)); L2.splice(i0 < 0 ? L2.length : i0, 0, `<li class="af21"><span class="af21t"><b>${inc.length} dossiers incomplets</b><small>${esc(det)}</small></span><button class="af21b" data-a="nav" data-v="etu">Compléter</button></li>`);
+  }
+  return h.slice(0, m.index) + m[1] + '<ul class="af21l">' + L2.join('') + '</ul>' + h.slice(m.index + m[0].length);
 } }
 
 // ══════════ Mobile : tirer vers le bas pour actualiser (comme dans les applications) ══════════
@@ -5475,5 +5490,36 @@ SEC_TI.push(['Purge des photos et plafond de conservation', 'Tâche quotidienne 
   return h.replace('<div class="auth">', '<div class="auth ld21">').replace(/<div class="frm"><div style="display:grid;gap:12px;justify-items:center"><span class="spin"><\/span><p class="mut">Chargement sécurisé…<\/p><\/div><\/div>/, '');
 } }
 try { const h = document.querySelector('header.top'); if (h && !h.querySelector('.topld21')) h.insertAdjacentHTML('beforeend', '<span class="topld21" role="status"><span class="tl21t">Chargement sécurisé…</span></span>') } catch (e) { }
+
+// ══════════ Mobile : longues sections repliables (tableau de bord, services, paramètres) ══════════
+(() => {
+  const mq = matchMedia('(max-width: 700px)');
+  const ouverts = new Set(JSON.parse(sessionStorage.getItem('rv_acc21') || '[]'));
+  const SEL = { dash: '.cohwrap .bento > .card', svc: '.grid.g2 > .card, .grid.g2 > .grid > .card', par: '.grid.g2 > .card' };
+  const appliquer = () => {
+    if (!mq.matches || !S || !SEL[S.view] || ui.modal) return;
+    document.querySelectorAll(SEL[S.view]).forEach(c => {
+      if (c.dataset.acc21) return;
+      if (S.view !== 'dash' && c.scrollHeight < 650) { c.dataset.acc21 = 'non'; return }
+      const t = (c.querySelector('h3,h2,b')?.textContent || 'Section').trim().replace(/\s+/g, ' ').slice(0, 80);
+      c.dataset.acc21 = t; c.classList.add('acc21'); if (!ouverts.has(S.view + '|' + t)) c.classList.add('ferme');
+      const b = Object.assign(document.createElement('button'), { type: 'button', className: 'acc21h' });
+      b.innerHTML = `<span class="acc21t">${esc(t)}</span><span class="acc21c" aria-hidden="true"></span>`;
+      b.setAttribute('aria-expanded', c.classList.contains('ferme') ? 'false' : 'true');
+      b.addEventListener('click', ev => { ev.stopPropagation(); const f = c.classList.toggle('ferme'); b.setAttribute('aria-expanded', f ? 'false' : 'true');
+        const k = S.view + '|' + t; f ? ouverts.delete(k) : ouverts.add(k); sessionStorage.setItem('rv_acc21', JSON.stringify([...ouverts])) });
+      c.prepend(b);
+    });
+  };
+  new MutationObserver(() => requestAnimationFrame(appliquer)).observe(document.body, { childList: true, subtree: true });
+  mq.addEventListener && mq.addEventListener('change', () => location.reload());
+})();
+
+// ══════════ Guide sur mobile : sections repliables (le sommaire devient la liste des sections) ══════════
+document.addEventListener('click', e => {
+  const h = e.target.closest && e.target.closest('.gsec .gsh'); if (!h || !matchMedia('(max-width: 700px)').matches) return;
+  const s = h.closest('.gsec'); s.classList.toggle('gouv21'); h.setAttribute('aria-expanded', s.classList.contains('gouv21') ? 'true' : 'false');
+  if (s.classList.contains('gouv21')) setTimeout(() => s.scrollIntoView({ block: 'start', behavior: 'smooth' }), 30);
+});
 
 }
