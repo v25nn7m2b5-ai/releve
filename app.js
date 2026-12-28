@@ -3168,10 +3168,12 @@ LIVE.wacopie = () => { const t = document.getElementById('waerr')?.textContent |
 ['wauth', 'waon', 'waonok', 'walater'].forEach(k => { const f = LIVE[k]; const g = function () { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r }; g.__verrou = true; LIVE[k] = g });
 
 // ══════════ Guide d'utilisation illustré (mis à jour à chaque version) ══════════
-const GUIDE_MAJ = '23 décembre 2026';
+const GUIDE_MAJ = '28 décembre 2026';
 const G_COORD = [
   { id: 'g-debut', t: 'Premiers pas', img: '30_dash', s: [
     '<b>Sur cellulaire, affichage allégé :</b> les longues sections se replient pour éviter de défiler sans fin. Touchez le titre d’une section (ou la flèche) pour l’ouvrir ou la refermer : analyse de la cohorte dans le Tableau de bord, liste des postes dans Services, barème et critères dans Paramètres, et chaque section de ce guide. Les indicateurs du Tableau de bord s’affichent deux par deux.',
+    '<b>Boutons :</b> les actions principales sont en <b>vert dégradé</b> (ex. « + Inviter un(e) enseignant(e) », « Exporter vers mon calendrier ») ; les actions de départ importantes sont en <b>doré</b> (« Préparer les envois », « Imprimer le guide »). Sur cellulaire, ces boutons prennent toute la largeur de l’écran.',
+    '<b>Version :</b> le pied de page indique la version chargée (ex. « v 0a26 »). Relève se met à jour de lui-même quand vous revenez dans l’application ; tirez la page vers le bas au besoin.',
     '<b>Sur cellulaire :</b> tirez la page vers le bas depuis le haut de l’écran pour l’<b>actualiser</b>, comme dans les autres applications. Sur la page du policier, l’actualisation n’est offerte que dans la liste des stagiaires, pas pendant qu’il remplit une fiche.',
     'Ouvrez Relève et connectez-vous avec votre courriel, votre mot de passe et le code à 6 chiffres de votre application d’authentification (double authentification obligatoire).',
     'Le <b>Tableau de bord</b> résume la session : fiches reçues, liens en attente, résultat moyen, dossiers incomplets et la carte « À faire maintenant » (dossiers à compléter, moniteurs à relancer et, en fin de session, la revue des accès).',
@@ -3192,6 +3194,8 @@ const G_COORD = [
     '<b>Mot de passe oublié :</b> l’enseignant(e) envoie une demande depuis l’écran de connexion. Une pastille rouge apparaît sur « Enseignant(e)s » : touchez <b>« Créer le code »</b> et envoyez-le-lui par courriel.',
     '<b>Cellulaire perdu :</b> touchez « Réinitialiser la 2FA » sur sa fiche ; elle ou il liera un nouveau cellulaire à la prochaine connexion.',
     'Désactivez un compte avec l’interrupteur « Compte actif » : la personne perd aussitôt tout accès.',
+    '<b>Stagiaires de chaque enseignant(e) :</b> la fiche de chaque personne affiche directement la liste de ses stagiaires attitré(e)s. En haut, le compte « 12 / 13 étudiant(e)s » donne le nombre de stagiaires de cette personne sur le nombre total d’étudiant(e)s de la session.',
+    'Pour chaque stagiaire : sa <b>photo</b> (ou ses initiales), son <b>nom</b>, la date du <b>1<sup>er</sup> quart</b>, la date du <b>dernier quart prévu</b>, le nombre de <b>quarts réalisés / quarts prévus</b> (ex. « 3/10 » ; un quart compte comme réalisé une fois sa journée passée, les quarts CGA compris) et le <b>logo du service de police</b> où il ou elle est affecté(e). Touchez la photo pour l’agrandir.',
     'Le tableau de bord de la page Sécurité indique les comptes actifs et les invitations en attente.'] },
   { id: 'g-svc', t: 'Services de police et postes', img: '03_svc', s: [
     'Les postes de la Sûreté du Québec sont triés du plus proche au plus loin de votre établissement.',
@@ -3224,10 +3228,11 @@ const G_COORD = [
     'Touchez une case pour <b>ajouter, modifier ou retirer un quart</b> ce jour-là : choisissez le type (Jour, Soir, Nuit, CGA), puis les <b>heures de début et de fin</b>, qui varient d’un service à l’autre.',
     'Le tableau n’affiche <b>que les journées qui comportent au moins un quart</b>, dans la période choisie (« Du » et « Au », puis « Appliquer ») : aucune colonne vide. Pour un quart sur une nouvelle date, touchez <b>« + Ajouter un quart »</b>, choisissez l’étudiant(e) et la date : la journée apparaît aussitôt dans le tableau.',
     'Si les dates choisies excluaient des quarts déjà planifiés, Relève refuse le changement, liste les quarts concernés et propose la période adaptée qui les couvre tous (« Appliquer du … au … »). Si des quarts tombent tout de même hors de la période (par exemple après un import), un bandeau bleu l’indique avec un bouton pour élargir la période.',
-    '<b>Touchez le nom</b> d’un(e) étudiant(e) : sa ligne reste en surbrillance, même en défilant vers la droite. <b>Touchez une date</b> : sa colonne reste en surbrillance. Touchez de nouveau pour retirer. La case au croisement est plus foncée.',
+    '<b>Touchez le nom</b> d’un(e) étudiant(e) : sa ligne reste en surbrillance, même en défilant vers la droite. <b>Touchez une date</b> : sa colonne reste en surbrillance. Touchez de nouveau pour retirer. La case au croisement est plus foncée. La surbrillance est jaune sur ordinateur et <b>vert pâle, discrète</b>, sur cellulaire.',
+    '<b>Sur cellulaire :</b> la rangée des dates et la colonne des noms restent fixes pendant que vous faites défiler le tableau vers le bas ou vers la droite ; les quarts passent dessous. Pendant le défilement, un <b>taquet doré</b> apparaît à l’extrême droite de l’écran : glissez-le du doigt pour parcourir rapidement un long horaire.',
     '<b>Totaux :</b> la pastille sous chaque date donne le nombre de quarts de la journée ; celle à droite du nom donne le nombre de quarts de l’étudiant(e) ; « Total des quarts » donne le total de la période. Au survol, le détail par type s’affiche (ex. « 4 soir · 4 nuit »).',
     'La barre de défilement horizontale reste toujours accessible au bas du tableau, et l’horaire ne bouge plus seul pendant que vous le consultez.',
-    '<b>« Exporter vers mon calendrier (.ics) »</b> crée un fichier à ouvrir dans Outlook, Google Agenda ou le calendrier du cellulaire. Par défaut, chaque événement indique seulement la <b>référence</b> de l’étudiant(e), le service et l’heure (prénom facultatif). Si l’horaire change, exportez de nouveau.'] },
+    '<b>« Exporter vers mon calendrier (.ics) »</b> (bouton vert, pleine largeur sur cellulaire) crée un fichier à ouvrir dans Outlook, Google Agenda ou le calendrier du cellulaire. Par défaut, chaque événement indique seulement la <b>référence</b> de l’étudiant(e), le service et l’heure (prénom facultatif). Si l’horaire change, exportez de nouveau.'] },
   { id: 'g-heure', t: 'Choisir une heure', img: '09_heure', s: [
     'Touchez un champ d’heure : deux <b>roulettes</b> (heures et minutes, par 5 minutes) s’ouvrent. Faites-les tourner ou touchez une valeur.',
     'Les <b>raccourcis</b> (7 h, 15 h, 19 h, 23 h 15…) remplissent l’heure d’un seul geste. Touchez « OK » pour confirmer.'] },
@@ -3237,6 +3242,7 @@ const G_COORD = [
     'Les liens sont toujours envoyés au <b>responsable des stages</b> inscrit dans « Services de police », y compris le lien de chaque poste de la SQ.',
     '<b>Ouvrez Outlook d’abord.</b> Puis choisissez : « Courriel (Outlook) », « Outlook Web » (compte du cégep), « Gmail » ou « Copier le message ». Le message est déjà rédigé : vérifiez-le et touchez « Envoyer ».',
     'Pour des raisons de sécurité, un lien n’est affiché qu’à sa création. Pour le renvoyer, touchez « Recréer » : l’ancien cesse de fonctionner et les brouillons sont conservés.',
+    '<b>« Imprimer une fiche vierge »</b> et <b>« Télécharger une fiche vierge (PDF) »</b> (à côté de « Préparer les envois ») produisent la version papier de la fiche d’appréciation, à remplir au stylo au besoin : identification (étudiant(e), service ou poste, policier, matricule, enseignant(e), date), dates des quarts accompagnés, échelle des cotes, les critères en vigueur avec une case par cote, points forts et à travailler pour chaque savoir, commentaires généraux et signature. Si vous modifiez les critères ou le barème dans Paramètres, la fiche vierge suit automatiquement. Elle ne contient aucun calcul.',
     '« Révoquer » (ici) ou « Supprimer » (carte « Liens en attente » du tableau de bord) désactive un lien immédiatement. Si votre session a expiré, Relève vous demande simplement de vous reconnecter.'] },
   { id: 'g-fic', t: 'Fiches reçues et PDF', img: '11_fic', s: [
     'Chaque fiche transmise arrive ici automatiquement, avec une notification « 📥 nouvelle fiche reçue ».',
@@ -3250,6 +3256,7 @@ const G_COORD = [
   { id: 'g-fiche', t: 'Lire une fiche, l’imprimer, la rouvrir', img: '12_fiche', s: [
     'Touchez « Ouvrir » : onglet <b>Tableau de bord</b> (anneaux, barres, profil des 23 critères), onglet <b>Fiche</b>, onglet <b>Journal des changements</b>.',
     '« Imprimer » produit une mise en page A4 soignée ; « Télécharger le PDF » enregistre le fichier.',
+    '<b>Version papier vierge :</b> pour une fiche à remplir au stylo (panne, absence de cellulaire), utilisez « Imprimer une fiche vierge » ou « Télécharger une fiche vierge (PDF) » dans <b>Envois aux services</b>. Le policier peut aussi l’imprimer ou la télécharger lui-même depuis la page de son lien.',
     '<b>« Rouvrir »</b> (après confirmation) permet au policier de corriger sa fiche avec le lien de son poste. Elle reste visible avec la mention « En correction » ; les changements apparaissent ensuite dans le journal.'] },
   { id: 'g-sec', t: 'Sécurité et journal d’activités', img: '31_sec', s: [
     'Le journal indique qui a fait quoi et quand. « Exporter » produit un fichier Excel.',
@@ -3305,7 +3312,7 @@ const G_ENS = [
     'Téléchargez une fiche ou toutes vos fiches en PDF depuis « Fiches reçues ».',
     'Mot de passe oublié ? Sur l’écran de connexion, touchez « Mot de passe oublié », puis « Envoyer une demande à la coordination ». Vous recevrez un code par courriel.',
     'Après une connexion complète, activez <b>Face ID</b> (ou Touch ID, Windows Hello) avec le bandeau proposé : les connexions suivantes sur cet appareil se font d’un seul geste.',
-    'Dans l’Horaire, touchez un nom ou une date pour garder la ligne ou la colonne en surbrillance ; les pastilles donnent le nombre de quarts.',
+    'Dans l’Horaire, touchez un nom ou une date pour garder la ligne ou la colonne en surbrillance (vert pâle sur cellulaire) ; les pastilles donnent le nombre de quarts. Sur cellulaire, les dates et les noms restent fixes pendant le défilement, et le taquet doré à droite permet de parcourir l’horaire rapidement.',
     '<b>Rencontre de rétroaction :</b> dans une fiche reçue, « Préparer la rencontre (PDF) » produit le document d’une page pour votre rencontre avec l’étudiant(e).',
     '<b>Autoévaluation :</b> dans une fiche reçue, touchez « Autoévaluation » pour créer le lien personnel de l’étudiant(e), puis comparez ses cotes à celles du policier. Pour tout votre groupe d’un coup, imprimez les <b>cartes QR</b> (Liste des étudiant(e)s › « Autoévaluations (cartes QR) ») et remettez-les en classe.',
     'Exportez l’horaire de vos stagiaires vers votre calendrier (Horaire › « Exporter vers mon calendrier (.ics) ») et activez les notifications dans Paramètres.'] }
@@ -3315,7 +3322,8 @@ const G_POL = [
     'Le responsable reçoit un lien par courriel et le transmet au policier moniteur. Aucun compte ni mot de passe.',
     'Le policier touche la carte de son stagiaire (photo, quarts prévus, état de la fiche).',
     'Sur ordinateur, chaque carte porte un <b>code QR</b> : le policier le scanne avec son cellulaire pour ouvrir directement la fiche de ce stagiaire.',
-    '<b>Babillard du poste :</b> le bouton <b>« Imprimer les cartes »</b> produit une feuille avec une carte par stagiaire (nom, prochains quarts, code QR). Affichée dans une zone réservée aux policiers, elle permet à chaque moniteur d’ouvrir la bonne fiche en un geste. La feuille rappelle la date d’expiration du lien ; retirez-la à la fin du stage. Les fiches déjà transmises n’y figurent pas.'] },
+    '<b>Babillard du poste :</b> le bouton <b>« Imprimer les cartes »</b> produit une feuille avec une carte par stagiaire (nom, prochains quarts, code QR). Affichée dans une zone réservée aux policiers, elle permet à chaque moniteur d’ouvrir la bonne fiche en un geste. La feuille rappelle la date d’expiration du lien ; retirez-la à la fin du stage. Les fiches déjà transmises n’y figurent pas.',
+    '<b>« Imprimer une fiche vierge (version papier) »</b> et <b>« Télécharger une fiche vierge (PDF) »</b>, au-dessus des cartes : la fiche d’appréciation complète à remplir au stylo au besoin (tous les champs requis, les critères et l’échelle des cotes). Elle doit ensuite être saisie dans Relève avec le lien, pour que la fiche soit transmise.'] },
   { id: 'g-p2', t: 'Identification (obligatoire)', img: '16_pol_id', mob: true, s: [
     'Le policier inscrit son <b>nom complet et son matricule</b> : impossible de continuer sans eux.',
     '<b>Interruption (urgence, appareil fermé) :</b> tout est enregistré automatiquement, sans bouton. En rouvrant le lien sur le même appareil, même des semaines plus tard, le policier retrouve son brouillon ; Relève lui demande d’abord « C’est moi » ou « Je suis un autre policier » (ordinateur partagé du poste).',
@@ -5611,14 +5619,14 @@ function ficheVierge21() {
     <table class="fv-t"><thead><tr><th>Critère</th>${cases}</tr></thead><tbody>${se.c.map(c => `<tr><td><b>${++n0.v}. ${esc(c.nom)}</b>${c.ind ? `<small>${esc(c.ind)}</small>` : ''}</td>${cotes.map(() => '<td class="fv-c"><span class="fv-box"></span></td>').join('')}</tr>`).join('')}</tbody></table>
     <div class="fv-com"><div><b>Points forts</b>${lignes(2)}</div><div><b>À travailler</b>${lignes(2)}</div></div></section>`).join('');
   return `<style>
-  #printzone .fv{font:12px/1.35 Inter,Arial,sans-serif;color:#111;background:#fff;max-width:760px;margin:0 auto}
+  #printzone .fv,#pdfzone .fv{font:12px/1.35 Inter,Arial,sans-serif;color:#111;background:#fff;max-width:760px;margin:0 auto}
   .fv h1{font:800 19px Archivo,Arial,sans-serif;margin:0}.fv .fv-k{color:#444;font-size:12px;margin-top:2px}
   .fv-hd{display:flex;align-items:center;gap:14px;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:12px}.fv-hd .sp{flex:1}
   .fv-tag{border:1.5px solid #111;border-radius:6px;padding:4px 8px;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
   .fv-id{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px;margin-bottom:12px}.fv-f{display:flex;align-items:flex-end;gap:6px}
   .fv-f span{font-weight:700;white-space:nowrap}.fv-f i{flex:1;border-bottom:1px solid #111;height:16px}
   .fv-q{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px}.fv-q b{white-space:nowrap}.fv-q i{display:inline-block;width:92px;border-bottom:1px solid #111;height:16px}
-  .fv-leg{border:1px solid #999;border-radius:6px;padding:8px 10px;margin-bottom:12px;font-size:11px;columns:2;column-gap:18px}.fv-leg p{margin:0 0 4px;break-inside:avoid}
+  .fv-leg{border:1px solid #999;border-radius:6px;padding:8px 10px;margin-bottom:12px;font-size:11px;display:grid;grid-template-columns:1fr 1fr;gap:3px 18px}.fv-leg>b{grid-column:1/-1}.fv-leg p{margin:0}
   .fv-s{break-inside:avoid;margin-bottom:12px}.fv-s h3{font:800 14px Archivo,Arial,sans-serif;margin:0 0 4px;border-left:4px solid #111;padding-left:7px}.fv-s h3 small{font:400 11px Inter,Arial;color:#555}
   .fv-t{width:100%;border-collapse:collapse}.fv-t th,.fv-t td{border:1px solid #888;padding:4px 5px;vertical-align:middle}.fv-t th{background:#eee;font-size:10.5px;text-align:left}
   .fv-t td small{display:block;color:#444;font-size:10px;margin-top:1px}.fv-t tr{break-inside:avoid}
@@ -5639,9 +5647,26 @@ function ficheVierge21() {
   </div>`;
 }
 const icPr21 = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>';
-Object.assign(LIVE, { fvierge21: () => imprimer21(ficheVierge21()) });
-{ const ve = vEnv; vEnv = function () { return ve().replace('<button class="btn au" data-a="prep">Préparer les envois</button>', '<div class="fvbar21"><button class="btn au" data-a="prep">Préparer les envois</button><button class="btn" data-a="fvierge21">' + icPr21 + ' Imprimer une fiche vierge</button></div>') } }
-{ const vp = vPoste; vPoste = function () { const h = vp(); const b = `<div class="fvpol21 fade"><button class="btn" data-a="fvierge21">${icPr21} Imprimer une fiche vierge (version papier)</button><span class="mut">Pour remplir au stylo, au besoin. Saisissez-la ensuite dans Relève.</span></div>`; const i = h.indexOf('<div class="grid g3 fade"'); return i < 0 ? h + b : h.slice(0, i) + b + h.slice(i) } }
+async function pdfVierge21() {
+  const H = await lib('h2i');
+  let z = document.getElementById('pdfzone'); if (!z) { z = document.createElement('div'); z.id = 'pdfzone'; z.setAttribute('aria-hidden', 'true'); document.body.appendChild(z) }
+  z.innerHTML = `<div class="pdfdoc" style="width:800px;background:#fff">${ficheVierge21()}</div>`; const el = z.firstElementChild;
+  try { await document.fonts.ready } catch (e) { }
+  await Promise.all([...el.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r })));
+  if (PDFX.font === undefined) { try { const css = await H.getFontEmbedCSS(el); PDFX.font = (css.match(/@font-face\s*{[^}]*}/g) || []).filter(b => !/unicode-range/.test(b) || /U\+0000-00FF/i.test(b)).join('\n') } catch (e) { PDFX.font = '' } }
+  const top0 = el.getBoundingClientRect().top, garde = PDFX.coupes;
+  PDFX.coupes = [...el.querySelectorAll('.fv-s,.fv-g')].map(s => Math.round((s.getBoundingClientRect().top - top0) * PDFX.pr) - 6);
+  try { const cv = await H.toCanvas(el, { pixelRatio: PDFX.pr, backgroundColor: '#ffffff', fontEmbedCSS: PDFX.font || undefined, skipFonts: !PDFX.font }); return pdfDe(paginer(cv, 'Fiche d’appréciation vierge · Session ' + ses21()), 'Fiche d’appréciation de stage – version papier vierge') }
+  finally { z.innerHTML = ''; PDFX.coupes = garde }
+}
+Object.assign(LIVE, {
+  fvierge21: () => imprimer21(ficheVierge21()),
+  fviergepdf21: async b => { const t = b.innerHTML; b.disabled = true; b.textContent = 'Préparation…'; const nom = propre('Fiche d’appréciation vierge – ' + instCourt() + ' – Session ' + ses21()) + '.pdf';
+    try { telecharger(await pdfVierge21(), nom); toast('PDF téléchargé : ' + nom) } catch (e) { console.error(e); toast('PDF impossible : ' + (typeof frErr === 'function' ? frErr(e.message || String(e)) : e)) } finally { b.disabled = false; b.innerHTML = t } }
+});
+const icDl21 = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>';
+{ const ve = vEnv; vEnv = function () { return ve().replace('<button class="btn au" data-a="prep">Préparer les envois</button>', '<div class="fvbar21"><button class="btn au" data-a="prep">Préparer les envois</button><button class="btn" data-a="fvierge21">' + icPr21 + ' Imprimer une fiche vierge</button><button class="btn" data-a="fviergepdf21">' + icDl21 + ' Télécharger une fiche vierge (PDF)</button></div>') } }
+{ const vp = vPoste; vPoste = function () { const h = vp(); const b = `<div class="fvpol21 fade"><button class="btn" data-a="fvierge21">${icPr21} Imprimer une fiche vierge (version papier)</button><button class="btn" data-a="fviergepdf21">${icDl21} Télécharger une fiche vierge (PDF)</button><span class="mut">Pour remplir au stylo, au besoin. Saisissez-la ensuite dans Relève.</span></div>`; const i = h.indexOf('<div class="grid g3 fade"'); return i < 0 ? h + b : h.slice(0, i) + b + h.slice(i) } }
 
 // ══════════ Enseignant(e)s : liste des stagiaires attitrés dans chaque encadré ══════════
 { const veL = vEns; vEns = function () {
