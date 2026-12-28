@@ -5680,8 +5680,10 @@ const icDl21 = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stro
       return `<div class="ens21s"><span class="av">${ini(s.nom)}</span><div class="ens21n"><b>${esc(s.nom)}</b><span class="mut">${q.length ? `<span>1<sup>er</sup> quart : ${dc(q[0])}</span><span>Dernier prévu : ${dc(q[q.length - 1])}</span>` : 'Aucun quart à l’horaire'}</span></div><span class="ens21q" title="Quarts réalisés / quarts prévus"><b>${fait}</b>/${q.length}</span><span class="ens21lg">${s.svc ? logoSvc(s.svc, 26) : ''}</span></div>` }).join('')}</div>`
       : `<div class="ens21l"><div class="ens21h"><b>0</b> / ${S.stu.length} étudiant(e)s · aucun stagiaire attitré</div></div>`;
     h = h.replace(new RegExp(`<button class="pill link" data-a="ensstu" data-i="${e.id}"[^>]*>[^<]*</button>`), '');
-    const k = h.indexOf(`<span class="pill ${e.role === 'coord' ? 'au' : ''}">`, h.indexOf(`aria-label="Compte actif de ${esc(e.nom)}"`));
-    if (k > 0) { const r = h.lastIndexOf('<div class="row" style="margin-top:12px">', k); if (r > 0) h = h.slice(0, r) + liste + h.slice(r) }
+    { const re = new RegExp(`<div class="mfarow"><div><b>Compte actif</b><span>[^<]*</span></div><span class="sp"></span>(<button class="tog" data-a="actif" data-i="${e.id}"[^>]*></button>)</div>`), m = h.match(re);
+      if (m) { h = h.replace(m[0], ''); const t = `<span class="row" style="margin-top:12px">`; const pos = h.indexOf(`<span class="pill ${e.role === 'coord' ? 'au' : ''}">`, h.indexOf(`>${esc(e.nom)}</b>`)); if (pos > 0) h = h.slice(0, pos) + `<span class="ens21act${/aria-pressed="true"/.test(m[1]) ? ' on' : ''}">${m[1]}<span>Compte actif</span></span>` + h.slice(pos) } }
+    const k = h.indexOf(`<span class="pill ${e.role === 'coord' ? 'au' : ''}">`, h.indexOf(`>${esc(e.nom)}</b>`));
+    if (k > 0) { const r = h.lastIndexOf('<div class="row" style="margin-top:12px">', k); const f = r > 0 ? h.indexOf('</div>', k) : -1; if (f > 0) h = h.slice(0, f + 6) + liste + h.slice(f + 6) }
   });
   return h;
 } }
