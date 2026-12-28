@@ -5601,4 +5601,46 @@ document.addEventListener('click', e => {
   planifier();
 })();
 
+// ══════════ Fiche d'appréciation vierge (version papier, à remplir au stylo) ══════════
+function ficheVierge21() {
+  const inst = esc(String(S.params.inst || '')), cotes = COTES.filter(c => c), n0 = { v: 0 };
+  const ligne = (lab, w) => `<div class="fv-f" style="flex:${w || 1}"><span>${lab}</span><i></i></div>`;
+  const lignes = k => Array.from({ length: k }, () => '<i class="fv-l"></i>').join('');
+  const cases = cotes.map(c => `<th class="fv-c">${esc(c.l)}</th>`).join('');
+  const blocs = SECTIONS.map(se => `<section class="fv-s"><h3>${esc(se.nom)}${se.sous ? ` <small>${esc(se.sous)}</small>` : ''}</h3>
+    <table class="fv-t"><thead><tr><th>Critère</th>${cases}</tr></thead><tbody>${se.c.map(c => `<tr><td><b>${++n0.v}. ${esc(c.nom)}</b>${c.ind ? `<small>${esc(c.ind)}</small>` : ''}</td>${cotes.map(() => '<td class="fv-c"><span class="fv-box"></span></td>').join('')}</tr>`).join('')}</tbody></table>
+    <div class="fv-com"><div><b>Points forts</b>${lignes(2)}</div><div><b>À travailler</b>${lignes(2)}</div></div></section>`).join('');
+  return `<style>
+  #printzone .fv{font:12px/1.35 Inter,Arial,sans-serif;color:#111;background:#fff;max-width:760px;margin:0 auto}
+  .fv h1{font:800 19px Archivo,Arial,sans-serif;margin:0}.fv .fv-k{color:#444;font-size:12px;margin-top:2px}
+  .fv-hd{display:flex;align-items:center;gap:14px;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:12px}.fv-hd .sp{flex:1}
+  .fv-tag{border:1.5px solid #111;border-radius:6px;padding:4px 8px;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+  .fv-id{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px;margin-bottom:12px}.fv-f{display:flex;align-items:flex-end;gap:6px}
+  .fv-f span{font-weight:700;white-space:nowrap}.fv-f i{flex:1;border-bottom:1px solid #111;height:16px}
+  .fv-q{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px}.fv-q b{white-space:nowrap}.fv-q i{display:inline-block;width:92px;border-bottom:1px solid #111;height:16px}
+  .fv-leg{border:1px solid #999;border-radius:6px;padding:8px 10px;margin-bottom:12px;font-size:11px;columns:2;column-gap:18px}.fv-leg p{margin:0 0 4px;break-inside:avoid}
+  .fv-s{break-inside:avoid;margin-bottom:12px}.fv-s h3{font:800 14px Archivo,Arial,sans-serif;margin:0 0 4px;border-left:4px solid #111;padding-left:7px}.fv-s h3 small{font:400 11px Inter,Arial;color:#555}
+  .fv-t{width:100%;border-collapse:collapse}.fv-t th,.fv-t td{border:1px solid #888;padding:4px 5px;vertical-align:middle}.fv-t th{background:#eee;font-size:10.5px;text-align:left}
+  .fv-t td small{display:block;color:#444;font-size:10px;margin-top:1px}.fv-t tr{break-inside:avoid}
+  .fv-c{width:52px;text-align:center!important;font-size:9.5px!important;padding:3px 2px!important}.fv-box{display:inline-block;width:13px;height:13px;border:1.4px solid #111;border-radius:2px}
+  .fv-com{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}.fv-l{display:block;border-bottom:1px solid #999;height:20px}
+  .fv-g{break-inside:avoid;margin-top:6px}.fv-sig{display:flex;gap:24px;margin-top:22px;break-inside:avoid}
+  .fv-pied{margin-top:16px;padding-top:8px;border-top:1px solid #bbb;font-size:10px;color:#555}
+  @page{margin:12mm}
+  </style><div class="fv">
+  <div class="fv-hd">${typeof logoInst === 'function' ? logoInst(48) : ''}<div><h1>Fiche d’appréciation du stage d’observation</h1><div class="fv-k">Techniques policières${inst ? ' · ' + inst : ''} · Session ${esc(ses21())}</div></div><span class="sp"></span><span class="fv-tag">Version papier</span></div>
+  <div class="fv-id">${ligne('Étudiant(e)')}${ligne('Service de police / poste')}${ligne('Policier(ère) moniteur(trice)')}${ligne('Matricule')}${ligne('Enseignant(e) superviseur(e)')}${ligne('Date de remplissage')}</div>
+  <div class="fv-q"><b>Quarts accompagnés (dates) :</b>${'<i></i>'.repeat(5)}</div>
+  <div class="fv-leg"><b style="display:block;margin-bottom:4px">Échelle d’appréciation — cochez une seule case par critère</b>${cotes.map(c => `<p><b>${esc(c.l)}</b> : ${esc(c.d || '')}</p>`).join('')}</div>
+  ${blocs}
+  <div class="fv-g"><b>Commentaires généraux</b>${lignes(4)}</div>
+  <div class="fv-sig">${ligne('Signature du policier(ère)', 2)}${ligne('Date', 1)}</div>
+  <div class="fv-pied">Tous les critères doivent être cotés (N/E si vous n’avez pas eu l’occasion de l’observer). Document confidentiel (loi 25) : à conserver de façon sécuritaire et à détruire une fois la fiche saisie dans Relève. © Stéphane Lessard · Relève</div>
+  </div>`;
+}
+const icPr21 = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>';
+Object.assign(LIVE, { fvierge21: () => imprimer21(ficheVierge21()) });
+{ const ve = vEnv; vEnv = function () { return ve().replace('<button class="btn au" data-a="prep">Préparer les envois</button>', '<div class="fvbar21"><button class="btn au" data-a="prep">Préparer les envois</button><button class="btn" data-a="fvierge21">' + icPr21 + ' Imprimer une fiche vierge</button></div>') } }
+{ const vp = vPoste; vPoste = function () { const h = vp(); const b = `<div class="fvpol21 fade"><button class="btn" data-a="fvierge21">${icPr21} Imprimer une fiche vierge (version papier)</button><span class="mut">Pour remplir au stylo, au besoin. Saisissez-la ensuite dans Relève.</span></div>`; const i = h.indexOf('<div class="grid g3 fade"'); return i < 0 ? h + b : h.slice(0, i) + b + h.slice(i) } }
+
 }
