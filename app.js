@@ -5643,4 +5643,22 @@ Object.assign(LIVE, { fvierge21: () => imprimer21(ficheVierge21()) });
 { const ve = vEnv; vEnv = function () { return ve().replace('<button class="btn au" data-a="prep">Préparer les envois</button>', '<div class="fvbar21"><button class="btn au" data-a="prep">Préparer les envois</button><button class="btn" data-a="fvierge21">' + icPr21 + ' Imprimer une fiche vierge</button></div>') } }
 { const vp = vPoste; vPoste = function () { const h = vp(); const b = `<div class="fvpol21 fade"><button class="btn" data-a="fvierge21">${icPr21} Imprimer une fiche vierge (version papier)</button><span class="mut">Pour remplir au stylo, au besoin. Saisissez-la ensuite dans Relève.</span></div>`; const i = h.indexOf('<div class="grid g3 fade"'); return i < 0 ? h + b : h.slice(0, i) + b + h.slice(i) } }
 
+// ══════════ Enseignant(e)s : liste des stagiaires attitrés dans chaque encadré ══════════
+{ const veL = vEns; vEns = function () {
+  let h = veL.apply(this, arguments);
+  const auj = typeof TODAY === 'string' ? TODAY : new Date().toLocaleDateString('en-CA');
+  const dc = d => d ? new Date(d + 'T12:00').toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' }) : '—';
+  S.ens.forEach(e => {
+    const st = S.stu.filter(s => s.sup === e.id).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+    const liste = st.length ? `<div class="ens21l"><div class="ens21h"><b>${st.length}</b> / ${S.stu.length} étudiant(e)s · stagiaire${st.length > 1 ? 's' : ''} attitré${st.length > 1 ? 's' : ''}</div>${st.map(s => {
+      const q = (s.q || []).map(x => x.d).filter(Boolean).sort(), fait = q.filter(d => d < auj).length;
+      return `<div class="ens21s"><span class="av">${ini(s.nom)}</span><div class="ens21n"><b>${esc(s.nom)}</b><span class="mut">${q.length ? `<span>1<sup>er</sup> quart : ${dc(q[0])}</span><span>Dernier prévu : ${dc(q[q.length - 1])}</span>` : 'Aucun quart à l’horaire'}</span></div><span class="ens21q" title="Quarts réalisés / quarts prévus"><b>${fait}</b>/${q.length}</span><span class="ens21lg">${s.svc ? logoSvc(s.svc, 26) : ''}</span></div>` }).join('')}</div>`
+      : `<div class="ens21l"><div class="ens21h"><b>0</b> / ${S.stu.length} étudiant(e)s · aucun stagiaire attitré</div></div>`;
+    h = h.replace(new RegExp(`<button class="pill link" data-a="ensstu" data-i="${e.id}"[^>]*>[^<]*</button>`), '');
+    const k = h.indexOf(`<span class="pill ${e.role === 'coord' ? 'au' : ''}">`, h.indexOf(`aria-label="Compte actif de ${esc(e.nom)}"`));
+    if (k > 0) { const r = h.lastIndexOf('<div class="row" style="margin-top:12px">', k); if (r > 0) h = h.slice(0, r) + liste + h.slice(r) }
+  });
+  return h;
+} }
+
 }
