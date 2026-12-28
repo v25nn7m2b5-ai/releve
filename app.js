@@ -5683,8 +5683,11 @@ const icDl21 = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stro
     { const re = new RegExp(`<div class="mfarow"><div><b>Compte actif</b><span>[^<]*</span></div><span class="sp"></span>(<button class="tog" data-a="actif" data-i="${e.id}"[^>]*></button>)</div>`), m = h.match(re);
       if (m) { h = h.replace(m[0], ''); const t = `<span class="row" style="margin-top:12px">`; const pos = h.indexOf(`<span class="pill ${e.role === 'coord' ? 'au' : ''}">`, h.indexOf(`>${esc(e.nom)}</b>`)); if (pos > 0) h = h.slice(0, pos) + `<span class="ens21act${/aria-pressed="true"/.test(m[1]) ? ' on' : ''}">${m[1]}<span>Compte actif</span></span>` + h.slice(pos) } }
     const k = h.indexOf(`<span class="pill ${e.role === 'coord' ? 'au' : ''}">`, h.indexOf(`>${esc(e.nom)}</b>`));
-    if (k > 0) { const r = h.lastIndexOf('<div class="row" style="margin-top:12px">', k); const f = r > 0 ? h.indexOf('</div>', k) : -1; if (f > 0) h = h.slice(0, f + 6) + liste + h.slice(f + 6) }
+    const ea = h.indexOf(`<button class="btn sm outl" data-a="mdpcode" data-i="${e.id}">`, k > 0 ? k : 0), fe = ea > 0 ? h.indexOf('</div>', ea) : -1, prochain = h.indexOf('<div class="card">', k > 0 ? k : 0);
+    if (fe > 0 && (prochain < 0 || fe < prochain)) h = h.slice(0, fe + 6) + liste + h.slice(fe + 6);
+    else if (k > 0) { const r = h.lastIndexOf('<div class="row" style="margin-top:12px">', k); const f = r > 0 ? h.indexOf('</div>', k) : -1; if (f > 0) h = h.slice(0, f + 6) + liste + h.slice(f + 6) }
   });
+  h = h.replace(/(data-a="mfareset"[^>]*>[\s\S]*?)Réinitialiser la 2FA <small>\(cellulaire perdu\)<\/small>/g, '$1Réinitialiser la 2FA').replace(/data-a="mfareset"/g, 'title="Cellulaire perdu : la personne liera un nouveau cellulaire" data-a="mfareset"').replace(/(data-a="mdpcode"[^>]*>[\s\S]*?)Code « mot de passe oublié »/g, '$1Code mot de passe oublié');
   return h;
 } }
 
