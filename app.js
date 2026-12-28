@@ -3242,7 +3242,7 @@ const G_COORD = [
     'Les liens sont toujours envoyés au <b>responsable des stages</b> inscrit dans « Services de police », y compris le lien de chaque poste de la SQ.',
     '<b>Ouvrez Outlook d’abord.</b> Puis choisissez : « Courriel (Outlook) », « Outlook Web » (compte du cégep), « Gmail » ou « Copier le message ». Le message est déjà rédigé : vérifiez-le et touchez « Envoyer ».',
     'Pour des raisons de sécurité, un lien n’est affiché qu’à sa création. Pour le renvoyer, touchez « Recréer » : l’ancien cesse de fonctionner et les brouillons sont conservés.',
-    '<b>« Imprimer une fiche vierge »</b> et <b>« Télécharger une fiche vierge (PDF) »</b> (à côté de « Préparer les envois ») produisent la version papier de la fiche d’appréciation, à remplir au stylo au besoin : identification (étudiant(e), service ou poste, policier, matricule, enseignant(e), date), dates des quarts accompagnés, échelle des cotes, les critères en vigueur avec une case par cote, points forts et à travailler pour chaque savoir, commentaires généraux et signature. Si vous modifiez les critères ou le barème dans Paramètres, la fiche vierge suit automatiquement. Elle ne contient aucun calcul.',
+    '<b>« Imprimer une fiche vierge »</b> et <b>« Télécharger une fiche vierge (PDF) »</b> (à côté de « Préparer les envois ») produisent la version papier de la fiche d’appréciation, à remplir au stylo au besoin : identification (étudiant(e), service ou poste, policier, matricule, enseignant(e), date de l’évaluation), dates des quarts accompagnés, échelle des cotes, les critères en vigueur avec une case par cote, points forts et à travailler pour chaque savoir, commentaires généraux et signature. Si vous modifiez les critères ou le barème dans Paramètres, la fiche vierge suit automatiquement. Elle ne contient aucun calcul.',
     '« Révoquer » (ici) ou « Supprimer » (carte « Liens en attente » du tableau de bord) désactive un lien immédiatement. Si votre session a expiré, Relève vous demande simplement de vous reconnecter.'] },
   { id: 'g-fic', t: 'Fiches reçues et PDF', img: '11_fic', s: [
     'Chaque fiche transmise arrive ici automatiquement, avec une notification « 📥 nouvelle fiche reçue ».',
@@ -5637,7 +5637,7 @@ function ficheVierge21() {
   @page{margin:12mm}
   </style><div class="fv">
   <div class="fv-hd">${typeof logoInst === 'function' ? logoInst(48) : ''}<div><h1>Fiche d’appréciation du stage d’observation</h1><div class="fv-k">Techniques policières${inst ? ' · ' + inst : ''} · Session ${esc(ses21())}</div></div><span class="sp"></span><span class="fv-tag">Version papier</span></div>
-  <div class="fv-id">${ligne('Étudiant(e)')}${ligne('Service de police / poste')}${ligne('Policier(ère) moniteur(trice)')}${ligne('Matricule')}${ligne('Enseignant(e) superviseur(e)')}${ligne('Date de remplissage')}</div>
+  <div class="fv-id">${ligne('Étudiant(e)')}${ligne('Service de police / poste')}${ligne('Policier(ère) moniteur(trice)')}${ligne('Matricule')}${ligne('Enseignant(e) superviseur(e)')}${ligne('Date de l’évaluation')}</div>
   <div class="fv-q"><b>Quarts accompagnés (dates) :</b>${'<i></i>'.repeat(5)}</div>
   <div class="fv-leg"><b style="display:block;margin-bottom:4px">Échelle d’appréciation — cochez une seule case par critère</b>${cotes.map(c => `<p><b>${esc(c.l)}</b> : ${esc(c.d || '')}</p>`).join('')}</div>
   ${blocs}
