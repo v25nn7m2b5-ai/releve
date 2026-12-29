@@ -5727,7 +5727,7 @@ function recadrer21(fi, e) {
 const dimCr21 = () => { const r = CR21.rot % 180 !== 0, w = r ? CR21.im.naturalHeight : CR21.im.naturalWidth, h = r ? CR21.im.naturalWidth : CR21.im.naturalHeight, s = CR21.V / Math.min(w, h) * CR21.z; return { w, h, s } };
 function majCr21() {
   const i = document.getElementById('cr21i'); if (!i || !CR21.im) return; const { w, h, s } = dimCr21();
-  const mx = Math.abs(w * s - CR21.V) / 2, my = Math.abs(h * s - CR21.V) / 2;
+  const mx = Math.max(0, (w * s + CR21.V) / 2 - 40), my = Math.max(0, (h * s + CR21.V) / 2 - 40); // déplacement libre ; la photo reste au moins en partie visible
   CR21.x = Math.max(-mx, Math.min(mx, CR21.x)); CR21.y = Math.max(-my, Math.min(my, CR21.y));
   i.style.width = CR21.im.naturalWidth + 'px'; i.style.height = CR21.im.naturalHeight + 'px';
   i.style.transform = `translate(-50%,-50%) translate(${CR21.x}px,${CR21.y}px) rotate(${CR21.rot}deg) scale(${s})`;
