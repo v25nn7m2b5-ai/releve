@@ -5713,21 +5713,21 @@ const ensPhChoisir21 = i => { const inp = document.createElement('input'); inp.t
 // ── Outil de recadrage : déplacer (glisser), zoomer (curseur, molette, pincement), pivoter ──
 const CR21 = { V: 260 };
 function recadrer21(fi, e) {
-  if (!/^image\//.test(fi.type || 'image/')) return toast('Choisissez une image');
-  const url = URL.createObjectURL(fi), im = new Image();
+  if (typeof fi !== 'string' && !/^image\//.test(fi.type || 'image/')) return toast('Choisissez une image');
+  const url = typeof fi === 'string' ? fi : URL.createObjectURL(fi), im = new Image();
   im.onload = () => { Object.assign(CR21, { im, url, e, z: 1, x: 0, y: 0, rot: 0 });
-    ui.modal = `<div class="mod cr21m"><header><h2>Ajuster la photo</h2></header><div class="bd"><div class="cr21v" id="cr21v"><img id="cr21i" src="${url}" alt="" draggable="false"><div class="cr21o" aria-hidden="true"></div></div>
-      <div class="cr21c"><span aria-hidden="true">−</span><input id="cr21z" type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><span aria-hidden="true">+</span><button class="btn sm ghost" data-a="cr21rot" title="Pivoter de 90°" aria-label="Pivoter de 90 degrés">⟳ Pivoter</button></div>
-      <p class="mut" style="margin:6px 0 0;text-align:center;font-size:13px">Glissez la photo pour la placer ; zoomez avec le curseur, la molette ou deux doigts. Seul le cercle sera conservé.</p></div>
+    ui.modal = `<div class="mod cr21m"><header><h2>Ajuster la photo</h2></header><div class="bd"><div class="cr21v" id="cr21v"><img id="cr21i" class="avens21i" src="${url}" alt="" draggable="false"><div class="cr21o" aria-hidden="true"></div></div>
+      <div class="cr21c"><span aria-hidden="true">−</span><input id="cr21z" type="range" min="0.5" max="4" step="0.01" value="1" aria-label="Zoom"><span aria-hidden="true">+</span><button class="btn sm ghost" data-a="cr21rot" title="Pivoter de 90°" aria-label="Pivoter de 90 degrés">⟳ Pivoter</button></div>
+      <p class="mut" style="margin:6px 0 0;text-align:center;font-size:13px">Glissez la photo pour la placer ; zoomez ou dézoomez avec le curseur, la molette ou deux doigts. Seul le cercle sera conservé.</p></div>
       <footer><button class="btn ghost" data-a="cr21autre">Choisir une autre photo</button><span class="sp"></span><button class="btn ghost" data-a="cr21non">Annuler</button><button class="btn p" data-a="cr21ok">Enregistrer</button></footer></div>`;
     render(); requestAnimationFrame(lierCr21) };
-  im.onerror = () => { URL.revokeObjectURL(url); toast('Image illisible : essayez un fichier JPEG ou PNG') };
+  im.onerror = () => { if (/^blob:/.test(url)) URL.revokeObjectURL(url); toast('Image illisible : essayez un fichier JPEG ou PNG') };
   im.src = url;
 }
 const dimCr21 = () => { const r = CR21.rot % 180 !== 0, w = r ? CR21.im.naturalHeight : CR21.im.naturalWidth, h = r ? CR21.im.naturalWidth : CR21.im.naturalHeight, s = CR21.V / Math.min(w, h) * CR21.z; return { w, h, s } };
 function majCr21() {
   const i = document.getElementById('cr21i'); if (!i || !CR21.im) return; const { w, h, s } = dimCr21();
-  const mx = Math.max(0, (w * s - CR21.V) / 2), my = Math.max(0, (h * s - CR21.V) / 2);
+  const mx = Math.abs(w * s - CR21.V) / 2, my = Math.abs(h * s - CR21.V) / 2;
   CR21.x = Math.max(-mx, Math.min(mx, CR21.x)); CR21.y = Math.max(-my, Math.min(my, CR21.y));
   i.style.width = CR21.im.naturalWidth + 'px'; i.style.height = CR21.im.naturalHeight + 'px';
   i.style.transform = `translate(-50%,-50%) translate(${CR21.x}px,${CR21.y}px) rotate(${CR21.rot}deg) scale(${s})`;
@@ -5736,7 +5736,7 @@ function majCr21() {
 function lierCr21() {
   const v = document.getElementById('cr21v'), z = document.getElementById('cr21z'); if (!v || v.dataset.b) return; v.dataset.b = '1';
   const pts = new Map(); let base = null;
-  const zoom = n => { CR21.z = Math.max(1, Math.min(4, n)); majCr21() };
+  const zoom = n => { CR21.z = Math.max(0.5, Math.min(4, n)); majCr21() };
   v.addEventListener('pointerdown', ev => { v.setPointerCapture(ev.pointerId); pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); base = null; ev.preventDefault() });
   v.addEventListener('pointermove', ev => { const p = pts.get(ev.pointerId); if (!p) return;
     if (pts.size === 1) { CR21.x += ev.clientX - p.x; CR21.y += ev.clientY - p.y; pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); majCr21(); return }
@@ -5749,14 +5749,14 @@ function lierCr21() {
 }
 function exportCr21() {
   const N = 360, k = N / CR21.V, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d');
-  g.fillStyle = '#fff'; g.fillRect(0, 0, N, N); g.imageSmoothingQuality = 'high';
+  g.fillStyle = '#e8ebe6'; g.fillRect(0, 0, N, N); g.imageSmoothingQuality = 'high';
   const { s } = dimCr21(); g.translate(N / 2 + CR21.x * k, N / 2 + CR21.y * k); g.rotate(CR21.rot * Math.PI / 180); g.scale(s * k, s * k);
   g.drawImage(CR21.im, -CR21.im.naturalWidth / 2, -CR21.im.naturalHeight / 2);
   for (const q of [0.85, 0.72, 0.6]) { let u = cv.toDataURL('image/webp', q); if (!/^data:image\/webp/.test(u)) u = cv.toDataURL('image/jpeg', q); if (u.length < 140000) return u }
   return cv.toDataURL('image/jpeg', 0.5);
 }
 new MutationObserver(() => { const v = document.getElementById('cr21v'); if (v && !v.dataset.b && CR21.im) lierCr21() }).observe(document.body, { childList: true, subtree: true });
-const finCr21 = () => { if (CR21.url) URL.revokeObjectURL(CR21.url); CR21.im = null; CR21.url = null };
+const finCr21 = () => { if (CR21.url && /^blob:/.test(CR21.url)) URL.revokeObjectURL(CR21.url); CR21.im = null; CR21.url = null };
 Object.assign(LIVE, {
   cr21rot: () => { CR21.rot = (CR21.rot + 90) % 360; CR21.x = CR21.y = 0; majCr21() },
   cr21non: () => { finCr21(); ui.modal = null; render() },
@@ -5767,9 +5767,9 @@ Object.assign(LIVE, {
 });
 Object.assign(LIVE, {
   ensph21: b => { const i = +b.dataset.i, e = S.ens[i]; if (!peutPhotoEns21(e)) return; if (!photoEns21(e)) return ensPhChoisir21(i);
-    ui.modal = `<div class="mod"><header><h2>Photo de ${esc(e.nom)}</h2></header><div class="bd" style="display:grid;gap:14px;justify-items:center"><img src="${photoEns21(e)}" alt="" style="width:140px;height:140px;border-radius:50%;object-fit:cover;box-shadow:0 10px 26px -14px rgb(0 0 0/.6)"><p class="mut" style="margin:0;text-align:center;font-size:13.5px">Photo facultative, visible seulement par les membres de votre établissement. Elle est supprimée avec le compte.</p></div><footer><button class="btn ghost" data-a="ensphdel21" data-i="${i}">Retirer la photo</button><span class="sp"></span><button class="btn ghost" data-a="close">Annuler</button><button class="btn" data-a="ensphadj21" data-i="${i}">Ajuster</button><button class="btn p" data-a="ensphnew21" data-i="${i}">Changer la photo</button></footer></div>`; render() },
+    ui.modal = `<div class="mod"><header><h2>Photo de ${esc(e.nom)}</h2></header><div class="bd" style="display:grid;gap:14px;justify-items:center"><img class="avens21i" src="${photoEns21(e)}" alt="" style="width:140px;height:140px;border-radius:50%;object-fit:cover;box-shadow:0 10px 26px -14px rgb(0 0 0/.6)"><p class="mut" style="margin:0;text-align:center;font-size:13.5px">Photo facultative, visible seulement par les membres de votre établissement. Elle est supprimée avec le compte.</p></div><footer><button class="btn ghost" data-a="ensphdel21" data-i="${i}">Retirer la photo</button><span class="sp"></span><button class="btn ghost" data-a="close">Annuler</button><button class="btn" data-a="ensphadj21" data-i="${i}">Ajuster</button><button class="btn p" data-a="ensphnew21" data-i="${i}">Changer la photo</button></footer></div>`; render() },
   ensphnew21: b => ensPhChoisir21(+b.dataset.i),
-  ensphadj21: async b => { const e = S.ens[+b.dataset.i]; try { const bl = await (await fetch(photoEns21(e))).blob(); recadrer21(new File([bl], 'photo', { type: bl.type || 'image/webp' }), e) } catch (er) { toast('Impossible d’ouvrir la photo') } },
+  ensphadj21: b => { const e = S.ens[+b.dataset.i], p = photoEns21(e); if (p) recadrer21(p, e) },
   ensphdel21: async b => { const e = S.ens[+b.dataset.i]; try { await Q(sb.rpc('regler_photo_membre', { p_user: e.uid, p_photo: '' })); PHE21[e.uid] = ''; S.ens.forEach(x => { if (x.uid === e.uid) x.photo = '' }); ui.modal = null; toast('Photo retirée : ' + e.nom); render() } catch (er) { toast('Impossible : ' + (er.message || er)) } }
 });
 
