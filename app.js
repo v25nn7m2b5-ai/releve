@@ -5695,7 +5695,8 @@ const icDl21 = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stro
 } }
 
 // ══════════ Photo des enseignant(e)s : toucher le sigle pour ajouter / changer / retirer ══════════
-const photoEns21 = e => e && e.photo && /^data:image\//.test(e.photo) ? e.photo : '';
+const PHE21 = {}; // photos modifiées dans cette session (survit aux rechargements de données)
+const photoEns21 = e => { if (!e) return ''; const p = e.uid in PHE21 ? PHE21[e.uid] : e.photo; return p && /^data:image\//.test(p) ? p : '' };
 const peutPhotoEns21 = e => e && (e.uid === me_uid() || (S.ens.find(x => x.uid === me_uid()) || {}).role === 'coord');
 { const veP = vEns; vEns = function () {
   let h = veP.apply(this, arguments);
@@ -5708,13 +5709,13 @@ const peutPhotoEns21 = e => e && (e.uid === me_uid() || (S.ens.find(x => x.uid =
   });
   return h;
 } }
-const ensPhChoisir21 = i => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.onchange = async () => { const fi = inp.files && inp.files[0]; if (!fi) return; const e = S.ens[i];
-  try { const u = await compresser(fi); await Q(sb.rpc('regler_photo_membre', { p_user: e.uid, p_photo: u })); e.photo = u; ui.modal = null; toast('Photo ajoutée : ' + e.nom); render() } catch (er) { toast('Photo impossible : ' + (er.message || er)) } }; inp.click() };
+const ensPhChoisir21 = i => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; const e = S.ens[i]; inp.onchange = async () => { const fi = inp.files && inp.files[0]; if (!fi) return;
+  try { const u = await compresser(fi); await Q(sb.rpc('regler_photo_membre', { p_user: e.uid, p_photo: u })); PHE21[e.uid] = u; S.ens.forEach(x => { if (x.uid === e.uid) x.photo = u }); ui.modal = null; toast('Photo ajoutée : ' + e.nom); render() } catch (er) { toast('Photo impossible : ' + (er.message || er)) } }; inp.click() };
 Object.assign(LIVE, {
   ensph21: b => { const i = +b.dataset.i, e = S.ens[i]; if (!peutPhotoEns21(e)) return; if (!photoEns21(e)) return ensPhChoisir21(i);
     ui.modal = `<div class="mod"><header><h2>Photo de ${esc(e.nom)}</h2></header><div class="bd" style="display:grid;gap:14px;justify-items:center"><img src="${photoEns21(e)}" alt="" style="width:140px;height:140px;border-radius:50%;object-fit:cover;box-shadow:0 10px 26px -14px rgb(0 0 0/.6)"><p class="mut" style="margin:0;text-align:center;font-size:13.5px">Photo facultative, visible seulement par les membres de votre établissement. Elle est supprimée avec le compte.</p></div><footer><button class="btn ghost" data-a="ensphdel21" data-i="${i}">Retirer la photo</button><span class="sp"></span><button class="btn ghost" data-a="close">Annuler</button><button class="btn p" data-a="ensphnew21" data-i="${i}">Changer la photo</button></footer></div>`; render() },
   ensphnew21: b => ensPhChoisir21(+b.dataset.i),
-  ensphdel21: async b => { const e = S.ens[+b.dataset.i]; try { await Q(sb.rpc('regler_photo_membre', { p_user: e.uid, p_photo: '' })); e.photo = ''; ui.modal = null; toast('Photo retirée : ' + e.nom); render() } catch (er) { toast('Impossible : ' + (er.message || er)) } }
+  ensphdel21: async b => { const e = S.ens[+b.dataset.i]; try { await Q(sb.rpc('regler_photo_membre', { p_user: e.uid, p_photo: '' })); PHE21[e.uid] = ''; S.ens.forEach(x => { if (x.uid === e.uid) x.photo = '' }); ui.modal = null; toast('Photo retirée : ' + e.nom); render() } catch (er) { toast('Impossible : ' + (er.message || er)) } }
 });
 
 // ══════════ Fiches supprimées : suppression définitive (avec confirmation) ══════════
