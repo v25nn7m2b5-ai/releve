@@ -745,7 +745,7 @@ async function loadAll() {
   // membres (le membre connecté en premier pour la vue enseignant)
   const ms = m.slice().sort((a, b) => (b.user_id === me_uid() ? 1 : 0) - (a.user_id === me_uid() ? 1 : 0) || (a.nom || a.courriel).localeCompare(b.nom || b.courriel));
   DB.uid = ms.map(x => x.user_id); DB.uid2i = Object.fromEntries(DB.uid.map((u, i) => [u, i]));
-  S.ens = ms.map((x, i) => ({ id: i, uid: x.user_id, nom: x.nom || x.courriel.split('@')[0], mail: x.courriel, actif: x.actif, role: x.role, mfaOff: x.mfa_suspendue_jusqua && Date.parse(x.mfa_suspendue_jusqua) > Date.now() ? Date.parse(x.mfa_suspendue_jusqua) : undefined }));
+  S.ens = ms.map((x, i) => ({ id: i, uid: x.user_id, nom: x.nom || x.courriel.split('@')[0], mail: x.courriel, actif: x.actif, role: x.role, photo: x.photo || '', mfaOff: x.mfa_suspendue_jusqua && Date.parse(x.mfa_suspendue_jusqua) > Date.now() ? Date.parse(x.mfa_suspendue_jusqua) : undefined }));
   DB.inv = inv;
   // stagiaires et quarts
   DB.ref = {}; DB.id2ref = {};
@@ -3194,6 +3194,7 @@ const G_COORD = [
     '<b>Mot de passe oublié :</b> l’enseignant(e) envoie une demande depuis l’écran de connexion. Une pastille rouge apparaît sur « Enseignant(e)s » : touchez <b>« Créer le code »</b> et envoyez-le-lui par courriel.',
     '<b>Cellulaire perdu :</b> touchez « Réinitialiser la 2FA » sur sa fiche ; elle ou il liera un nouveau cellulaire à la prochaine connexion.',
     'Désactivez un compte avec l’interrupteur « Compte actif » (dans l’entête de sa fiche) : la personne perd aussitôt tout accès.',
+    '<b>Photo (facultative) :</b> touchez le petit sigle (initiales) d’une personne pour ajouter sa photo ; le « + » vert l’indique. Une fois la photo ajoutée, touchez-la pour la <b>changer</b> ou la <b>retirer</b>. La coordination peut le faire pour tout le monde ; chaque enseignant(e) peut aussi le faire pour soi. La photo est réduite et compressée automatiquement, visible seulement par les membres de votre établissement, et supprimée avec le compte.',
     '<b>Entête de chaque fiche :</b> sous le nom et le courriel, une seule ligne regroupe l’interrupteur <b>« Compte actif »</b>, le rôle (<b>« Coordination »</b> en rouge, ou « Enseignant(e) ») et l’état de la double authentification (« 2FA exigée »). Juste dessous : l’interrupteur « Double authentification », puis les boutons <b>« Réinitialiser la 2FA »</b> (cellulaire perdu) et <b>« Code mot de passe oublié »</b>, côte à côte. Votre propre fiche n’a pas ces deux boutons.',
     '<b>Stagiaires de chaque enseignant(e) :</b> la fiche de chaque personne affiche directement la liste de ses stagiaires attitré(e)s. En haut, le compte « 12 / 13 étudiant(e)s » donne le nombre de stagiaires de cette personne sur le nombre total d’étudiant(e)s de la session.',
     'Pour chaque stagiaire : sa <b>photo</b> (ou ses initiales), son <b>nom</b>, la date du <b>1<sup>er</sup> quart</b>, la date du <b>dernier quart prévu</b>, le nombre de <b>quarts réalisés / quarts prévus</b> (ex. « 3/10 » ; un quart compte comme réalisé une fois sa journée passée, les quarts CGA compris) et le <b>logo du service de police</b> où il ou elle est affecté(e). Touchez la photo pour l’agrandir.',
@@ -3252,6 +3253,7 @@ const G_COORD = [
     'Plusieurs policiers peuvent évaluer le même stagiaire : le résultat combiné est pondéré par le nombre de quarts évalués.',
     '<b>Supprimer une fiche reçue</b> (coordination) : touchez <b>« Supprimer cette fiche »</b> sur sa ligne, téléchargez le PDF au besoin, puis tapez le nom de l’étudiant(e) pour confirmer. L’étudiant(e), son horaire et le lien du poste sont conservés ; le policier peut remplir une nouvelle fiche à partir de zéro. L’enseignant(e) ne voit plus la fiche.',
     '<b>Erreur ?</b> Touchez <b>« Annuler »</b> dans le message qui s’affiche (15 secondes), ou <b>« Restaurer »</b> dans la section « Fiches supprimées » au bas de l’onglet, pendant 30 jours.',
+    '<b>Supprimer définitivement :</b> dans « Fiches supprimées », ce bouton rouge efface la fiche tout de suite, sans attendre les 30 jours. Une confirmation est demandée, car la fiche ne pourra plus être restaurée. La suppression est inscrite au journal d’activités.',
     '<b>Code QR de vérification :</b> chaque PDF de fiche porte un code QR. Scanné avec un cellulaire, il confirme si le document est <b>authentique</b> et n’a pas été modifié depuis sa transmission, sans afficher aucune donnée personnelle.',
     '<b>Fiches à vérifier :</b> un encadré orangé signale les fiches où toutes les cotes sont identiques, où « Insuffisant » n’est pas expliqué par un commentaire, ou qui ont été remplies en moins de 4 minutes. Ce n’est pas un jugement : vérifiez avec le policier au besoin.'] },
   { id: 'g-fiche', t: 'Lire une fiche, l’imprimer, la rouvrir', img: '12_fiche', s: [
@@ -5691,5 +5693,38 @@ const icDl21 = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stro
   h = h.replace(/(data-a="mfareset"[^>]*>[\s\S]*?)Réinitialiser la 2FA <small>\(cellulaire perdu\)<\/small>/g, '$1Réinitialiser la 2FA').replace(/data-a="mfareset"/g, 'title="Cellulaire perdu : la personne liera un nouveau cellulaire" data-a="mfareset"').replace(/(data-a="mdpcode"[^>]*>[\s\S]*?)Code « mot de passe oublié »/g, '$1Code mot de passe oublié');
   return h;
 } }
+
+// ══════════ Photo des enseignant(e)s : toucher le sigle pour ajouter / changer / retirer ══════════
+const photoEns21 = e => e && e.photo && /^data:image\//.test(e.photo) ? e.photo : '';
+const peutPhotoEns21 = e => e && (e.uid === me_uid() || (S.ens.find(x => x.uid === me_uid()) || {}).role === 'coord');
+{ const veP = vEns; vEns = function () {
+  let h = veP.apply(this, arguments);
+  S.ens.forEach(e => {
+    const n = h.indexOf(`>${esc(e.nom)}</b>`); if (n < 0) return;
+    const a = h.lastIndexOf('<span class="av">', n); if (a < 0) return; const f = h.indexOf('</span>', a); if (f < 0 || f > n) return;
+    const p = photoEns21(e), edit = peutPhotoEns21(e), inner = p ? `<img class="avens21i" src="${p}" alt="">` : esc(ini13(e.nom));
+    const av = edit ? `<button type="button" class="av avens21${p ? ' a' : ''}" data-a="ensph21" data-i="${e.id}" title="${p ? 'Changer ou retirer la photo' : 'Ajouter une photo'}" aria-label="${p ? 'Changer ou retirer la photo de ' : 'Ajouter une photo de '}${esc(e.nom)}">${inner}<i aria-hidden="true">${p ? '✎' : '+'}</i></button>` : `<span class="av">${inner}</span>`;
+    h = h.slice(0, a) + av + h.slice(f + 7);
+  });
+  return h;
+} }
+const ensPhChoisir21 = i => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.onchange = async () => { const fi = inp.files && inp.files[0]; if (!fi) return; const e = S.ens[i];
+  try { const u = await compresser(fi); await Q(sb.rpc('regler_photo_membre', { p_user: e.uid, p_photo: u })); e.photo = u; ui.modal = null; toast('Photo ajoutée : ' + e.nom); render() } catch (er) { toast('Photo impossible : ' + (er.message || er)) } }; inp.click() };
+Object.assign(LIVE, {
+  ensph21: b => { const i = +b.dataset.i, e = S.ens[i]; if (!peutPhotoEns21(e)) return; if (!photoEns21(e)) return ensPhChoisir21(i);
+    ui.modal = `<div class="mod"><header><h2>Photo de ${esc(e.nom)}</h2></header><div class="bd" style="display:grid;gap:14px;justify-items:center"><img src="${photoEns21(e)}" alt="" style="width:140px;height:140px;border-radius:50%;object-fit:cover;box-shadow:0 10px 26px -14px rgb(0 0 0/.6)"><p class="mut" style="margin:0;text-align:center;font-size:13.5px">Photo facultative, visible seulement par les membres de votre établissement. Elle est supprimée avec le compte.</p></div><footer><button class="btn ghost" data-a="ensphdel21" data-i="${i}">Retirer la photo</button><span class="sp"></span><button class="btn ghost" data-a="close">Annuler</button><button class="btn p" data-a="ensphnew21" data-i="${i}">Changer la photo</button></footer></div>`; render() },
+  ensphnew21: b => ensPhChoisir21(+b.dataset.i),
+  ensphdel21: async b => { const e = S.ens[+b.dataset.i]; try { await Q(sb.rpc('regler_photo_membre', { p_user: e.uid, p_photo: '' })); e.photo = ''; ui.modal = null; toast('Photo retirée : ' + e.nom); render() } catch (er) { toast('Impossible : ' + (er.message || er)) } }
+});
+
+// ══════════ Fiches supprimées : suppression définitive (avec confirmation) ══════════
+{ const vf = vFic; vFic = function () {
+  return vf.apply(this, arguments).replace(/<button class="btn sm" data-a="ficrest" data-f="([^"]+)">Restaurer<\/button>/g, (m, id) => `<div class="supbt21"><button class="btn sm danger-o supdef21" data-a="ficdef21" data-f="${id}">Supprimer définitivement</button>${m}</div>`);
+} }
+Object.assign(LIVE, {
+  ficdef21: b => { const x = SUP20.liste.find(y => y.id === b.dataset.f); if (!x) return; const s = S.stu.find(y => y.id === x.stagiaire_id);
+    ui.modal = `<div class="mod"><header><h2>Supprimer définitivement ?</h2></header><div class="bd"><p style="margin:0 0 10px">La fiche de <b>${esc(s ? s.nom : 'l’étudiant(e) retiré(e)')}</b>${x.policier_nom ? ` remplie par <b>${esc(x.policier_nom)}</b>` : ''} sera effacée pour de bon.</p><p class="mut" style="margin:0;font-size:13.5px"><b style="color:var(--bad)">Cette action est irréversible :</b> la fiche ne pourra plus être restaurée. La suppression est inscrite au journal d’activités.</p></div><footer><button class="btn ghost" data-a="close">Annuler</button><button class="btn danger" data-a="ficdefok21" data-f="${x.id}">Supprimer définitivement</button></footer></div>`; render() },
+  ficdefok21: async b => { if (b.disabled) return; b.disabled = true; try { await Q(sb.rpc('supprimer_fiche_definitif', { p_fiche: b.dataset.f })); SUP20.liste = SUP20.liste.filter(y => y.id !== b.dataset.f); ui.modal = null; render(); toast('Fiche supprimée définitivement') } catch (e) { b.disabled = false; toast('Suppression impossible : ' + (e.message || e)) } }
+});
 
 }

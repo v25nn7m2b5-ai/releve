@@ -1153,7 +1153,17 @@ body:has(.auth.ld21) .topcopy{margin-left:18px}
 
 .card .ensact .btn[data-a=mfareset]{flex:0 0 auto;padding-left:10px;padding-right:10px}
 .card .ensact .btn[data-a=mdpcode]{flex:1 1 auto}
+
+.avens21{position:relative;border:0;padding:0;cursor:pointer;font:inherit;color:inherit;overflow:visible}
+.avens21 img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.avens21 i{position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;line-height:1;background:linear-gradient(135deg,#145a43,#0f3d2e 70%);color:#fff;box-shadow:0 0 0 2px var(--pane);transition:transform .15s}
+.avens21:hover i,.avens21:focus-visible i{transform:scale(1.15)}.avens21:hover{filter:brightness(1.06)}
+
+.supbt21{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.supbt21 .btn.supdef21:not(.p):not(.au):not(.ghost):not(.danger){background:transparent!important;color:var(--bad,#c0392b)!important;border:1.5px solid currentColor!important;box-shadow:none!important}
+.supbt21 .btn.supdef21:not(.p):hover{background:rgb(217 4 41/.08)!important}
+@media(max-width:600px){.suprow{flex-wrap:wrap}.supbt21{width:100%}.supbt21 .btn{flex:1;justify-content:center}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
-<script src="app.js?v=51acca0cad"></script>
+<script src="app.js?v=819747d693"></script>
 </body></html>
