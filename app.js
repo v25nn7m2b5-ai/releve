@@ -613,6 +613,14 @@ addEventListener('claude:export',e=>e.detail.setRows('#main',S.stu.map(s=>({Réf
 //  base de données. Il réutilise toutes les vues de la maquette.
 // ═════════════════════════════════════════════════════════════════════
 const CFG = window.RELEVE_CFG;
+// Absence de plus de 30 minutes (même fenêtre fermée) : la session locale est retirée avant le démarrage,
+// donc mot de passe et code de double authentification sont redemandés.
+const ABS_MAX = 30 * 60e3;
+try {
+  const cle = Object.keys(localStorage).find(k => /^sb-.*-auth-token$/.test(k)), der = +localStorage.getItem('rv_der') || 0;
+  if (cle && Date.now() - der > ABS_MAX) { localStorage.removeItem(cle); Object.keys(localStorage).filter(k => /^sb-.*-auth-token-code-verifier$/.test(k)).forEach(k => localStorage.removeItem(k)); sessionStorage.setItem('rv_absent', '1') }
+  localStorage.setItem('rv_der', String(Date.now()));
+} catch (e) { }
 const sb = supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, experimental: { passkey: true } } });
 const DB = { etab: null, me: null, svc: {}, svcLoc: {}, poste: {}, posteNom: {}, uid: [], uid2i: {}, ref: {}, id2ref: {}, liens: [], inv: [], cfg: {} };
 const COTES_BASE = JSON.parse(JSON.stringify(COTES));
@@ -785,7 +793,7 @@ async function reload() { try { await loadAll() } catch (e) { console.error(e) }
 
 // ───────── Déconnexion automatique (30 min) ─────────
 let idleT;
-function idle() { const r = () => { clearTimeout(idleT); idleT = setTimeout(async () => { await sb.auth.signOut(); sessionStorage.clear(); location.reload() }, 30 * 60e3) };['click', 'keydown', 'pointermove'].forEach(ev => addEventListener(ev, r, { passive: true })); r() }
+function idle() { let vu = 0; const r = () => { const t = Date.now(); if (t - vu > 15e3) { vu = t; try { localStorage.setItem('rv_der', String(t)) } catch (e) { } } clearTimeout(idleT); idleT = setTimeout(async () => { await sb.auth.signOut(); sessionStorage.clear(); location.reload() }, 30 * 60e3) };['click', 'keydown', 'pointermove', 'touchstart', 'scroll'].forEach(ev => addEventListener(ev, r, { passive: true })); r() }
 
 // ───────── Écrans de connexion ─────────
 const otpBoxes = () => `<div class="otp">${[0, 1, 2, 3, 4, 5].map(i => `<input id="otp${i}" inputmode="numeric" maxlength="1" aria-label="Chiffre ${i + 1}" autocomplete="one-time-code">`).join('')}</div>`;
@@ -2224,7 +2232,7 @@ const SEC_TI = [
   ['Contrôle d’accès', 'Row Level Security (RLS) activée sur toutes les tables (etablissements, membres, invitations, services, postes, stagiaires, quarts, fiches, liens, journal). Cloisonnement par établissement, par rôle (coordination / enseignant) et par stagiaire. Fonctions SECURITY DEFINER avec search_path vide et validation stricte des entrées.'],
   ['Accès des policiers', 'Sans compte : lien par poste contenant un jeton aléatoire de 256 bits, conservé uniquement sous forme hachée, révocable, avec date d’expiration. Toutes les opérations passent par des fonctions RPC qui vérifient le jeton, le poste et le stagiaire ; aucune lecture directe des tables. Une fiche transmise est en lecture seule ; un quart ne peut être évalué qu’une fois et seulement après sa fin.'],
   ['Protection du navigateur', 'Content-Security-Policy restrictive (script-src self + cdn.jsdelivr.net avec Subresource Integrity sha384), object-src none, base-uri none, form-action self, referrer no-referrer. Aucun témoin publicitaire ni outil de suivi.'],
-  ['Session', 'Jetons JWT de courte durée renouvelés automatiquement ; déconnexion après 30 minutes d’inactivité ; données de session effacées à la déconnexion.'],
+  ['Session', 'Jetons JWT de courte durée renouvelés automatiquement ; déconnexion après 30 minutes d’inactivité, y compris quand la fenêtre ou le navigateur a été fermé (au retour après plus de 30 minutes d’absence, mot de passe et code de double authentification sont redemandés) ; données de session effacées à la déconnexion.'],
   ['Minimisation (Loi 25)', 'Aucun numéro de DA, adresse ou téléphone d’étudiant(e) ; références aléatoires ; lecture des fichiers (Word, Excel, PDF, images/OCR) entièrement locale dans le navigateur ; aucune IA ni service tiers ne reçoit de données.'],
   ['Traçabilité', 'Table journal alimentée par les fonctions serveur (invitations, codes, transmissions, réouvertures, quarts modifiés par les policiers) : horodatage, auteur, action, référence.'],
   ['Disponibilité et sauvegarde', 'Sauvegardes quotidiennes automatiques de Supabase ; export CSV complet disponible en tout temps pour la coordination.'],
@@ -3186,6 +3194,7 @@ const G_COORD = [
     'Après une connexion complète (mot de passe <b>et</b> code à 6 chiffres), une fenêtre propose <b>« Activer Face ID »</b> (ou Touch ID, Windows Hello selon l’appareil). Touchez-le et confirmez avec votre visage ou votre empreinte.',
     'Aux connexions suivantes, sur <b>cet appareil</b>, touchez <b>« Se connecter avec Face ID »</b> : un seul geste remplace le mot de passe et le code. Le bouton n’apparaît que sur un appareil où Face ID a déjà été activé (son nom s’adapte : Face ID, Touch ID, Windows Hello ou « clé d’accès »).',
     'Votre visage ou votre empreinte ne quittent jamais l’appareil. Le mot de passe et le code restent toujours valides. Activez Face ID sur chaque appareil (cellulaire, portable) séparément.',
+    '<b>Déconnexion automatique :</b> après 30 minutes d’inactivité, Relève vous déconnecte. Cela vaut aussi quand vous fermez la fenêtre ou le navigateur : si vous revenez moins de 30 minutes plus tard, vous reprenez où vous étiez ; après plus de 30 minutes d’absence, le mot de passe et le code de double authentification sont redemandés.',
     '<b>« Se déconnecter »</b> et la déconnexion automatique après 30 minutes d’inactivité ne ferment que l’appareil utilisé. Si une session prend fin malgré tout, Relève affiche l’écran de connexion avec un message clair : reconnectez-vous simplement.'] },
   { id: 'g-ens', t: 'Enseignant(e)s', img: '02_ens', s: [
     'Touchez <b>« + Inviter un(e) enseignant(e) »</b>, inscrivez le nom et le courriel (une personne par ligne). Relève crée un <b>code d’invitation</b> que vous envoyez avec votre propre messagerie.',
@@ -4075,6 +4084,7 @@ Q = async function (p, quiet) {
 // Message affiché à l'écran de connexion après une session perdue
 const render20 = render;
 render = function () {
+  try { if (S.lv && S.lv.scr === 'login' && sessionStorage.getItem('rv_absent')) { sessionStorage.removeItem('rv_absent'); sessionStorage.removeItem('rv_fin'); S.lv.msg = 'Par sécurité, Relève vous a déconnecté après plus de 30 minutes d’absence. Reconnectez-vous (mot de passe et code) pour continuer.' } } catch (e) { }
   try { if (S.lv && S.lv.scr === 'login' && sessionStorage.getItem('rv_fin')) { sessionStorage.removeItem('rv_fin'); S.lv.msg = 'Votre session a pris fin (déconnexion sur un autre appareil, ou session expirée). Reconnectez-vous pour continuer.' } } catch (e) { }
   return render20.apply(this, arguments);
 };
