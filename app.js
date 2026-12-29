@@ -3194,7 +3194,7 @@ const G_COORD = [
     '<b>Mot de passe oublié :</b> l’enseignant(e) envoie une demande depuis l’écran de connexion. Une pastille rouge apparaît sur « Enseignant(e)s » : touchez <b>« Créer le code »</b> et envoyez-le-lui par courriel.',
     '<b>Cellulaire perdu :</b> touchez « Réinitialiser la 2FA » sur sa fiche ; elle ou il liera un nouveau cellulaire à la prochaine connexion.',
     'Désactivez un compte avec l’interrupteur « Compte actif » (dans l’entête de sa fiche) : la personne perd aussitôt tout accès.',
-    '<b>Photo (facultative) :</b> touchez le petit sigle (initiales) d’une personne pour ajouter sa photo ; le « + » vert l’indique. Une fois la photo ajoutée, touchez-la pour la <b>changer</b> ou la <b>retirer</b>. La coordination peut le faire pour tout le monde ; chaque enseignant(e) peut aussi le faire pour soi. La photo est réduite et compressée automatiquement, visible seulement par les membres de votre établissement, et supprimée avec le compte.',
+    '<b>Photo (facultative) :</b> touchez le petit sigle (initiales) d’une personne pour ajouter sa photo ; le « + » vert l’indique. Après le choix du fichier, une fenêtre permet d’<b>ajuster</b> la photo : glissez-la pour la recadrer, zoomez avec le curseur, la molette ou deux doigts, et pivotez-la au besoin ; seul le cercle est conservé. Une fois la photo ajoutée, touchez-la pour l’<b>ajuster</b> de nouveau, la <b>changer</b> ou la <b>retirer</b>. La coordination peut le faire pour tout le monde ; chaque enseignant(e) peut aussi le faire pour soi. La photo est réduite et compressée automatiquement, visible seulement par les membres de votre établissement, et supprimée avec le compte.',
     '<b>Entête de chaque fiche :</b> sous le nom et le courriel, une seule ligne regroupe l’interrupteur <b>« Compte actif »</b>, le rôle (<b>« Coordination »</b> en rouge, ou « Enseignant(e) ») et l’état de la double authentification (« 2FA exigée »). Juste dessous : l’interrupteur « Double authentification », puis les boutons <b>« Réinitialiser la 2FA »</b> (cellulaire perdu) et <b>« Code mot de passe oublié »</b>, côte à côte. Votre propre fiche n’a pas ces deux boutons.',
     '<b>Stagiaires de chaque enseignant(e) :</b> la fiche de chaque personne affiche directement la liste de ses stagiaires attitré(e)s. En haut, le compte « 12 / 13 étudiant(e)s » donne le nombre de stagiaires de cette personne sur le nombre total d’étudiant(e)s de la session.',
     'Pour chaque stagiaire : sa <b>photo</b> (ou ses initiales), son <b>nom</b>, la date du <b>1<sup>er</sup> quart</b>, la date du <b>dernier quart prévu</b>, le nombre de <b>quarts réalisés / quarts prévus</b> (ex. « 3/10 » ; un quart compte comme réalisé une fois sa journée passée, les quarts CGA compris) et le <b>logo du service de police</b> où il ou elle est affecté(e). Touchez la photo pour l’agrandir.',
@@ -5704,17 +5704,72 @@ const peutPhotoEns21 = e => e && (e.uid === me_uid() || (S.ens.find(x => x.uid =
     const n = h.indexOf(`>${esc(e.nom)}</b>`); if (n < 0) return;
     const a = h.lastIndexOf('<span class="av">', n); if (a < 0) return; const f = h.indexOf('</span>', a); if (f < 0 || f > n) return;
     const p = photoEns21(e), edit = peutPhotoEns21(e), inner = p ? `<img class="avens21i" src="${p}" alt="">` : esc(ini13(e.nom));
-    const av = edit ? `<button type="button" class="av avens21${p ? ' a' : ''}" data-a="ensph21" data-i="${e.id}" title="${p ? 'Changer ou retirer la photo' : 'Ajouter une photo'}" aria-label="${p ? 'Changer ou retirer la photo de ' : 'Ajouter une photo de '}${esc(e.nom)}">${inner}<i aria-hidden="true">${p ? '✎' : '+'}</i></button>` : `<span class="av">${inner}</span>`;
+    const av = edit ? `<button type="button" class="av avens21${p ? ' a' : ''}" data-a="ensph21" data-i="${e.id}" title="${p ? 'Changer ou retirer la photo' : 'Ajouter une photo'}" aria-label="${p ? 'Changer ou retirer la photo de ' : 'Ajouter une photo de '}${esc(e.nom)}">${inner}${p ? '' : '<i aria-hidden="true">+</i>'}</button>` : `<span class="av">${inner}</span>`;
     h = h.slice(0, a) + av + h.slice(f + 7);
   });
   return h;
 } }
-const ensPhChoisir21 = i => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; const e = S.ens[i]; inp.onchange = async () => { const fi = inp.files && inp.files[0]; if (!fi) return;
-  try { const u = await compresser(fi); await Q(sb.rpc('regler_photo_membre', { p_user: e.uid, p_photo: u })); PHE21[e.uid] = u; S.ens.forEach(x => { if (x.uid === e.uid) x.photo = u }); ui.modal = null; toast('Photo ajoutée : ' + e.nom); render() } catch (er) { toast('Photo impossible : ' + (er.message || er)) } }; inp.click() };
+const ensPhChoisir21 = i => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; const e = S.ens[i]; inp.onchange = () => { const fi = inp.files && inp.files[0]; if (fi) recadrer21(fi, e) }; inp.click() };
+// ── Outil de recadrage : déplacer (glisser), zoomer (curseur, molette, pincement), pivoter ──
+const CR21 = { V: 260 };
+function recadrer21(fi, e) {
+  if (!/^image\//.test(fi.type || 'image/')) return toast('Choisissez une image');
+  const url = URL.createObjectURL(fi), im = new Image();
+  im.onload = () => { Object.assign(CR21, { im, url, e, z: 1, x: 0, y: 0, rot: 0 });
+    ui.modal = `<div class="mod cr21m"><header><h2>Ajuster la photo</h2></header><div class="bd"><div class="cr21v" id="cr21v"><img id="cr21i" src="${url}" alt="" draggable="false"><div class="cr21o" aria-hidden="true"></div></div>
+      <div class="cr21c"><span aria-hidden="true">−</span><input id="cr21z" type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><span aria-hidden="true">+</span><button class="btn sm ghost" data-a="cr21rot" title="Pivoter de 90°" aria-label="Pivoter de 90 degrés">⟳ Pivoter</button></div>
+      <p class="mut" style="margin:6px 0 0;text-align:center;font-size:13px">Glissez la photo pour la placer ; zoomez avec le curseur, la molette ou deux doigts. Seul le cercle sera conservé.</p></div>
+      <footer><button class="btn ghost" data-a="cr21autre">Choisir une autre photo</button><span class="sp"></span><button class="btn ghost" data-a="cr21non">Annuler</button><button class="btn p" data-a="cr21ok">Enregistrer</button></footer></div>`;
+    render(); requestAnimationFrame(lierCr21) };
+  im.onerror = () => { URL.revokeObjectURL(url); toast('Image illisible : essayez un fichier JPEG ou PNG') };
+  im.src = url;
+}
+const dimCr21 = () => { const r = CR21.rot % 180 !== 0, w = r ? CR21.im.naturalHeight : CR21.im.naturalWidth, h = r ? CR21.im.naturalWidth : CR21.im.naturalHeight, s = CR21.V / Math.min(w, h) * CR21.z; return { w, h, s } };
+function majCr21() {
+  const i = document.getElementById('cr21i'); if (!i || !CR21.im) return; const { w, h, s } = dimCr21();
+  const mx = Math.max(0, (w * s - CR21.V) / 2), my = Math.max(0, (h * s - CR21.V) / 2);
+  CR21.x = Math.max(-mx, Math.min(mx, CR21.x)); CR21.y = Math.max(-my, Math.min(my, CR21.y));
+  i.style.width = CR21.im.naturalWidth + 'px'; i.style.height = CR21.im.naturalHeight + 'px';
+  i.style.transform = `translate(-50%,-50%) translate(${CR21.x}px,${CR21.y}px) rotate(${CR21.rot}deg) scale(${s})`;
+  const z = document.getElementById('cr21z'); if (z && +z.value !== CR21.z) z.value = CR21.z;
+}
+function lierCr21() {
+  const v = document.getElementById('cr21v'), z = document.getElementById('cr21z'); if (!v || v.dataset.b) return; v.dataset.b = '1';
+  const pts = new Map(); let base = null;
+  const zoom = n => { CR21.z = Math.max(1, Math.min(4, n)); majCr21() };
+  v.addEventListener('pointerdown', ev => { v.setPointerCapture(ev.pointerId); pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); base = null; ev.preventDefault() });
+  v.addEventListener('pointermove', ev => { const p = pts.get(ev.pointerId); if (!p) return;
+    if (pts.size === 1) { CR21.x += ev.clientX - p.x; CR21.y += ev.clientY - p.y; pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); majCr21(); return }
+    pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (!base) base = { d, z: CR21.z }; else zoom(base.z * d / base.d) });
+  const fin = ev => { pts.delete(ev.pointerId); base = null }; v.addEventListener('pointerup', fin); v.addEventListener('pointercancel', fin);
+  v.addEventListener('wheel', ev => { ev.preventDefault(); zoom(CR21.z * (ev.deltaY < 0 ? 1.08 : 1 / 1.08)) }, { passive: false });
+  z.addEventListener('input', () => zoom(+z.value));
+  majCr21();
+}
+function exportCr21() {
+  const N = 360, k = N / CR21.V, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, N, N); g.imageSmoothingQuality = 'high';
+  const { s } = dimCr21(); g.translate(N / 2 + CR21.x * k, N / 2 + CR21.y * k); g.rotate(CR21.rot * Math.PI / 180); g.scale(s * k, s * k);
+  g.drawImage(CR21.im, -CR21.im.naturalWidth / 2, -CR21.im.naturalHeight / 2);
+  for (const q of [0.85, 0.72, 0.6]) { let u = cv.toDataURL('image/webp', q); if (!/^data:image\/webp/.test(u)) u = cv.toDataURL('image/jpeg', q); if (u.length < 140000) return u }
+  return cv.toDataURL('image/jpeg', 0.5);
+}
+new MutationObserver(() => { const v = document.getElementById('cr21v'); if (v && !v.dataset.b && CR21.im) lierCr21() }).observe(document.body, { childList: true, subtree: true });
+const finCr21 = () => { if (CR21.url) URL.revokeObjectURL(CR21.url); CR21.im = null; CR21.url = null };
+Object.assign(LIVE, {
+  cr21rot: () => { CR21.rot = (CR21.rot + 90) % 360; CR21.x = CR21.y = 0; majCr21() },
+  cr21non: () => { finCr21(); ui.modal = null; render() },
+  cr21autre: () => { const e = CR21.e; finCr21(); ui.modal = null; render(); const i = S.ens.findIndex(x => x.uid === e.uid); if (i >= 0) ensPhChoisir21(i) },
+  cr21ok: async b => { if (b.disabled || !CR21.im) return; b.disabled = true; const e = CR21.e;
+    try { const u = exportCr21(); await Q(sb.rpc('regler_photo_membre', { p_user: e.uid, p_photo: u })); PHE21[e.uid] = u; S.ens.forEach(x => { if (x.uid === e.uid) x.photo = u }); finCr21(); ui.modal = null; toast('Photo enregistrée : ' + e.nom); render() }
+    catch (er) { b.disabled = false; toast('Photo impossible : ' + (er.message || er)) } }
+});
 Object.assign(LIVE, {
   ensph21: b => { const i = +b.dataset.i, e = S.ens[i]; if (!peutPhotoEns21(e)) return; if (!photoEns21(e)) return ensPhChoisir21(i);
-    ui.modal = `<div class="mod"><header><h2>Photo de ${esc(e.nom)}</h2></header><div class="bd" style="display:grid;gap:14px;justify-items:center"><img src="${photoEns21(e)}" alt="" style="width:140px;height:140px;border-radius:50%;object-fit:cover;box-shadow:0 10px 26px -14px rgb(0 0 0/.6)"><p class="mut" style="margin:0;text-align:center;font-size:13.5px">Photo facultative, visible seulement par les membres de votre établissement. Elle est supprimée avec le compte.</p></div><footer><button class="btn ghost" data-a="ensphdel21" data-i="${i}">Retirer la photo</button><span class="sp"></span><button class="btn ghost" data-a="close">Annuler</button><button class="btn p" data-a="ensphnew21" data-i="${i}">Changer la photo</button></footer></div>`; render() },
+    ui.modal = `<div class="mod"><header><h2>Photo de ${esc(e.nom)}</h2></header><div class="bd" style="display:grid;gap:14px;justify-items:center"><img src="${photoEns21(e)}" alt="" style="width:140px;height:140px;border-radius:50%;object-fit:cover;box-shadow:0 10px 26px -14px rgb(0 0 0/.6)"><p class="mut" style="margin:0;text-align:center;font-size:13.5px">Photo facultative, visible seulement par les membres de votre établissement. Elle est supprimée avec le compte.</p></div><footer><button class="btn ghost" data-a="ensphdel21" data-i="${i}">Retirer la photo</button><span class="sp"></span><button class="btn ghost" data-a="close">Annuler</button><button class="btn" data-a="ensphadj21" data-i="${i}">Ajuster</button><button class="btn p" data-a="ensphnew21" data-i="${i}">Changer la photo</button></footer></div>`; render() },
   ensphnew21: b => ensPhChoisir21(+b.dataset.i),
+  ensphadj21: async b => { const e = S.ens[+b.dataset.i]; try { const bl = await (await fetch(photoEns21(e))).blob(); recadrer21(new File([bl], 'photo', { type: bl.type || 'image/webp' }), e) } catch (er) { toast('Impossible d’ouvrir la photo') } },
   ensphdel21: async b => { const e = S.ens[+b.dataset.i]; try { await Q(sb.rpc('regler_photo_membre', { p_user: e.uid, p_photo: '' })); PHE21[e.uid] = ''; S.ens.forEach(x => { if (x.uid === e.uid) x.photo = '' }); ui.modal = null; toast('Photo retirée : ' + e.nom); render() } catch (er) { toast('Impossible : ' + (er.message || er)) } }
 });
 
