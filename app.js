@@ -3253,7 +3253,8 @@ const G_COORD = [
     'Les liens sont toujours envoyés au <b>responsable des stages</b> inscrit dans « Services de police », y compris le lien de chaque poste de la SQ.',
     '<b>Ouvrez Outlook d’abord.</b> Puis choisissez : « Courriel (Outlook) », « Outlook Web » (compte du cégep), « Gmail » ou « Copier le message ». Le message est déjà rédigé : vérifiez-le et touchez « Envoyer ».',
     'Pour des raisons de sécurité, un lien n’est affiché qu’à sa création. Pour le renvoyer, touchez « Recréer » : l’ancien cesse de fonctionner et les brouillons sont conservés.',
-    '<b>« Imprimer une fiche vierge »</b> et <b>« Télécharger une fiche vierge (PDF) »</b> (à côté de « Préparer les envois ») produisent la version papier de la fiche d’appréciation, à remplir au stylo au besoin : identification (étudiant(e), service ou poste, policier, matricule, enseignant(e), date de l’évaluation), dates des quarts accompagnés, échelle des cotes, les critères en vigueur avec une case par cote, points forts et à travailler pour chaque savoir, commentaires généraux et signature. Si vous modifiez les critères ou le barème dans Paramètres, la fiche vierge suit automatiquement. Elle ne contient aucun calcul.',
+    '<b>« Imprimer une fiche vierge »</b>, <b>« PDF à remplir »</b> et <b>« Word à remplir »</b> (à côté de « Préparer les envois ») produisent la version papier de la fiche d’appréciation, à remplir au stylo au besoin : identification (étudiant(e), service ou poste, policier, matricule, enseignant(e), date de l’évaluation), dates des quarts accompagnés, échelle des cotes, les critères en vigueur avec une case par cote, points forts et à travailler pour chaque savoir, commentaires généraux et signature. Si vous modifiez les critères ou le barème dans Paramètres, la fiche vierge suit automatiquement. Elle ne contient aucun calcul.',
+    '<b>« PDF à remplir »</b> : un vrai formulaire PDF (Adobe Acrobat Reader, Aperçu sur Mac, navigateur) avec des champs à taper (identification, dates, points forts, à travailler, commentaires, signature) et, pour chaque critère, une rangée de boutons ronds : une seule cote peut être choisie. <b>« Word à remplir »</b> : un document Word avec des zones à remplir (texte, sélecteur de date) et une case à cocher par cote ; cochez une seule case par critère. Les deux s’impriment proprement en format lettre, avec en-tête, logo et numéros de page.',
     '« Révoquer » (ici) ou « Supprimer » (carte « Liens en attente » du tableau de bord) désactive un lien immédiatement. Si votre session a expiré, Relève vous demande simplement de vous reconnecter.'] },
   { id: 'g-fic', t: 'Fiches reçues et PDF', img: '11_fic', s: [
     'Chaque fiche transmise arrive ici automatiquement, avec une notification « 📥 nouvelle fiche reçue ».',
@@ -3268,7 +3269,7 @@ const G_COORD = [
   { id: 'g-fiche', t: 'Lire une fiche, l’imprimer, la rouvrir', img: '12_fiche', s: [
     'Touchez « Ouvrir » : onglet <b>Tableau de bord</b> (anneaux, barres, profil des 23 critères), onglet <b>Fiche</b>, onglet <b>Journal des changements</b>.',
     '« Imprimer » produit une mise en page A4 soignée ; « Télécharger le PDF » enregistre le fichier.',
-    '<b>Version papier vierge :</b> pour une fiche à remplir au stylo (panne, absence de cellulaire), utilisez « Imprimer une fiche vierge » ou « Télécharger une fiche vierge (PDF) » dans <b>Envois aux services</b>. Le policier peut aussi l’imprimer ou la télécharger lui-même depuis la page de son lien.',
+    '<b>Version papier vierge :</b> pour une fiche à remplir au stylo (panne, absence de cellulaire), utilisez « Imprimer une fiche vierge », « PDF à remplir » ou « Word à remplir » dans <b>Envois aux services</b>. Le policier peut aussi l’imprimer ou la télécharger lui-même depuis la page de son lien.',
     '<b>« Rouvrir »</b> (après confirmation) permet au policier de corriger sa fiche avec le lien de son poste. Elle reste visible avec la mention « En correction » ; les changements apparaissent ensuite dans le journal.'] },
   { id: 'g-sec', t: 'Sécurité et journal d’activités', img: '31_sec', s: [
     'Le journal indique qui a fait quoi et quand. « Exporter » produit un fichier Excel.',
@@ -3335,7 +3336,7 @@ const G_POL = [
     'Le policier touche la carte de son stagiaire (photo, quarts prévus, état de la fiche).',
     'Sur ordinateur, chaque carte porte un <b>code QR</b> : le policier le scanne avec son cellulaire pour ouvrir directement la fiche de ce stagiaire.',
     '<b>Babillard du poste :</b> le bouton <b>« Imprimer les cartes »</b> produit une feuille avec une carte par stagiaire (nom, prochains quarts, code QR). Affichée dans une zone réservée aux policiers, elle permet à chaque moniteur d’ouvrir la bonne fiche en un geste. La feuille rappelle la date d’expiration du lien ; retirez-la à la fin du stage. Les fiches déjà transmises n’y figurent pas.',
-    '<b>« Imprimer une fiche vierge (version papier) »</b> et <b>« Télécharger une fiche vierge (PDF) »</b>, au-dessus des cartes : la fiche d’appréciation complète à remplir au stylo au besoin (tous les champs requis, les critères et l’échelle des cotes). Elle doit ensuite être saisie dans Relève avec le lien, pour que la fiche soit transmise.'] },
+    '<b>« Imprimer une fiche vierge (version papier) »</b>, <b>« PDF à remplir »</b> et <b>« Word à remplir »</b>, au-dessus des cartes : la fiche d’appréciation complète à remplir au stylo au besoin (tous les champs requis, les critères et l’échelle des cotes). Elle doit ensuite être saisie dans Relève avec le lien, pour que la fiche soit transmise.'] },
   { id: 'g-p2', t: 'Identification (obligatoire)', img: '16_pol_id', mob: true, s: [
     'Le policier inscrit son <b>nom complet et son matricule</b> : impossible de continuer sans eux.',
     '<b>Interruption (urgence, appareil fermé) :</b> tout est enregistré automatiquement, sans bouton. En rouvrant le lien sur le même appareil, même des semaines plus tard, le policier retrouve son brouillon ; Relève lui demande d’abord « C’est moi » ou « Je suis un autre policier » (ordinateur partagé du poste).',
@@ -5792,5 +5793,147 @@ Object.assign(LIVE, {
     ui.modal = `<div class="mod"><header><h2>Supprimer définitivement ?</h2></header><div class="bd"><p style="margin:0 0 10px">La fiche de <b>${esc(s ? s.nom : 'l’étudiant(e) retiré(e)')}</b>${x.policier_nom ? ` remplie par <b>${esc(x.policier_nom)}</b>` : ''} sera effacée pour de bon.</p><p class="mut" style="margin:0;font-size:13.5px"><b style="color:var(--bad)">Cette action est irréversible :</b> la fiche ne pourra plus être restaurée. La suppression est inscrite au journal d’activités.</p></div><footer><button class="btn ghost" data-a="close">Annuler</button><button class="btn danger" data-a="ficdefok21" data-f="${x.id}">Supprimer définitivement</button></footer></div>`; render() },
   ficdefok21: async b => { if (b.disabled) return; b.disabled = true; try { await Q(sb.rpc('supprimer_fiche_definitif', { p_fiche: b.dataset.f })); SUP20.liste = SUP20.liste.filter(y => y.id !== b.dataset.f); ui.modal = null; render(); toast('Fiche supprimée définitivement') } catch (e) { b.disabled = false; toast('Suppression impossible : ' + (e.message || e)) } }
 });
+
+// ══════════ Fiche d'appréciation vierge : PDF à remplir (formulaire) et Word à remplir (contrôles de contenu) ══════════
+Object.assign(LIBS, { pdflib: ['https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js', 'sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI', 'PDFLib'] });
+const FF21 = {
+  titre: 'Fiche d’appréciation du stage d’observation',
+  sous: () => 'Techniques policières' + (S.params.inst ? ' · ' + S.params.inst : '') + ' · Session ' + ses21(),
+  ident: [['etudiant', 'Étudiant(e)'], ['service', 'Service de police / poste'], ['policier', 'Policier(ère) moniteur(trice)'], ['matricule', 'Matricule'], ['enseignant', 'Enseignant(e) superviseur(e)'], ['date_eval', 'Date de l’évaluation']],
+  pied: 'Document confidentiel (loi 25) : à conserver de façon sécuritaire et à détruire une fois la fiche saisie dans Relève.',
+  cotes: () => COTES.filter(c => c),
+  nomFichier: ext => propre('Fiche d’appréciation à remplir – ' + instCourt() + ' – Session ' + ses21()) + '.' + ext
+};
+async function logoPng21() {
+  try {
+    const u = lgu('inst'); if (!u) return null;
+    const im = new Image(); im.crossOrigin = 'anonymous'; await new Promise((ok, ko) => { im.onload = ok; im.onerror = ko; im.src = u });
+    const H = 160, W = Math.round(im.naturalWidth / im.naturalHeight * H) || H, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    cv.getContext('2d').drawImage(im, 0, 0, W, H); const d = cv.toDataURL('image/png');
+    const b = atob(d.split(',')[1]), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return { bytes: a, w: W, h: H };
+  } catch (e) { return null }
+}
+const hexRgb21 = (h, P) => { const n = parseInt((h || '#999999').slice(1), 16); return P.rgb((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255) };
+const teinte21 = (h, k) => { const n = parseInt((h || '#999999').slice(1), 16), m = x => Math.round(x + (255 - x) * k); return '#' + [n >> 16 & 255, n >> 8 & 255, n & 255].map(m).map(x => x.toString(16).padStart(2, '0')).join('') };
+
+async function pdfRemplir21() {
+  const P = await lib('pdflib'), doc = await P.PDFDocument.create(), form = doc.getForm();
+  const F = await doc.embedFont(P.StandardFonts.Helvetica), FB = await doc.embedFont(P.StandardFonts.HelveticaBold);
+  doc.setTitle(FF21.titre + ' (formulaire à remplir)'); doc.setAuthor(S.params.inst || 'Relève'); doc.setCreator('Relève'); doc.setLanguage('fr-CA');
+  const cache = new Map(), ok = (f, s) => [...String(s ?? '')].map(ch => { const k = f.name + ch; if (!cache.has(k)) { try { f.encodeText(ch); cache.set(k, ch) } catch (e) { cache.set(k, ({ '≤': '<=', '≥': '>=', '→': '->', '✓': 'v' })[ch] || '') } } return cache.get(k) }).join('');
+  const wrap = (f, s, sz, w) => { const out = []; ok(f, s).split('\n').forEach(par => { let l = ''; par.split(/\s+/).forEach(m => { const t = l ? l + ' ' + m : m; if (f.widthOfTextAtSize(t, sz) <= w || !l) l = t; else { out.push(l); l = m } }); out.push(l) }); return out };
+  const PW = 612, PH = 792, M = 40, W = PW - 2 * M, VERT = P.rgb(.06, .24, .18), GRIS = P.rgb(.4, .43, .42), LIGNE = P.rgb(.78, .8, .79), FOND = P.rgb(.965, .972, .968);
+  const logo = await logoPng21(), lg = logo ? await doc.embedPng(logo.bytes) : null;
+  let page, y; const pages = [];
+  const nouvellePage = () => { page = doc.addPage([PW, PH]); pages.push(page); y = PH - M };
+  const txt = (s, x, yy, sz, f = F, c = P.rgb(.08, .1, .09)) => page.drawText(ok(f, s), { x, y: yy, size: sz, font: f, color: c });
+  const champ = (nom, x, yy, w, h, { multi = false, sz = 9.5 } = {}) => { const t = form.createTextField(nom); if (multi) t.enableMultiline(); t.addToPage(page, { x, y: yy, width: w, height: h, font: F, borderColor: P.rgb(.55, .6, .58), borderWidth: .8, backgroundColor: P.rgb(.985, .99, .987) }); t.setFontSize(multi ? 9 : sz); return t };
+  const place = h => { if (y - h < M + 22) { nouvellePage(); return true } return false };
+  // ── En-tête ──
+  nouvellePage();
+  let tx = M; if (lg) { const h = 46, w = lg.width / lg.height * h; page.drawImage(lg, { x: M, y: y - h, width: w, height: h }); tx = M + w + 12 }
+  txt(FF21.titre, tx, y - 18, 15.5, FB); txt(FF21.sous(), tx, y - 33, 9, F, GRIS);
+  const tag = 'FORMULAIRE À REMPLIR', tw = FB.widthOfTextAtSize(ok(FB, tag), 7.5) + 14; page.drawRectangle({ x: PW - M - tw, y: y - 16, width: tw, height: 15, borderColor: VERT, borderWidth: 1, color: P.rgb(.93, .97, .95) }); txt(tag, PW - M - tw + 7, y - 11.5, 7.5, FB, VERT);
+  y -= 54; page.drawLine({ start: { x: M, y }, end: { x: PW - M, y }, thickness: 1.6, color: VERT }); y -= 16;
+  // ── Identification ──
+  const cw = (W - 18) / 2;
+  for (let i = 0; i < FF21.ident.length; i += 2) { [0, 1].forEach(j => { const [k, l] = FF21.ident[i + j], x = M + j * (cw + 18); txt(l, x, y - 8, 8, FB); champ(k, x, y - 30, cw, 18) }); y -= 38 }
+  txt('Quarts accompagnés (dates)', M, y - 8, 8, FB); { const qw = (W - 4 * 8) / 5; for (let q = 0; q < 5; q++) champ('quart_' + (q + 1), M + q * (qw + 8), y - 30, qw, 18) } y -= 44;
+  // ── Échelle ──
+  const cotes = FF21.cotes(), lg2 = (W - 30) / 2, items = cotes.map(c => ({ c, l: wrap(F, c.l + ' : ' + (c.d || ''), 7.5, lg2 - 14) }));
+  const hL = Math.max(...[0, 1].map(col => items.filter((_, i) => i % 2 === col).reduce((s, it) => s + it.l.length * 9.5 + 4, 0))) + 26;
+  page.drawRectangle({ x: M, y: y - hL, width: W, height: hL, color: FOND, borderColor: LIGNE, borderWidth: .8 });
+  txt('Échelle d’appréciation : cochez une seule case par critère', M + 10, y - 14, 8.5, FB, VERT);
+  [0, 1].forEach(col => { let yy = y - 28; items.filter((_, i) => i % 2 === col).forEach(it => { const x = M + 10 + col * (lg2 + 10); page.drawRectangle({ x, y: yy - 5, width: 7, height: 7, color: hexRgb21(it.c.c, P) }); it.l.forEach((l, n) => txt(l, x + 12, yy - 4 - n * 9.5, 7.5, n === 0 ? F : F, P.rgb(.2, .22, .21))); yy -= it.l.length * 9.5 + 4 }) });
+  y -= hL + 14;
+  // ── Critères ──
+  const LC = 292, CW = (W - LC) / cotes.length; let n = 0;
+  const enteteTable = () => { const hh = 24; page.drawRectangle({ x: M, y: y - hh, width: W, height: hh, color: P.rgb(.93, .95, .94), borderColor: LIGNE, borderWidth: .6 }); txt('Critère', M + 6, y - 15, 8, FB); cotes.forEach((c, i) => { const x = M + LC + i * CW; page.drawRectangle({ x, y: y - hh, width: CW, height: hh, color: hexRgb21(teinte21(c.c, .72), P), borderColor: LIGNE, borderWidth: .6 }); let fs = 6.8; const ls = wrap(FB, c.l, fs, CW - 4); while (fs > 5.4 && ls.some(l => FB.widthOfTextAtSize(l, fs) > CW - 4)) fs -= .2; ls.forEach((l, k) => txt(l, x + (CW - FB.widthOfTextAtSize(l, fs)) / 2, y - 10 - k * 7.6 - (ls.length === 1 ? 4 : 0), fs, FB)) }); y -= hh };
+  const enteteSection = (se, suite) => { place(96); page.drawRectangle({ x: M, y: y - 20, width: W, height: 20, color: VERT }); txt(se.nom + (suite ? ' (suite)' : ''), M + 8, y - 14, 10.5, FB, P.rgb(1, 1, 1)); if (se.sous && !suite) { const sx = M + 14 + FB.widthOfTextAtSize(ok(FB, se.nom), 10.5); txt(se.sous, sx, y - 14, 8, F, P.rgb(.82, .92, .87)) } y -= 20; enteteTable() };
+  SECTIONS.forEach(se => {
+    enteteSection(se, false);
+    se.c.forEach((c, ci) => {
+      n++; const ln = wrap(FB, n + '. ' + c.nom, 8.5, LC - 12), li = c.ind ? wrap(F, c.ind, 7.2, LC - 12) : [], h = Math.max(24, ln.length * 10.5 + li.length * 8.8 + 9);
+      if (y - h < M + 22) { nouvellePage(); enteteSection(se, true) }
+      if (ci % 2 === 1) page.drawRectangle({ x: M, y: y - h, width: W, height: h, color: FOND });
+      page.drawRectangle({ x: M, y: y - h, width: W, height: h, borderColor: LIGNE, borderWidth: .5 });
+      let yy = y - 12; ln.forEach(l => { txt(l, M + 6, yy, 8.5, FB); yy -= 10.5 }); li.forEach(l => { txt(l, M + 6, yy + 1, 7.2, F, GRIS); yy -= 8.8 });
+      const rg = form.createRadioGroup('critere_' + n);
+      cotes.forEach((co, i) => { const x = M + LC + i * CW; page.drawLine({ start: { x, y }, end: { x, y: y - h }, thickness: .5, color: LIGNE }); rg.addOptionToPage(co.k || co.l, page, { x: x + CW / 2 - 6, y: y - h / 2 - 6, width: 12, height: 12, borderColor: P.rgb(.25, .3, .28), borderWidth: 1, backgroundColor: P.rgb(1, 1, 1) }) });
+      y -= h;
+    });
+    y -= 8; place(78); const hw = (W - 14) / 2;
+    [['forts', 'Points forts'], ['travailler', 'À travailler']].forEach(([k, l], j) => { txt(l, M + j * (hw + 14), y - 8, 8, FB); champ(se.nom.replace(/\W+/g, '_') + '_' + k, M + j * (hw + 14), y - 62, hw, 50, { multi: true }) });
+    y -= 76;
+  });
+  place(150);
+  txt('Commentaires généraux', M, y - 8, 8.5, FB); champ('commentaires', M, y - 104, W, 92, { multi: true }); y -= 120;
+  txt('Signature du policier(ère)', M, y - 8, 8, FB); champ('signature', M, y - 32, W * .62, 20); txt('Date', M + W * .66, y - 8, 8, FB); champ('date_signature', M + W * .66, y - 32, W * .34, 20); y -= 44;
+  // ── Pieds de page ──
+  pages.forEach((p, i) => { p.drawLine({ start: { x: M, y: M - 2 }, end: { x: PW - M, y: M - 2 }, thickness: .5, color: LIGNE }); p.drawText(ok(F, FF21.pied), { x: M, y: M - 14, size: 6.8, font: F, color: GRIS }); const pg = `Page ${i + 1} / ${pages.length}`; p.drawText(pg, { x: PW - M - F.widthOfTextAtSize(pg, 7), y: M - 14, size: 7, font: F, color: GRIS }) });
+  form.updateFieldAppearances(F);
+  return new Blob([await doc.save()], { type: 'application/pdf' });
+}
+
+async function wordRemplir21() {
+  const Z = await lib('zip'), z = new Z(), cotes = FF21.cotes();
+  const X = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  let id = 1000; const nid = () => ++id;
+  const run = (t, { b = false, sz = 20, c = '', i = false } = {}) => `<w:r><w:rPr>${b ? '<w:b/>' : ''}${i ? '<w:i/>' : ''}${c ? `<w:color w:val="${c}"/>` : ''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r>`;
+  const par = (inner, { sp = 0, after = 60, jc = '', keep = false, shd = '' } = {}) => `<w:p><w:pPr>${keep ? '<w:keepNext/>' : ''}<w:spacing w:before="${sp}" w:after="${after}"/>${shd ? `<w:shd w:val="clear" w:color="auto" w:fill="${shd}"/>` : ''}${jc ? `<w:jc w:val="${jc}"/>` : ''}</w:pPr>${inner}</w:p>`;
+  const txtCC = (tag, alias, { multi = false, ph = 'Cliquez ou touchez ici pour écrire.' } = {}) => `<w:sdt><w:sdtPr><w:alias w:val="${X(alias)}"/><w:tag w:val="${X(tag)}"/><w:id w:val="${nid()}"/><w:showingPlcHdr/><w:text${multi ? ' w:multiLine="1"' : ''}/></w:sdtPr><w:sdtContent><w:r><w:rPr><w:rStyle w:val="Espace"/></w:rPr><w:t xml:space="preserve">${X(ph)}</w:t></w:r></w:sdtContent></w:sdt>`;
+  const dateCC = (tag, alias) => `<w:sdt><w:sdtPr><w:alias w:val="${X(alias)}"/><w:tag w:val="${X(tag)}"/><w:id w:val="${nid()}"/><w:showingPlcHdr/><w:date><w:dateFormat w:val="yyyy-MM-dd"/><w:lid w:val="fr-CA"/><w:storeMappedDataAs w:val="dateTime"/><w:calendar w:val="gregorian"/></w:date></w:sdtPr><w:sdtContent><w:r><w:rPr><w:rStyle w:val="Espace"/></w:rPr><w:t>Choisir une date</w:t></w:r></w:sdtContent></w:sdt>`;
+  const caseCC = (tag, alias) => `<w:sdt><w:sdtPr><w:rPr><w:sz w:val="28"/></w:rPr><w:alias w:val="${X(alias)}"/><w:tag w:val="${X(tag)}"/><w:id w:val="${nid()}"/><w14:checkbox><w14:checked w14:val="0"/><w14:checkedState w14:val="2612" w14:font="MS Gothic"/><w14:uncheckedState w14:val="2610" w14:font="MS Gothic"/></w14:checkbox></w:sdtPr><w:sdtContent><w:r><w:rPr><w:rFonts w:ascii="MS Gothic" w:eastAsia="MS Gothic" w:hAnsi="MS Gothic" w:hint="eastAsia"/><w:sz w:val="28"/></w:rPr><w:t>☐</w:t></w:r></w:sdtContent></w:sdt>`;
+  const bord = c => `<w:tblBorders>${['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(b => `<w:${b} w:val="single" w:sz="4" w:space="0" w:color="${c}"/>`).join('')}</w:tblBorders>`;
+  const cell = (w, inner, { shd = '', va = 'center', serre = false } = {}) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${shd ? `<w:shd w:val="clear" w:color="auto" w:fill="${shd}"/>` : ''}${serre ? '<w:tcMar><w:left w:w="15" w:type="dxa"/><w:right w:w="15" w:type="dxa"/></w:tcMar>' : ''}<w:vAlign w:val="${va}"/></w:tcPr>${inner}</w:tc>`;
+  const TW = 10538, VERT = '0F3D2E';
+  const logo = await logoPng21(); let logoXml = '';
+  if (logo) { z.file('word/media/logo.png', logo.bytes); const h = 640080, w = Math.round(logo.w / logo.h * h); logoXml = `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${w}" cy="${h}"/><wp:docPr id="1" name="Logo"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="1" name="logo.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdLogo"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${w}" cy="${h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>` }
+  let b = '';
+  // En-tête : logo + titre
+  b += `<w:tbl><w:tblPr><w:tblW w:w="${TW}" w:type="dxa"/><w:tblBorders><w:bottom w:val="single" w:sz="12" w:space="0" w:color="${VERT}"/></w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="${logo ? 1300 : 10}"/><w:gridCol w:w="${TW - (logo ? 1300 : 10)}"/></w:tblGrid><w:tr>${cell(logo ? 1300 : 10, par(logoXml, { after: 80 }))}${cell(TW - (logo ? 1300 : 10), par(run(FF21.titre, { b: true, sz: 30, c: '13201B' }), { after: 20 }) + par(run(FF21.sous(), { sz: 18, c: '5F6B66' }) + run('   ·   Formulaire à remplir', { b: true, sz: 16, c: VERT }), { after: 80 }))}</w:tr></w:tbl>`;
+  b += par('', { after: 80 });
+  // Identification
+  const iw = TW / 2;
+  b += `<w:tbl><w:tblPr><w:tblW w:w="${TW}" w:type="dxa"/>${bord('C8CEC9')}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="${iw}"/><w:gridCol w:w="${iw}"/></w:tblGrid>`;
+  for (let i = 0; i < FF21.ident.length; i += 2) b += `<w:tr><w:trPr><w:cantSplit/></w:trPr>${[0, 1].map(j => { const [k, l] = FF21.ident[i + j]; return cell(iw, par(run(l, { b: true, sz: 16, c: '3B4742' }), { after: 20 }) + par(k === 'date_eval' ? dateCC(k, l) : txtCC(k, l), { after: 0 })) }).join('')}</w:tr>`;
+  b += `<w:tr><w:trPr><w:cantSplit/></w:trPr><w:tc><w:tcPr><w:tcW w:w="${TW}" w:type="dxa"/><w:gridSpan w:val="2"/></w:tcPr>${par(run('Quarts accompagnés (dates)', { b: true, sz: 16, c: '3B4742' }), { after: 20 })}${par([1, 2, 3, 4, 5].map(q => dateCC('quart_' + q, 'Quart ' + q) + run('     ')).join(''), { after: 0 })}</w:tc></w:tr></w:tbl>`;
+  b += par('', { after: 60 });
+  // Échelle
+  b += `<w:tbl><w:tblPr><w:tblW w:w="${TW}" w:type="dxa"/>${bord('C8CEC9')}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="50" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="50" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="${TW}"/></w:tblGrid><w:tr>${cell(TW, par(run('Échelle d’appréciation : cochez une seule case par critère', { b: true, sz: 17, c: VERT }), { after: 40 }) + cotes.map(c => par(run('■ ', { sz: 16, c: (c.c || '#999999').slice(1) }) + run(c.l + ' : ', { b: true, sz: 15 }) + run(c.d || '', { sz: 15, c: '3B4742' }), { after: 10 })).join(''), { shd: 'F6F8F7' })}</w:tr></w:tbl>`;
+  // Critères
+  const LC = 4838, CW = Math.floor((TW - LC) / cotes.length), LC2 = TW - CW * cotes.length; let n = 0;
+  SECTIONS.forEach(se => {
+    b += par(run('  ' + se.nom, { b: true, sz: 21, c: 'FFFFFF' }) + (se.sous ? run('   ' + se.sous, { sz: 16, c: 'D2EBDF' }) : ''), { sp: 200, after: 0, keep: true, shd: VERT });
+    b += `<w:tbl><w:tblPr><w:tblW w:w="${TW}" w:type="dxa"/>${bord('C8CEC9')}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="90" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="${LC2}"/>${cotes.map(() => `<w:gridCol w:w="${CW}"/>`).join('')}</w:tblGrid>`;
+    b += `<w:tr><w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>${cell(LC2, par(run('Critère', { b: true, sz: 16 }), { after: 0 }), { shd: 'EDF1EF' })}${cotes.map(c => cell(CW, par(run(c.l, { b: true, sz: 13 }), { after: 0, jc: 'center' }), { shd: teinte21(c.c, .72).slice(1).toUpperCase(), serre: true })).join('')}</w:tr>`;
+    se.c.forEach((c, ci) => { n++; b += `<w:tr><w:trPr><w:cantSplit/></w:trPr>${cell(LC2, par(run(n + '. ' + c.nom, { b: true, sz: 17 }), { after: c.ind ? 10 : 0 }) + (c.ind ? par(run(c.ind, { sz: 14, c: '5F6B66' }), { after: 0 }) : ''), { shd: ci % 2 ? 'F6F8F7' : '' })}${cotes.map(co => cell(CW, par(caseCC('critere_' + n + '_' + (co.k || co.l), n + '. ' + c.nom + ' : ' + co.l), { after: 0, jc: 'center' }), { shd: ci % 2 ? 'F6F8F7' : '' })).join('')}</w:tr>` });
+    b += `</w:tbl>`;
+    const hw = TW / 2;
+    b += `<w:tbl><w:tblPr><w:tblW w:w="${TW}" w:type="dxa"/>${bord('C8CEC9')}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="${hw}"/><w:gridCol w:w="${hw}"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="1100"/></w:trPr>${[['forts', 'Points forts'], ['travailler', 'À travailler']].map(([k, l]) => cell(hw, par(run(l, { b: true, sz: 16, c: '3B4742' }), { after: 20 }) + par(txtCC(se.nom.replace(/\W+/g, '_') + '_' + k, se.nom + ' : ' + l, { multi: true }), { after: 0 }), { va: 'top' })).join('')}</w:tr></w:tbl>`;
+  });
+  // Commentaires et signature
+  b += par(run('Commentaires généraux', { b: true, sz: 18, c: VERT }), { sp: 240, after: 40, keep: true });
+  b += `<w:tbl><w:tblPr><w:tblW w:w="${TW}" w:type="dxa"/>${bord('C8CEC9')}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="80" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="80" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="${TW}"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="1800"/></w:trPr>${cell(TW, par(txtCC('commentaires', 'Commentaires généraux', { multi: true }), { after: 0 }), { va: 'top' })}</w:tr></w:tbl>`;
+  const s1 = Math.round(TW * .64), s2 = TW - s1;
+  b += `<w:tbl><w:tblPr><w:tblW w:w="${TW}" w:type="dxa"/>${bord('C8CEC9')}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="${s1}"/><w:gridCol w:w="${s2}"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr>${cell(s1, par(run('Signature du policier(ère)', { b: true, sz: 16, c: '3B4742' }), { after: 20 }) + par(txtCC('signature', 'Signature du policier(ère)'), { after: 0 }))}${cell(s2, par(run('Date', { b: true, sz: 16, c: '3B4742' }), { after: 20 }) + par(dateCC('date_signature', 'Date de signature'), { after: 0 }))}</w:tr></w:tbl>`;
+  const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" mc:Ignorable="w14"';
+  const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${b}<w:sectPr><w:footerReference w:type="default" r:id="rIdPied"/><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="851" w:right="851" w:bottom="851" w:left="851" w:header="425" w:footer="425" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const pied = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ${NS}><w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="4" w:space="4" w:color="C8CEC9"/></w:pBdr><w:tabs><w:tab w:val="right" w:pos="10538"/></w:tabs><w:spacing w:after="0"/></w:pPr>${run(FF21.pied, { sz: 13, c: '5F6B66' })}<w:r><w:rPr><w:sz w:val="14"/><w:color w:val="5F6B66"/></w:rPr><w:tab/><w:t xml:space="preserve">Page </w:t></w:r><w:r><w:rPr><w:sz w:val="14"/><w:color w:val="5F6B66"/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:rPr><w:sz w:val="14"/><w:color w:val="5F6B66"/></w:rPr><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:rPr><w:sz w:val="14"/><w:color w:val="5F6B66"/></w:rPr><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:rPr><w:sz w:val="14"/><w:color w:val="5F6B66"/></w:rPr><w:t>1</w:t></w:r><w:r><w:rPr><w:sz w:val="14"/><w:color w:val="5F6B66"/></w:rPr><w:fldChar w:fldCharType="end"/></w:r><w:r><w:rPr><w:sz w:val="14"/><w:color w:val="5F6B66"/></w:rPr><w:t xml:space="preserve"> / </w:t></w:r><w:r><w:rPr><w:sz w:val="14"/><w:color w:val="5F6B66"/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:rPr><w:sz w:val="14"/><w:color w:val="5F6B66"/></w:rPr><w:instrText xml:space="preserve"> NUMPAGES </w:instrText></w:r><w:r><w:rPr><w:sz w:val="14"/><w:color w:val="5F6B66"/></w:rPr><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:rPr><w:sz w:val="14"/><w:color w:val="5F6B66"/></w:rPr><w:t>1</w:t></w:r><w:r><w:rPr><w:sz w:val="14"/><w:color w:val="5F6B66"/></w:rPr><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>`;
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Arial" w:cs="Arial"/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="fr-CA"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="60" w:line="252" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="character" w:styleId="Espace"><w:name w:val="Placeholder Text"/><w:uiPriority w:val="99"/><w:semiHidden/><w:rPr><w:color w:val="8A938F"/><w:sz w:val="18"/></w:rPr></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>`;
+  const settings = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:zoom w:percent="100"/><w:updateFields w:val="true"/><w:defaultTabStop w:val="708"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>`;
+  z.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`);
+  z.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`);
+  z.file('docProps/core.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${X(FF21.titre)}</dc:title><dc:creator>${X(S.params.inst || 'Relève')}</dc:creator><dc:language>fr-CA</dc:language></cp:coreProperties>`);
+  z.file('word/_rels/document.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdSettings" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/><Relationship Id="rIdPied" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>${logo ? '<Relationship Id="rIdLogo" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/logo.png"/>' : ''}</Relationships>`);
+  z.file('word/document.xml', docXml); z.file('word/styles.xml', styles); z.file('word/settings.xml', settings); z.file('word/footer1.xml', pied);
+  return z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', compression: 'DEFLATE' });
+}
+const icDoc21 = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg>';
+const genFiche21 = async (b, f, ext, quoi) => { const t = b.innerHTML; b.disabled = true; b.textContent = 'Préparation…'; const nom = FF21.nomFichier(ext);
+  try { telecharger(await f(), nom); toast(quoi + ' téléchargé : ' + nom) } catch (e) { console.error(e); toast(quoi + ' impossible : ' + (e.message || e)) } finally { b.disabled = false; b.innerHTML = t } };
+Object.assign(LIVE, { fvpdfrem21: b => genFiche21(b, pdfRemplir21, 'pdf', 'PDF à remplir'), fvdocrem21: b => genFiche21(b, wordRemplir21, 'docx', 'Word à remplir') });
+{ const ve = vEnv; vEnv = function () { return ve().replace(/<button class="btn" data-a="fviergepdf21">[\s\S]*?<\/button>/, `<button class="btn" data-a="fvpdfrem21">${icDl21} PDF à remplir</button><button class="btn" data-a="fvdocrem21">${icDoc21} Word à remplir</button>`).replace(' Imprimer une fiche vierge</button>', ' Imprimer une fiche vierge</button>') } }
+{ const vp = vPoste; vPoste = function () { return vp().replace(/<button class="btn" data-a="fviergepdf21">[\s\S]*?<\/button>/, `<button class="btn" data-a="fvpdfrem21">${icDl21} PDF à remplir</button><button class="btn" data-a="fvdocrem21">${icDoc21} Word à remplir</button>`) } }
 
 }
