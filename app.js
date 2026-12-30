@@ -3344,6 +3344,7 @@ const G_POL = [
     'Le policier touche la carte de son stagiaire (photo, quarts prévus, état de la fiche).',
     'Sur ordinateur, chaque carte porte un <b>code QR</b> : le policier le scanne avec son cellulaire pour ouvrir directement la fiche de ce stagiaire.',
     '<b>Babillard du poste :</b> le bouton <b>« Imprimer les cartes »</b> produit une feuille avec une carte par stagiaire (nom, prochains quarts, code QR). Affichée dans une zone réservée aux policiers, elle permet à chaque moniteur d’ouvrir la bonne fiche en un geste. La feuille rappelle la date d’expiration du lien ; retirez-la à la fin du stage. Les fiches déjà transmises n’y figurent pas.',
+    '<b>Questions fréquentes :</b> le bouton doré <b>« ? Questions »</b>, en bas à droite de l’écran, ouvre une foire aux questions pensée pour le policier (brouillon, quarts, N/E, lien expiré, fiche papier, erreur après l’envoi). Elle est visible sur la page du lien et pendant l’évaluation.',
     '<b>« Imprimer une fiche vierge (version papier) »</b>, <b>« PDF à remplir »</b> et <b>« Word à remplir »</b>, au-dessus des cartes : la fiche d’appréciation complète à remplir au stylo au besoin (tous les champs requis, les critères et l’échelle des cotes). Elle doit ensuite être saisie dans Relève avec le lien, pour que la fiche soit transmise.'] },
   { id: 'g-p2', t: 'Identification (obligatoire)', img: '16_pol_id', mob: true, s: [
     'Le policier inscrit son <b>nom complet et son matricule</b> : impossible de continuer sans eux.',
@@ -6059,5 +6060,32 @@ document.addEventListener('input', ev => { if (ev.target.id !== 'faq21q') return
   document.querySelectorAll('.faq21i').forEach(d => { const t = d.textContent.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), ok = !q || q.split(/\s+/).every(m => t.includes(m)); d.classList.toggle('hide', !ok); if (ok) n++; if (q && ok) d.open = true; if (!q) d.open = false });
   document.querySelectorAll('.faq21g').forEach(g => g.classList.toggle('hide', !g.querySelector('.faq21i:not(.hide)')));
   const v = document.getElementById('faq21v'); if (v) v.classList.toggle('hide', n > 0) });
+
+// ══════════ FAQ du policier (page du lien et fiche d'évaluation) ══════════
+const FAQP21 = [
+  ['Comment évaluer un(e) stagiaire ?', 'Touchez la carte du ou de la stagiaire (<b>« Évaluer »</b>). Indiquez votre nom et votre matricule, cochez les quarts que vous avez réellement accompagnés, cotez chaque critère, ajoutez vos commentaires, signez, puis touchez <b>« Envoyer la fiche »</b>. La fiche part directement au cégep.'],
+  ['Je dois quitter en urgence pendant l’évaluation.', 'Vos réponses sont enregistrées au fur et à mesure comme <b>brouillon</b>. Rouvrez le même lien sur le même appareil : vous reprenez où vous étiez. Sur un autre appareil, ouvrez le lien et reprenez votre brouillon avec votre <b>matricule</b>.'],
+  ['Le réseau coupe pendant que je remplis la fiche.', 'Continuez : vos réponses restent sur l’appareil. Relève les envoie dès que le réseau revient. Ne fermez pas la fiche avant de voir la confirmation d’envoi.'],
+  ['Quels quarts dois-je cocher ?', 'Seulement ceux où vous avez <b>réellement accompagné</b> le ou la stagiaire. Un quart déjà évalué par un(e) collègue est indiqué et ne peut pas être coché deux fois.'],
+  ['Que veut dire « N/E » ?', '<b>Non évalué</b> : vous n’avez pas eu l’occasion d’observer ce critère pendant vos quarts. Le critère est alors retiré du calcul ; il ne pénalise pas le ou la stagiaire. Chaque critère doit quand même recevoir une cote (N/E compris).'],
+  ['Un(e) stagiaire n’apparaît pas dans la liste.', 'Le lien de votre poste ne montre que les stagiaires affecté(e)s à ce poste. Une fiche déjà transmise disparaît aussi de la liste. Si quelqu’un manque, avisez le ou la responsable des stages de votre service, qui contactera le cégep.'],
+  ['J’ai fait une erreur après avoir transmis la fiche.', 'Demandez au cégep (par le ou la responsable des stages de votre service) de <b>rouvrir</b> la fiche. Vous pourrez ensuite la corriger avec le même lien, puis l’envoyer de nouveau.'],
+  ['Le lien ne fonctionne plus ou a expiré.', 'Les liens ont une date d’expiration, par sécurité. Demandez un nouveau lien au ou à la responsable des stages de votre service.'],
+  ['Je préfère remplir la fiche sur papier.', 'Au-dessus des cartes des stagiaires : <b>« Imprimer une fiche vierge »</b>, <b>« PDF à remplir »</b> ou <b>« Word à remplir »</b>. Pour être comptabilisée, la fiche doit ensuite être saisie dans Relève avec ce lien.'],
+  ['Ai-je besoin d’un compte ou d’un mot de passe ?', 'Non. Le lien sécurisé de votre poste suffit. Votre nom et votre matricule servent seulement à identifier la fiche et à reprendre un brouillon.'],
+  ['Qui verra ma fiche ?', 'La coordination des stages et l’enseignant(e) superviseur(e) du cégep. La fiche sert à l’évaluation du stage de l’étudiant(e). Les données sont protégées selon la loi 25.'],
+  ['Puis-je remplir la fiche sur mon cellulaire ?', 'Oui : la fiche est conçue pour le cellulaire comme pour l’ordinateur. Tirez la page vers le bas pour la rafraîchir au besoin.']
+];
+function faqPolModal21() {
+  return `<div class="mod faqpm21"><header><h2>Questions fréquentes</h2></header><div class="bd"><input class="in" id="faqp21q" type="search" placeholder="Rechercher (ex. brouillon, matricule, quart, papier)" aria-label="Rechercher" autocomplete="off" style="width:100%;margin-bottom:12px">
+  <div class="faq21">${FAQP21.map(x => `<details class="faq21i"><summary>${esc(x[0])}</summary><div class="faq21r">${x[1]}</div></details>`).join('')}<p class="faq21v hide" id="faqp21v">Aucune réponse ne correspond. Contactez le ou la responsable des stages de votre service.</p></div>
+  <p class="mut" style="margin:12px 0 0;font-size:13px">Une autre question ? Le ou la responsable des stages de votre service peut joindre la coordination du cégep.</p></div>
+  <footer><span class="sp"></span><button class="btn p" data-a="close">Fermer</button></footer></div>`;
+}
+{ const vPq = vPol; vPol = function () { const h = vPq.apply(this, arguments); return h + `<button type="button" class="faqp21fab" data-a="faqpol21" aria-label="Questions fréquentes"><span aria-hidden="true">?</span><b>Questions</b></button>` } }
+Object.assign(LIVE, { faqpol21: () => { ui.modal = faqPolModal21(); render() } });
+document.addEventListener('input', ev => { if (ev.target.id !== 'faqp21q') return; const nz = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), q = nz(ev.target.value.trim()); let n = 0;
+  document.querySelectorAll('.faqpm21 .faq21i').forEach(d => { const ok = !q || q.split(/\s+/).every(m => nz(d.textContent).includes(m)); d.classList.toggle('hide', !ok); if (ok) n++; d.open = !!q && ok });
+  const v = document.getElementById('faqp21v'); if (v) v.classList.toggle('hide', n > 0) });
 
 }
