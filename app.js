@@ -3204,7 +3204,7 @@ const G_COORD = [
     '<b>Cellulaire perdu :</b> touchez « Réinitialiser la 2FA » sur sa fiche ; elle ou il liera un nouveau cellulaire à la prochaine connexion.',
     'Désactivez un compte avec l’interrupteur « Compte actif » (dans l’entête de sa fiche) : la personne perd aussitôt tout accès.',
     '<b>Modifier une fiche (coordination) :</b> touchez le petit crayon en haut à droite d’une fiche (ou le nom) pour corriger le <b>nom</b>, le <b>courriel</b> ou le <b>rôle</b> (Enseignant(e) ou Coordination). Le courriel est l’identifiant de connexion : après un changement, la personne se connecte avec le nouveau courriel et le même mot de passe. Vous ne pouvez pas retirer votre propre rôle de coordination, et il reste toujours au moins une personne à la coordination. Chaque modification est inscrite au journal d’activités.',
-    '<b>Photo (facultative) :</b> touchez le petit sigle (initiales) d’une personne pour ajouter sa photo ; le « + » vert l’indique. Après le choix du fichier, une fenêtre permet d’<b>ajuster</b> la photo avant de l’enregistrer : cliquez sur la photo, maintenez le bouton (ou le doigt) et glissez-la librement vers le haut, le bas, la gauche ou la droite ; zoomez ou dézoomez avec le curseur, la molette ou deux doigts ; pivotez-la d’un quart de tour avec « ⟳ Pivoter ». Seul le cercle est conservé ; un espace laissé vide est rempli de gris pâle. Une fois la photo ajoutée, touchez-la pour l’<b>ajuster</b> de nouveau, la <b>changer</b> ou la <b>retirer</b>. Ajuster une photo déjà enregistrée ne récupère pas ce qui avait été coupé : pour repartir de l’image complète, utilisez « Changer la photo ». Contrairement aux photos des étudiant(e)s, les photos des enseignant(e)s ne sont pas floutées quand la fenêtre perd le focus. La coordination peut le faire pour tout le monde ; chaque enseignant(e) peut aussi le faire pour soi. La photo est réduite et compressée automatiquement, visible seulement par les membres de votre établissement, et supprimée avec le compte.',
+    '<b>Photo (facultative) :</b> elle se gère dans la même fenêtre que le nom et le rôle : touchez le petit crayon de la fiche, puis « Ajouter une photo », « Changer la photo », « Ajuster » ou « Retirer ». Après le choix du fichier, une fenêtre permet d’ajuster la photo avant de l’enregistrer : cliquez sur la photo, maintenez le bouton (ou le doigt) et glissez-la librement ; zoomez ou dézoomez avec le curseur, la molette ou deux doigts ; pivotez-la d’un quart de tour avec « ⟳ Pivoter ». Seul le cercle est conservé ; un espace vide est rempli de gris pâle. Vous revenez ensuite à la fenêtre de modification, sans perdre ce que vous y aviez tapé. Ajuster une photo déjà enregistrée ne récupère pas ce qui avait été coupé : pour repartir de l’image complète, utilisez « Changer la photo ». Un(e) enseignant(e) peut aussi gérer sa propre photo en touchant le sigle de sa fiche. Les photos des enseignant(e)s ne sont pas floutées quand la fenêtre perd le focus, et sont supprimées avec le compte.',
     '<b>Entête de chaque fiche :</b> sous le nom et le courriel, une seule ligne regroupe l’interrupteur <b>« Compte actif »</b>, le rôle (<b>« Coordination »</b> en rouge, ou « Enseignant(e) ») et l’état de la double authentification (« 2FA exigée »). Juste dessous : l’interrupteur « Double authentification », puis les boutons <b>« Réinitialiser la 2FA »</b> (cellulaire perdu) et <b>« Code mot de passe oublié »</b>, côte à côte. Votre propre fiche n’a pas ces deux boutons.',
     '<b>Stagiaires de chaque enseignant(e) :</b> la fiche de chaque personne affiche directement la liste de ses stagiaires attitré(e)s. En haut, le compte « 12 / 13 étudiant(e)s » donne le nombre de stagiaires de cette personne sur le nombre total d’étudiant(e)s de la session.',
     'Pour chaque stagiaire : sa <b>photo</b> (ou ses initiales), son <b>nom</b>, la date du <b>1<sup>er</sup> quart</b>, la date du <b>dernier quart prévu</b>, le nombre de <b>quarts réalisés / quarts prévus</b> (ex. « 3/10 » ; un quart compte comme réalisé une fois sa journée passée, les quarts CGA compris) et le <b>logo du service de police</b> où il ou elle est affecté(e). Touchez la photo pour l’agrandir.',
@@ -5715,7 +5715,7 @@ const peutPhotoEns21 = e => e && (e.uid === me_uid() || (S.ens.find(x => x.uid =
   S.ens.forEach(e => {
     const n = h.indexOf(`>${esc(e.nom)}</b>`); if (n < 0) return;
     const a = h.lastIndexOf('<span class="av">', n); if (a < 0) return; const f = h.indexOf('</span>', a); if (f < 0 || f > n) return;
-    const p = photoEns21(e), edit = peutPhotoEns21(e), inner = p ? `<img class="avens21i" src="${p}" alt="">` : esc(ini13(e.nom));
+    const p = photoEns21(e), edit = peutPhotoEns21(e) && !((S.ens.find(x => x.uid === me_uid()) || {}).role === 'coord'), inner = p ? `<img class="avens21i" src="${p}" alt="">` : esc(ini13(e.nom));
     const av = edit ? `<button type="button" class="av avens21${p ? ' a' : ''}" data-a="ensph21" data-i="${e.id}" title="${p ? 'Changer ou retirer la photo' : 'Ajouter une photo'}" aria-label="${p ? 'Changer ou retirer la photo de ' : 'Ajouter une photo de '}${esc(e.nom)}">${inner}${p ? '' : '<i aria-hidden="true">+</i>'}</button>` : `<span class="av">${inner}</span>`;
     h = h.slice(0, a) + av + h.slice(f + 7);
   });
@@ -5768,13 +5768,13 @@ function exportCr21() {
   return cv.toDataURL('image/jpeg', 0.5);
 }
 new MutationObserver(() => { const v = document.getElementById('cr21v'); if (v && !v.dataset.b && CR21.im) lierCr21() }).observe(document.body, { childList: true, subtree: true });
-const finCr21 = () => { if (CR21.url && /^blob:/.test(CR21.url)) URL.revokeObjectURL(CR21.url); CR21.im = null; CR21.url = null };
+const finCr21 = () => { if (CR21.url && /^blob:/.test(CR21.url)) URL.revokeObjectURL(CR21.url); CR21.im = null; CR21.url = null; CR21.retour = null };
 Object.assign(LIVE, {
   cr21rot: () => { CR21.rot = (CR21.rot + 90) % 360; CR21.x = CR21.y = 0; majCr21() },
-  cr21non: () => { finCr21(); ui.modal = null; render() },
-  cr21autre: () => { const e = CR21.e; finCr21(); ui.modal = null; render(); const i = S.ens.findIndex(x => x.uid === e.uid); if (i >= 0) ensPhChoisir21(i) },
+  cr21non: () => { const r = CR21.retour; finCr21(); ui.modal = null; if (r != null) return retourEd21(r); render() },
+  cr21autre: () => { const e = CR21.e, r = CR21.retour; finCr21(); CR21.retour = r; ui.modal = null; render(); const i = S.ens.findIndex(x => x.uid === e.uid); if (i >= 0) ensPhChoisir21(i) },
   cr21ok: async b => { if (b.disabled || !CR21.im) return; b.disabled = true; const e = CR21.e;
-    try { const u = exportCr21(); await Q(sb.rpc('regler_photo_membre', { p_user: e.uid, p_photo: u })); PHE21[e.uid] = u; S.ens.forEach(x => { if (x.uid === e.uid) x.photo = u }); finCr21(); ui.modal = null; toast('Photo enregistrée : ' + e.nom); render() }
+    try { const u = exportCr21(); await Q(sb.rpc('regler_photo_membre', { p_user: e.uid, p_photo: u })); PHE21[e.uid] = u; S.ens.forEach(x => { if (x.uid === e.uid) x.photo = u }); const r = CR21.retour; finCr21(); ui.modal = null; toast('Photo enregistrée : ' + e.nom); if (r != null) return retourEd21(r); render() }
     catch (er) { b.disabled = false; toast('Photo impossible : ' + (er.message || er)) } }
 });
 Object.assign(LIVE, {
@@ -5939,6 +5939,9 @@ Object.assign(LIVE, { fvpdfrem21: b => genFiche21(b, pdfRemplir21, 'pdf', 'PDF �
 { const vp = vPoste; vPoste = function () { return vp().replace(/<button class="btn" data-a="fviergepdf21">[\s\S]*?<\/button>/, `<button class="btn" data-a="fvpdfrem21">${icPdfF21} PDF à remplir</button><button class="btn" data-a="fvdocrem21">${icDocF21} Word à remplir</button>`) } }
 
 // ══════════ Enseignant(e)s : modifier le nom, le rôle ou le courriel (coordination) ══════════
+const ED21 = { i: null };
+const brouillonEd21 = i => { const g = id => (document.getElementById(id) || {}).value, r = document.querySelector('input[name=ed21role]:checked'), e = S.ens[i]; Object.assign(ED21, { i, nom: g('ed21nom') ?? e.nom, mail: g('ed21mail') ?? e.mail, role: r ? r.value : e.role }) };
+const retourEd21 = i => { if (ED21.i !== i) brouillonEd21(i); LIVE.ensedit21({ dataset: { i } }) };
 const estCoord21 = () => (S.ens.find(x => x.uid === me_uid()) || {}).role === 'coord';
 { const veM = vEns; vEns = function () {
   let h = veM.apply(this, arguments); if (!estCoord21()) return h;
@@ -5948,16 +5951,20 @@ const estCoord21 = () => (S.ens.find(x => x.uid === me_uid()) || {}).role === 'c
   return h;
 } }
 Object.assign(LIVE, {
-  ensedit21: b => { const i = +b.dataset.i, e = S.ens[i]; if (!e || !estCoord21()) return; const self = e.uid === me_uid();
+  ensedit21: b => { const i = +b.dataset.i, e = S.ens[i]; if (!e || !estCoord21()) return; const self = e.uid === me_uid(); const d = ED21.i === i ? ED21 : { i, nom: e.nom, mail: e.mail, role: e.role }; ED21.i = null; const ph = photoEns21(e);
     ui.modal = `<div class="mod"><header><h2>Modifier ${esc(e.nom)}</h2></header><div class="bd" style="display:grid;gap:14px">
-      <label class="fld"><span>Nom complet</span><input id="ed21nom" maxlength="120" value="${esc(e.nom)}" autocomplete="off"></label>
-      <label class="fld"><span>Courriel de connexion</span><input id="ed21mail" type="email" maxlength="254" value="${esc(e.mail)}" autocomplete="off"></label>
+      <div class="fld"><span>Photo (facultative)</span><div class="ed21ph"><div class="ed21av">${ph ? `<img class="avens21i" src="${ph}" alt="">` : esc(ini13(e.nom))}</div><div class="ed21pb"><button type="button" class="btn sm" data-a="ed21phnew" data-i="${i}">${ph ? 'Changer la photo' : 'Ajouter une photo'}</button>${ph ? `<button type="button" class="btn sm" data-a="ed21phadj" data-i="${i}">Ajuster</button><button type="button" class="btn sm danger-o" data-a="ed21phdel" data-i="${i}">Retirer</button>` : ''}</div></div></div>
+      <label class="fld"><span>Nom complet</span><input id="ed21nom" maxlength="120" value="${esc(d.nom)}" autocomplete="off"></label>
+      <label class="fld"><span>Courriel de connexion</span><input id="ed21mail" type="email" maxlength="254" value="${esc(d.mail)}" autocomplete="off"></label>
       <div class="fld"><span>Rôle</span><div class="ed21r" role="radiogroup" aria-label="Rôle">
-        <label class="ed21o"><input type="radio" name="ed21role" value="ens"${e.role === 'ens' ? ' checked' : ''}${self && e.role === 'coord' ? ' disabled' : ''}><span>Enseignant(e)</span></label>
-        <label class="ed21o c"><input type="radio" name="ed21role" value="coord"${e.role === 'coord' ? ' checked' : ''}><span>Coordination</span></label></div></div>
+        <label class="ed21o"><input type="radio" name="ed21role" value="ens"${d.role === 'ens' ? ' checked' : ''}${self && e.role === 'coord' ? ' disabled' : ''}><span>Enseignant(e)</span></label>
+        <label class="ed21o c"><input type="radio" name="ed21role" value="coord"${d.role === 'coord' ? ' checked' : ''}><span>Coordination</span></label></div></div>
       <p class="mut" style="margin:0;font-size:13px;line-height:1.45">${self && e.role === 'coord' ? 'Vous ne pouvez pas retirer votre propre rôle de coordination ; une autre personne de la coordination doit le faire. ' : ''}Le courriel est l’identifiant de connexion : après un changement, la personne se connecte avec le nouveau courriel et le même mot de passe. La modification est inscrite au journal d’activités.</p></div>
       <footer><span class="sp"></span><button class="btn ghost" data-a="close">Annuler</button><button class="btn p" data-a="ensedok21" data-i="${i}">Enregistrer</button></footer></div>`;
     render(); setTimeout(() => { const x = document.getElementById('ed21nom'); if (x) x.focus() }, 30) },
+  ed21phnew: b => { const i = +b.dataset.i; brouillonEd21(i); const e = S.ens[i], inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.onchange = () => { const fi = inp.files && inp.files[0]; if (fi) { recadrer21(fi, e); CR21.retour = i } }; inp.click() },
+  ed21phadj: b => { const i = +b.dataset.i, e = S.ens[i], p = photoEns21(e); if (!p) return; brouillonEd21(i); recadrer21(p, e); CR21.retour = i },
+  ed21phdel: async b => { const i = +b.dataset.i, e = S.ens[i]; brouillonEd21(i); try { await Q(sb.rpc('regler_photo_membre', { p_user: e.uid, p_photo: '' })); PHE21[e.uid] = ''; S.ens.forEach(x => { if (x.uid === e.uid) x.photo = '' }); toast('Photo retirée : ' + e.nom); LIVE.ensedit21({ dataset: { i } }) } catch (er) { toast('Impossible : ' + (er.message || er)) } },
   ensedok21: async b => { if (b.disabled) return; const e = S.ens[+b.dataset.i]; const nom = (document.getElementById('ed21nom').value || '').trim(), mail = (document.getElementById('ed21mail').value || '').trim().toLowerCase(), r = document.querySelector('input[name=ed21role]:checked'), role = r ? r.value : e.role;
     if (!nom) return toast('Le nom ne peut pas être vide'); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return toast('Courriel invalide');
     if (nom === e.nom && mail === e.mail.toLowerCase() && role === e.role) { ui.modal = null; return render() }
