@@ -5986,7 +5986,7 @@ const retourEdS21 = ref => { if (EDS21.ref !== ref) brouillonEdS21(ref); LIVE.ed
 const icPen21 = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
 { const veS = vEtu; vEtu = function () {
   let h = veS.apply(this, arguments); if (S.role !== 'coord') return h;
-  S.stu.forEach(s => { h = h.replace(`<button class="btn ghost sm" data-a="delstu" data-r="${s.ref}"`, `<button type="button" class="enspen21 stpen21" data-a="eds21" data-r="${s.ref}" title="Modifier la photo, le nom ou le groupe" aria-label="Modifier ${esc(s.nom)}">${icPen21}</button><button class="btn ghost sm" data-a="delstu" data-r="${s.ref}"`) });
+  S.stu.forEach(s => { h = h.replace(`<button class="btn ghost sm" data-a="delstu" data-r="${s.ref}"`, `<button type="button" class="aev21i stpen21b" data-a="eds21" data-r="${s.ref}" data-tip="Modifier" aria-label="Modifier la photo, le nom ou le groupe de ${esc(s.nom)}">${icPen21}</button><button class="btn ghost sm" data-a="delstu" data-r="${s.ref}"`) });
   return h;
 } }
 Object.assign(LIVE, {
