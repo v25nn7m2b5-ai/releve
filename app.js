@@ -3181,6 +3181,7 @@ LIVE.wacopie = () => { const t = document.getElementById('waerr')?.textContent |
 
 // ══════════ Guide d'utilisation illustré (mis à jour à chaque version) ══════════
 const GUIDE_MAJ = '30 décembre 2026';
+const GIMG_V = '20261230b'; // à changer quand une capture du guide est refaite (évite l’ancienne image en cache)
 const G_COORD = [
   { id: 'g-debut', t: 'Premiers pas', img: '30_dash', s: [
     '<b>Sur cellulaire, affichage allégé :</b> les longues sections se replient pour éviter de défiler sans fin. Touchez le titre d’une section (ou la flèche) pour l’ouvrir ou la refermer : analyse de la cohorte dans le Tableau de bord, liste des postes dans Services, barème et critères dans Paramètres, et chaque section de ce guide. Les indicateurs du Tableau de bord s’affichent deux par deux.',
@@ -3360,7 +3361,7 @@ const G_POL = [
     'Après l’envoi, un <b>sondage anonyme</b> de 3 questions (30 secondes) lui est proposé ; il peut le refuser. La copie PDF qu’il envoie porte aussi le code QR de vérification.'] }
 ];
 function gSection(x, i) {
-  return `<section class="gsec" id="${x.id}"><div class="gsh"><span class="gnum">${i}</span><h2>${x.t}</h2></div><div class="gbody${x.mob ? ' mob' : ''}"><ol class="gsteps">${x.s.map(s => `<li>${s}</li>`).join('')}</ol><figure class="gfig"><img loading="lazy" src="guide-${x.img}.jpg" alt="Capture d’écran : ${esc(x.t.replace(/<[^>]+>/g, ''))}"></figure></div></section>`;
+  return `<section class="gsec" id="${x.id}"><div class="gsh"><span class="gnum">${i}</span><h2>${x.t}</h2></div><div class="gbody${x.mob ? ' mob' : ''}"><ol class="gsteps">${x.s.map(s => `<li>${s}</li>`).join('')}</ol><figure class="gfig"><img loading="lazy" src="guide-${x.img}.jpg?v=${GIMG_V}" alt="Capture d’écran : ${esc(x.t.replace(/<[^>]+>/g, ''))}"></figure></div></section>`;
 }
 function gCouv() {
   const bx = (artLv('', '').match(/<div class="brandx">[\s\S]*?<\/span><\/div><\/div>/) || [''])[0];
