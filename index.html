@@ -1185,7 +1185,20 @@ html.phmask img.avens21i,html.phmask .avens21 img,html.phmask .cr21v img{filter:
 /* Message de l'écran de connexion : net, contrasté, sans flou */
 .lvmsg21{display:flex;align-items:flex-start;gap:10px;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#ff8a00,#ff5a1f 55%,#e8430c);color:#fff;border:0;font:600 14.5px/1.45 Inter,system-ui,sans-serif;text-align:left;box-shadow:0 10px 24px -12px rgb(232 67 12/.75);-webkit-font-smoothing:antialiased;text-shadow:0 1px 1px rgb(120 30 0/.35);filter:none;backdrop-filter:none;transform:none}
 .lvmsg21i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#e8430c;text-shadow:none;font:800 14px/1 Georgia,serif;margin-top:1px}
+
+.ensid21{cursor:pointer;border-radius:8px;padding:2px 6px;margin:-2px -6px;transition:background .15s}
+.ensid21:hover,.ensid21:focus-visible{background:var(--pane2);outline:none}
+.ensed21{margin-left:6px;font-size:13px;color:var(--mut);opacity:.55;transition:opacity .15s}.ensid21:hover .ensed21,.ensid21:focus-visible .ensed21{opacity:1;color:#1f9d6b}
+.fld{display:grid;gap:5px}.fld>span{font-weight:700;font-size:13px}
+.fld input[type=email],.fld input:not([type]){padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--pane);color:inherit;font:inherit}
+.ed21r{display:flex;gap:8px;flex-wrap:wrap}.ed21o{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);cursor:pointer;font-weight:700}
+.ed21o:has(input:checked){border-color:#1f9d6b;background:rgb(31 157 107/.12)}.ed21o.c:has(input:checked){border-color:#d90429;background:rgb(217 4 41/.1);color:#b00320}
+.ed21o:has(input:disabled){opacity:.45;cursor:not-allowed}.ed21o input{accent-color:#1f9d6b}.ed21o.c input{accent-color:#d90429}
+
+.ens21card{position:relative}.ens21card>.row:first-of-type{padding-right:40px}
+.enspen21{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);background:var(--pane);color:var(--mut);cursor:pointer;transition:all .15s;z-index:2}
+.enspen21:hover,.enspen21:focus-visible{background:linear-gradient(135deg,#145a43,#0f3d2e 70%);color:#fff;border-color:transparent;transform:scale(1.06)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
-<script src="app.js?v=26826e8f14"></script>
+<script src="app.js?v=513081cf6a"></script>
 </body></html>

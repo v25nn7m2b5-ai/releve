@@ -3203,6 +3203,7 @@ const G_COORD = [
     '<b>Mot de passe oublié :</b> l’enseignant(e) envoie une demande depuis l’écran de connexion. Une pastille rouge apparaît sur « Enseignant(e)s » : touchez <b>« Créer le code »</b> et envoyez-le-lui par courriel.',
     '<b>Cellulaire perdu :</b> touchez « Réinitialiser la 2FA » sur sa fiche ; elle ou il liera un nouveau cellulaire à la prochaine connexion.',
     'Désactivez un compte avec l’interrupteur « Compte actif » (dans l’entête de sa fiche) : la personne perd aussitôt tout accès.',
+    '<b>Modifier une fiche (coordination) :</b> touchez le petit crayon en haut à droite d’une fiche (ou le nom) pour corriger le <b>nom</b>, le <b>courriel</b> ou le <b>rôle</b> (Enseignant(e) ou Coordination). Le courriel est l’identifiant de connexion : après un changement, la personne se connecte avec le nouveau courriel et le même mot de passe. Vous ne pouvez pas retirer votre propre rôle de coordination, et il reste toujours au moins une personne à la coordination. Chaque modification est inscrite au journal d’activités.',
     '<b>Photo (facultative) :</b> touchez le petit sigle (initiales) d’une personne pour ajouter sa photo ; le « + » vert l’indique. Après le choix du fichier, une fenêtre permet d’<b>ajuster</b> la photo avant de l’enregistrer : cliquez sur la photo, maintenez le bouton (ou le doigt) et glissez-la librement vers le haut, le bas, la gauche ou la droite ; zoomez ou dézoomez avec le curseur, la molette ou deux doigts ; pivotez-la d’un quart de tour avec « ⟳ Pivoter ». Seul le cercle est conservé ; un espace laissé vide est rempli de gris pâle. Une fois la photo ajoutée, touchez-la pour l’<b>ajuster</b> de nouveau, la <b>changer</b> ou la <b>retirer</b>. Ajuster une photo déjà enregistrée ne récupère pas ce qui avait été coupé : pour repartir de l’image complète, utilisez « Changer la photo ». Contrairement aux photos des étudiant(e)s, les photos des enseignant(e)s ne sont pas floutées quand la fenêtre perd le focus. La coordination peut le faire pour tout le monde ; chaque enseignant(e) peut aussi le faire pour soi. La photo est réduite et compressée automatiquement, visible seulement par les membres de votre établissement, et supprimée avec le compte.',
     '<b>Entête de chaque fiche :</b> sous le nom et le courriel, une seule ligne regroupe l’interrupteur <b>« Compte actif »</b>, le rôle (<b>« Coordination »</b> en rouge, ou « Enseignant(e) ») et l’état de la double authentification (« 2FA exigée »). Juste dessous : l’interrupteur « Double authentification », puis les boutons <b>« Réinitialiser la 2FA »</b> (cellulaire perdu) et <b>« Code mot de passe oublié »</b>, côte à côte. Votre propre fiche n’a pas ces deux boutons.',
     '<b>Stagiaires de chaque enseignant(e) :</b> la fiche de chaque personne affiche directement la liste de ses stagiaires attitré(e)s. En haut, le compte « 12 / 13 étudiant(e)s » donne le nombre de stagiaires de cette personne sur le nombre total d’étudiant(e)s de la session.',
@@ -5936,5 +5937,33 @@ const genFiche21 = async (b, f, ext, quoi) => { const t = b.innerHTML; b.disable
 Object.assign(LIVE, { fvpdfrem21: b => genFiche21(b, pdfRemplir21, 'pdf', 'PDF à remplir'), fvdocrem21: b => genFiche21(b, wordRemplir21, 'docx', 'Word à remplir') });
 { const ve = vEnv; vEnv = function () { return ve().replace(/<button class="btn" data-a="fviergepdf21">[\s\S]*?<\/button>/, `<button class="btn" data-a="fvpdfrem21">${icPdfF21} PDF à remplir</button><button class="btn" data-a="fvdocrem21">${icDocF21} Word à remplir</button>`).replace(' Imprimer une fiche vierge</button>', ' Imprimer une fiche vierge</button>') } }
 { const vp = vPoste; vPoste = function () { return vp().replace(/<button class="btn" data-a="fviergepdf21">[\s\S]*?<\/button>/, `<button class="btn" data-a="fvpdfrem21">${icPdfF21} PDF à remplir</button><button class="btn" data-a="fvdocrem21">${icDocF21} Word à remplir</button>`) } }
+
+// ══════════ Enseignant(e)s : modifier le nom, le rôle ou le courriel (coordination) ══════════
+const estCoord21 = () => (S.ens.find(x => x.uid === me_uid()) || {}).role === 'coord';
+{ const veM = vEns; vEns = function () {
+  let h = veM.apply(this, arguments); if (!estCoord21()) return h;
+  S.ens.forEach(e => { h = h.replace(`<div><b>${esc(e.nom)}</b>`, `<div class="ensid21" data-a="ensedit21" data-i="${e.id}" title="Modifier le nom, le rôle ou le courriel"><b>${esc(e.nom)}</b>`);
+    const k = h.indexOf(`class="ensid21" data-a="ensedit21" data-i="${e.id}"`), cd = k > 0 ? h.lastIndexOf('<div class="card">', k) : -1;
+    if (cd >= 0) h = h.slice(0, cd) + `<div class="card ens21card"><button type="button" class="enspen21" data-a="ensedit21" data-i="${e.id}" title="Modifier le nom, le rôle ou le courriel" aria-label="Modifier ${esc(e.nom)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>` + h.slice(cd + '<div class="card">'.length) });
+  return h;
+} }
+Object.assign(LIVE, {
+  ensedit21: b => { const i = +b.dataset.i, e = S.ens[i]; if (!e || !estCoord21()) return; const self = e.uid === me_uid();
+    ui.modal = `<div class="mod"><header><h2>Modifier ${esc(e.nom)}</h2></header><div class="bd" style="display:grid;gap:14px">
+      <label class="fld"><span>Nom complet</span><input id="ed21nom" maxlength="120" value="${esc(e.nom)}" autocomplete="off"></label>
+      <label class="fld"><span>Courriel de connexion</span><input id="ed21mail" type="email" maxlength="254" value="${esc(e.mail)}" autocomplete="off"></label>
+      <div class="fld"><span>Rôle</span><div class="ed21r" role="radiogroup" aria-label="Rôle">
+        <label class="ed21o"><input type="radio" name="ed21role" value="ens"${e.role === 'ens' ? ' checked' : ''}${self && e.role === 'coord' ? ' disabled' : ''}><span>Enseignant(e)</span></label>
+        <label class="ed21o c"><input type="radio" name="ed21role" value="coord"${e.role === 'coord' ? ' checked' : ''}><span>Coordination</span></label></div></div>
+      <p class="mut" style="margin:0;font-size:13px;line-height:1.45">${self && e.role === 'coord' ? 'Vous ne pouvez pas retirer votre propre rôle de coordination ; une autre personne de la coordination doit le faire. ' : ''}Le courriel est l’identifiant de connexion : après un changement, la personne se connecte avec le nouveau courriel et le même mot de passe. La modification est inscrite au journal d’activités.</p></div>
+      <footer><span class="sp"></span><button class="btn ghost" data-a="close">Annuler</button><button class="btn p" data-a="ensedok21" data-i="${i}">Enregistrer</button></footer></div>`;
+    render(); setTimeout(() => { const x = document.getElementById('ed21nom'); if (x) x.focus() }, 30) },
+  ensedok21: async b => { if (b.disabled) return; const e = S.ens[+b.dataset.i]; const nom = (document.getElementById('ed21nom').value || '').trim(), mail = (document.getElementById('ed21mail').value || '').trim().toLowerCase(), r = document.querySelector('input[name=ed21role]:checked'), role = r ? r.value : e.role;
+    if (!nom) return toast('Le nom ne peut pas être vide'); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return toast('Courriel invalide');
+    if (nom === e.nom && mail === e.mail.toLowerCase() && role === e.role) { ui.modal = null; return render() }
+    b.disabled = true;
+    try { await Q(sb.rpc('modifier_membre', { p_user: e.uid, p_nom: nom, p_role: role, p_courriel: mail })); S.ens.forEach(x => { if (x.uid === e.uid) Object.assign(x, { nom, mail, role }) }); ui.modal = null; render(); toast('Modifications enregistrées : ' + nom) }
+    catch (er) { b.disabled = false; toast('Modification impossible : ' + (typeof frErr === 'function' ? frErr(er.message || String(er)) : er.message || er)) } }
+});
 
 }
