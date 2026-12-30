@@ -1204,7 +1204,11 @@ html.phmask img.avens21i,html.phmask .avens21 img,html.phmask .cr21v img{filter:
 .ed21av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .ed21pb{display:flex;gap:6px;flex-wrap:wrap}
 html.phmask .ed21av img{filter:none!important}
+
+/* Photo d'enseignant(e) dans un sigle non cliquable : toujours contenue dans le cercle */
+.av:has(> img.avens21i){overflow:hidden;padding:0}
+.av > img.avens21i{width:100%!important;height:100%!important;max-width:100%;object-fit:cover;border-radius:50%;display:block}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
-<script src="app.js?v=dde70a9c02"></script>
+<script src="app.js?v=e24d0b9286"></script>
 </body></html>
