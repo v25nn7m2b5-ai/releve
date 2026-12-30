@@ -3220,6 +3220,7 @@ const G_COORD = [
     'Touchez la pastille « N stagiaires » pour voir la liste des stagiaires du service et leurs quarts faits / prévus.',
     '<b>Avis des policiers moniteurs</b> (au bas de l’onglet) : résumé du sondage anonyme rempli après l’envoi des fiches (clarté de la fiche sur 5, temps médian, suggestions).'] },
   { id: 'g-etu', t: 'Liste des étudiant(e)s et import automatique', img: '27_etu', s: [
+    '<b>Modifier un(e) étudiant(e) :</b> touchez le <b>petit crayon</b> sur sa ligne (à gauche de « Retirer », juste après le pictogramme Autoévaluation). Une fenêtre permet de changer la <b>photo</b> (« Ajouter une photo », « Changer la photo », « Ajuster » pour recadrer, zoomer ou pivoter, « Retirer »), le <b>prénom</b>, le <b>nom</b> et le <b>groupe</b>. La référence ne change pas. Le superviseur, le service et le poste se modifient directement dans la liste.',
     'Sous le titre, les boutons sont regroupés en deux familles : <b>Inscrire</b> (« Importer et placer automatiquement », « Ajouter un(e) étudiant(e) ») et <b>Outils</b> (« Photos », « Autoévaluations (cartes QR) »).',
     'Touchez <b>« Importer et placer automatiquement »</b> (bouton doré) et déposez les horaires reçus : Excel, Word (<b>.docx et ancien .doc</b>), PDF (même numérisé) ou photo. Tout est lu <b>dans votre navigateur</b> (loi 25).',
     'Relève reconnaît les noms, le service, le poste SQ et chaque quart, puis fait des contre-vérifications : année, jour de la semaine, durée, chevauchements, repos, doublons, comparaison avec l’horaire existant.',
@@ -3232,7 +3233,7 @@ const G_COORD = [
     'Pour ajouter une personne à la main, touchez <b>« + Ajouter un(e) étudiant(e) »</b>.',
     '<b>Colonne « État » :</b> les <b>pictogrammes orangés « à compléter »</b> signalent ce qui manque (bouclier = service de police, mortier = superviseur(e), repère = poste SQ) ; touchez-en un pour aller directement au bon menu ; <b>Complet</b> (vert) = tout est rempli, mais aucun lien actif n’a été envoyé au poste ; <b>Lien envoyé · fiche à venir</b> = le policier peut remplir la fiche ; <b>Fiche reçue</b> = la fiche est transmise.'] },
   { id: 'g-photos', t: 'Photos des étudiant(e)s', img: '06_photos', s: [
-    'Dans « Liste des étudiant(e)s », touchez <b>« Photos »</b> et déposez toutes les photos d’un coup.',
+    'Dans « Liste des étudiant(e)s », touchez <b>« Photos »</b> et déposez toutes les photos d’un coup. Pour une seule photo, utilisez plutôt le <b>petit crayon</b> de l’étudiant(e) : vous pourrez la recadrer avant de l’enregistrer.',
     'Nommez chaque fichier avec le nom de l’étudiant(e) (ex. « TP_Léa Tremblay.jpg ») : l’association est automatique, même avec une petite faute d’orthographe, un accent manquant ou un préfixe.',
     'Une photo qui ne correspond à personne est <b>encadrée en rouge</b> : choisissez la personne dans la liste, ou touchez <b>« Ignorer cet étudiant »</b> pour la retirer de l’envoi.',
     '<b>Touchez une photo</b>, n’importe où dans Relève, pour l’agrandir. Touchez à côté ou « Échap » pour la refermer.',
@@ -5768,16 +5769,17 @@ function exportCr21() {
   g.fillStyle = '#e8ebe6'; g.fillRect(0, 0, N, N); g.imageSmoothingQuality = 'high';
   const { s } = dimCr21(); g.translate(N / 2 + CR21.x * k, N / 2 + CR21.y * k); g.rotate(CR21.rot * Math.PI / 180); g.scale(s * k, s * k);
   g.drawImage(CR21.im, -CR21.im.naturalWidth / 2, -CR21.im.naturalHeight / 2);
-  for (const q of [0.85, 0.72, 0.6]) { let u = cv.toDataURL('image/webp', q); if (!/^data:image\/webp/.test(u)) u = cv.toDataURL('image/jpeg', q); if (u.length < 140000) return u }
+  for (const q of [0.85, 0.72, 0.6]) { let u = cv.toDataURL('image/webp', q); if (!/^data:image\/webp/.test(u)) u = cv.toDataURL('image/jpeg', q); if (u.length < (CR21.stu ? 110000 : 140000)) return u }
   return cv.toDataURL('image/jpeg', 0.5);
 }
 new MutationObserver(() => { const v = document.getElementById('cr21v'); if (v && !v.dataset.b && CR21.im) lierCr21() }).observe(document.body, { childList: true, subtree: true });
-const finCr21 = () => { if (CR21.url && /^blob:/.test(CR21.url)) URL.revokeObjectURL(CR21.url); CR21.im = null; CR21.url = null; CR21.retour = null };
+const finCr21 = () => { if (CR21.url && /^blob:/.test(CR21.url)) URL.revokeObjectURL(CR21.url); CR21.im = null; CR21.url = null; CR21.retour = null; CR21.stu = null; CR21.retourS = null };
 Object.assign(LIVE, {
   cr21rot: () => { CR21.rot = (CR21.rot + 90) % 360; CR21.x = CR21.y = 0; majCr21() },
-  cr21non: () => { const r = CR21.retour; finCr21(); ui.modal = null; if (r != null) return retourEd21(r); render() },
-  cr21autre: () => { const e = CR21.e, r = CR21.retour; finCr21(); CR21.retour = r; ui.modal = null; render(); const i = S.ens.findIndex(x => x.uid === e.uid); if (i >= 0) ensPhChoisir21(i) },
+  cr21non: () => { const r = CR21.retour, rs = CR21.retourS; finCr21(); ui.modal = null; if (rs) return retourEdS21(rs); if (r != null) return retourEd21(r); render() },
+  cr21autre: () => { if (CR21.stu) { const s = CR21.stu; finCr21(); ui.modal = null; render(); return LIVE.eds21phnew({ dataset: { r: s.ref } }) } const e = CR21.e, r = CR21.retour; finCr21(); CR21.retour = r; ui.modal = null; render(); const i = S.ens.findIndex(x => x.uid === e.uid); if (i >= 0) ensPhChoisir21(i) },
   cr21ok: async b => { if (b.disabled || !CR21.im) return; b.disabled = true; const e = CR21.e;
+    if (CR21.stu) { const s = CR21.stu, r = CR21.retourS; try { const u = exportCr21(); await Q(sb.from('photos').upsert([{ stagiaire_id: s.id, etab_id: DB.etab.id, img: u, maj_le: new Date().toISOString() }], { onConflict: 'stagiaire_id' })); V3.photos[s.id] = u; finCr21(); ui.modal = null; toast('Photo enregistrée : ' + s.nom); if (r) return retourEdS21(r); render() } catch (er) { b.disabled = false; toast('Photo impossible : ' + (er.message || er)) } return }
     try { const u = exportCr21(); await Q(sb.rpc('regler_photo_membre', { p_user: e.uid, p_photo: u })); PHE21[e.uid] = u; S.ens.forEach(x => { if (x.uid === e.uid) x.photo = u }); const r = CR21.retour; finCr21(); ui.modal = null; toast('Photo enregistrée : ' + e.nom); if (r != null) return retourEd21(r); render() }
     catch (er) { b.disabled = false; toast('Photo impossible : ' + (er.message || er)) } }
 });
@@ -5975,6 +5977,34 @@ Object.assign(LIVE, {
     b.disabled = true;
     try { await Q(sb.rpc('modifier_membre', { p_user: e.uid, p_nom: nom, p_role: role, p_courriel: mail })); ui.modal = null; toast('Modifications enregistrées : ' + nom); await reload() }
     catch (er) { b.disabled = false; toast('Modification impossible : ' + (typeof frErr === 'function' ? frErr(er.message || String(er)) : er.message || er)) } }
+});
+
+// ══════════ Étudiant(e)s : petit crayon (photo, prénom, nom, groupe) ══════════
+const EDS21 = { ref: null };
+const brouillonEdS21 = ref => { const g = id => (document.getElementById(id) || {}).value, s = stuOf(ref); Object.assign(EDS21, { ref, prenom: g('eds21pre') ?? s.prenom, nom: g('eds21nom') ?? s.nomf, groupe: g('eds21grp') ?? s.groupe }) };
+const retourEdS21 = ref => { if (EDS21.ref !== ref) brouillonEdS21(ref); LIVE.eds21({ dataset: { r: ref } }) };
+const icPen21 = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+{ const veS = vEtu; vEtu = function () {
+  let h = veS.apply(this, arguments); if (S.role !== 'coord') return h;
+  S.stu.forEach(s => { h = h.replace(`<button class="btn ghost sm" data-a="delstu" data-r="${s.ref}"`, `<button type="button" class="enspen21 stpen21" data-a="eds21" data-r="${s.ref}" title="Modifier la photo, le nom ou le groupe" aria-label="Modifier ${esc(s.nom)}">${icPen21}</button><button class="btn ghost sm" data-a="delstu" data-r="${s.ref}"`) });
+  return h;
+} }
+Object.assign(LIVE, {
+  eds21: b => { const ref = b.dataset.r, s = stuOf(ref); if (!s || S.role !== 'coord') return; const d = EDS21.ref === ref ? EDS21 : { prenom: s.prenom, nom: s.nomf, groupe: s.groupe }; EDS21.ref = null; const ph = photoDe(s);
+    ui.modal = `<div class="mod"><header><h2>Modifier ${esc(s.nom)}</h2></header><div class="bd" style="display:grid;gap:14px">
+      <div class="fld"><span>Photo (facultative)</span><div class="ed21ph"><div class="ed21av">${ph ? `<img class="avens21i" src="${ph}" alt="">` : esc(ini13(s.nom))}</div><div class="ed21pb"><button type="button" class="btn sm" data-a="eds21phnew" data-r="${ref}">${ph ? 'Changer la photo' : 'Ajouter une photo'}</button>${ph ? `<button type="button" class="btn sm" data-a="eds21phadj" data-r="${ref}">Ajuster</button><button type="button" class="btn sm danger-o" data-a="eds21phdel" data-r="${ref}">Retirer</button>` : ''}</div></div></div>
+      <div class="ed21g"><label class="fld"><span>Prénom</span><input id="eds21pre" maxlength="80" value="${esc(d.prenom)}" autocomplete="off"></label><label class="fld"><span>Nom</span><input id="eds21nom" maxlength="80" value="${esc(d.nom)}" autocomplete="off"></label></div>
+      <label class="fld"><span>Groupe (facultatif)</span><input id="eds21grp" maxlength="40" value="${esc(d.groupe)}" autocomplete="off"></label>
+      <p class="mut" style="margin:0;font-size:13px;line-height:1.45">Référence <b>${esc(s.ref)}</b> (inchangée). Le superviseur, le service et le poste se modifient directement dans la liste. Photo réduite et compressée dans votre navigateur (loi 25).</p></div>
+      <footer><span class="sp"></span><button class="btn ghost" data-a="close">Annuler</button><button class="btn p" data-a="eds21ok" data-r="${ref}">Enregistrer</button></footer></div>`;
+    render(); setTimeout(() => { const x = document.getElementById('eds21pre'); if (x) x.focus() }, 30) },
+  eds21phnew: b => { const ref = b.dataset.r, s = stuOf(ref); if (document.getElementById('eds21pre')) brouillonEdS21(ref); const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.onchange = () => { const fi = inp.files && inp.files[0]; if (fi) { recadrer21(fi, null); CR21.stu = s; CR21.retourS = ref } }; inp.click() },
+  eds21phadj: b => { const ref = b.dataset.r, s = stuOf(ref), p = photoDe(s); if (!p) return; brouillonEdS21(ref); recadrer21(p, null); CR21.stu = s; CR21.retourS = ref },
+  eds21phdel: async b => { const ref = b.dataset.r, s = stuOf(ref); brouillonEdS21(ref); try { await Q(sb.from('photos').delete().eq('stagiaire_id', s.id)); delete V3.photos[s.id]; toast('Photo retirée : ' + s.nom); LIVE.eds21({ dataset: { r: ref } }) } catch (er) { toast('Impossible : ' + (er.message || er)) } },
+  eds21ok: async b => { if (b.disabled) return; const s = stuOf(b.dataset.r); const pre = (document.getElementById('eds21pre').value || '').trim(), nom = (document.getElementById('eds21nom').value || '').trim(), grp = (document.getElementById('eds21grp').value || '').trim();
+    if (!pre || !nom) return toast('Le prénom et le nom sont obligatoires');
+    if (pre === s.prenom && nom === s.nomf && grp === (s.groupe || '')) { ui.modal = null; return render() }
+    b.disabled = true; try { await Q(sb.from('stagiaires').update({ prenom: pre, nom, groupe: grp || null }).eq('id', s.id)); ui.modal = null; toast('Modifications enregistrées : ' + pre + ' ' + nom); await reload() } catch (er) { b.disabled = false; toast('Modification impossible : ' + (er.message || er)) } }
 });
 
 }

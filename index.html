@@ -1208,7 +1208,16 @@ html.phmask .ed21av img{filter:none!important}
 /* Photo d'enseignant(e) dans un sigle non cliquable : toujours contenue dans le cercle */
 .av:has(> img.avens21i){overflow:hidden;padding:0}
 .av > img.avens21i{width:100%!important;height:100%!important;max-width:100%;object-fit:cover;border-radius:50%;display:block}
+
+.etab td.act{white-space:nowrap}.etab td.act .stpen21{position:static;display:inline-grid;vertical-align:middle;margin-right:6px;width:30px;height:30px}
+.ed21g{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:520px){.ed21g{grid-template-columns:1fr}}
+
+/* Cartes vertes des étudiant(e)s (cellulaire) : listes et pastilles lisibles */
+@media(max-width:760px){
+.etab tbody tr select{color:#13201b!important;background-color:#fff!important}
+.etab tbody tr .pill:not(.warn):not(.ok):not(.bad){background:rgb(255 255 255/.16)!important;color:#fff!important;border-color:rgb(255 255 255/.4)!important}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
-<script src="app.js?v=e24d0b9286"></script>
+<script src="app.js?v=7988d8ee32"></script>
 </body></html>
