@@ -618,7 +618,7 @@ const CFG = window.RELEVE_CFG;
 const ABS_MAX = 30 * 60e3;
 try {
   const cle = Object.keys(localStorage).find(k => /^sb-.*-auth-token$/.test(k)), der = +localStorage.getItem('rv_der') || 0;
-  if (cle && Date.now() - der > ABS_MAX) { localStorage.removeItem(cle); Object.keys(localStorage).filter(k => /^sb-.*-auth-token-code-verifier$/.test(k)).forEach(k => localStorage.removeItem(k)); sessionStorage.setItem('rv_absent', '1') }
+  if (cle && Date.now() - der > ABS_MAX) { localStorage.removeItem(cle); Object.keys(localStorage).filter(k => /^sb-.*-auth-token-code-verifier$/.test(k)).forEach(k => localStorage.removeItem(k)); localStorage.setItem('rv_absent', '1') }
   localStorage.setItem('rv_der', String(Date.now()));
 } catch (e) { }
 const sb = supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, experimental: { passkey: true } } });
@@ -793,7 +793,11 @@ async function reload() { try { await loadAll() } catch (e) { console.error(e) }
 
 // ───────── Déconnexion automatique (30 min) ─────────
 let idleT;
-function idle() { let vu = 0; const r = () => { const t = Date.now(); if (t - vu > 15e3) { vu = t; try { localStorage.setItem('rv_der', String(t)) } catch (e) { } } clearTimeout(idleT); idleT = setTimeout(async () => { await sb.auth.signOut(); sessionStorage.clear(); location.reload() }, 30 * 60e3) };['click', 'keydown', 'pointermove', 'touchstart', 'scroll'].forEach(ev => addEventListener(ev, r, { passive: true })); r() }
+function idle() { let vu = 0; const r = () => { const t = Date.now(); if (t - vu > 15e3) { vu = t; try { localStorage.setItem('rv_der', String(t)) } catch (e) { } } clearTimeout(idleT); idleT = setTimeout(decoAuto, 30 * 60e3) };
+  const decoAuto = async () => { try { localStorage.setItem('rv_absent', '1') } catch (e) { } try { await sb.auth.signOut() } catch (e) { } sessionStorage.clear(); location.reload() };
+  // Retour sur un onglet ou une application restés ouverts en arrière-plan : vérifier l’absence tout de suite
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { const der = +localStorage.getItem('rv_der') || 0; if (der && Date.now() - der > ABS_MAX) decoAuto() } });
+  ['click', 'keydown', 'pointermove', 'touchstart', 'scroll'].forEach(ev => addEventListener(ev, r, { passive: true })); r() }
 
 // ───────── Écrans de connexion ─────────
 const otpBoxes = () => `<div class="otp">${[0, 1, 2, 3, 4, 5].map(i => `<input id="otp${i}" inputmode="numeric" maxlength="1" aria-label="Chiffre ${i + 1}" autocomplete="one-time-code">`).join('')}</div>`;
@@ -4086,7 +4090,7 @@ Q = async function (p, quiet) {
 // Message affiché à l'écran de connexion après une session perdue
 const render20 = render;
 render = function () {
-  try { if (S.lv && S.lv.scr === 'login' && sessionStorage.getItem('rv_absent')) { sessionStorage.removeItem('rv_absent'); sessionStorage.removeItem('rv_fin'); S.lv.msg = 'Par sécurité, Relève vous a déconnecté après plus de 30 minutes d’absence. Reconnectez-vous (mot de passe et code) pour continuer.' } } catch (e) { }
+  try { if (S.lv && S.lv.scr === 'login' && (localStorage.getItem('rv_absent') || sessionStorage.getItem('rv_absent'))) { localStorage.removeItem('rv_absent'); sessionStorage.removeItem('rv_absent'); sessionStorage.removeItem('rv_fin'); S.lv.msg = 'Par sécurité, Relève vous a déconnecté après plus de 30 minutes d’absence. Reconnectez-vous (mot de passe et code) pour continuer.' } } catch (e) { }
   try { if (S.lv && S.lv.scr === 'login' && sessionStorage.getItem('rv_fin')) { sessionStorage.removeItem('rv_fin'); S.lv.msg = 'Votre session a pris fin (déconnexion sur un autre appareil, ou session expirée). Reconnectez-vous pour continuer.' } } catch (e) { }
   return render20.apply(this, arguments);
 };
