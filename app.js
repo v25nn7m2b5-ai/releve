@@ -3180,7 +3180,7 @@ LIVE.wacopie = () => { const t = document.getElementById('waerr')?.textContent |
 ['wauth', 'waon', 'waonok', 'walater'].forEach(k => { const f = LIVE[k]; const g = function () { if (g.enCours) return; const r = f.apply(this, arguments); if (r && typeof r.then === 'function') { g.enCours = true; r.finally(() => { g.enCours = false }) } return r }; g.__verrou = true; LIVE[k] = g });
 
 // ══════════ Guide d'utilisation illustré (mis à jour à chaque version) ══════════
-const GUIDE_MAJ = '28 décembre 2026';
+const GUIDE_MAJ = '30 décembre 2026';
 const G_COORD = [
   { id: 'g-debut', t: 'Premiers pas', img: '30_dash', s: [
     '<b>Sur cellulaire, affichage allégé :</b> les longues sections se replient pour éviter de défiler sans fin. Touchez le titre d’une section (ou la flèche) pour l’ouvrir ou la refermer : analyse de la cohorte dans le Tableau de bord, liste des postes dans Services, barème et critères dans Paramètres, et chaque section de ce guide. Les indicateurs du Tableau de bord s’affichent deux par deux.',
@@ -3220,7 +3220,7 @@ const G_COORD = [
     'Touchez la pastille « N stagiaires » pour voir la liste des stagiaires du service et leurs quarts faits / prévus.',
     '<b>Avis des policiers moniteurs</b> (au bas de l’onglet) : résumé du sondage anonyme rempli après l’envoi des fiches (clarté de la fiche sur 5, temps médian, suggestions).'] },
   { id: 'g-etu', t: 'Liste des étudiant(e)s et import automatique', img: '27_etu', s: [
-    '<b>Modifier un(e) étudiant(e) :</b> touchez le <b>petit crayon</b> sur sa ligne (à gauche de « Retirer », juste après le pictogramme Autoévaluation). Une fenêtre permet de changer la <b>photo</b> (« Ajouter une photo », « Changer la photo », « Ajuster » pour recadrer, zoomer ou pivoter, « Retirer »), le <b>prénom</b>, le <b>nom</b> et le <b>groupe</b>. La référence ne change pas. Le superviseur, le service et le poste se modifient directement dans la liste.',
+    '<b>Modifier un(e) étudiant(e) :</b> touchez le <b>petit crayon</b> sur sa ligne : le carré arrondi juste après le pictogramme Autoévaluation, à gauche de « Retirer » (au survol, il devient vert et la bulle « Modifier » apparaît). Une fenêtre permet de changer la <b>photo</b> (« Ajouter une photo », « Changer la photo », « Ajuster » pour recadrer, zoomer ou pivoter, « Retirer »), le <b>prénom</b>, le <b>nom</b> et le <b>groupe</b>. La référence ne change pas. Le superviseur, le service et le poste se modifient directement dans la liste.',
     'Sous le titre, les boutons sont regroupés en deux familles : <b>Inscrire</b> (« Importer et placer automatiquement », « Ajouter un(e) étudiant(e) ») et <b>Outils</b> (« Photos », « Autoévaluations (cartes QR) »).',
     'Touchez <b>« Importer et placer automatiquement »</b> (bouton doré) et déposez les horaires reçus : Excel, Word (<b>.docx et ancien .doc</b>), PDF (même numérisé) ou photo. Tout est lu <b>dans votre navigateur</b> (loi 25).',
     'Relève reconnaît les noms, le service, le poste SQ et chaque quart, puis fait des contre-vérifications : année, jour de la semaine, durée, chevauchements, repos, doublons, comparaison avec l’horaire existant.',
@@ -3291,7 +3291,7 @@ const G_COORD = [
     'Calculées par Relève à partir des fiches reçues, sans IA externe. Réservées à la coordination.',
     '<b>Évolution d’une session à l’autre :</b> Relève conserve à chaque session un bilan <b>anonyme</b> (moyennes seulement). Dès la session suivante, chaque critère et chaque savoir affichent leur écart (▲ ou ▼, en points) : vous voyez si les activités mises en place ont porté fruit.'] },
   { id: 'g-auto', t: 'Autoévaluation de l’étudiant(e)', img: '24_auto', s: [
-    'Dans <b>Liste des étudiant(e)s</b>, touchez le <b>pictogramme Autoévaluation</b> (planchette avec un visage, à gauche de « Retirer » ; son nom s’affiche au survol) sur la ligne de l’étudiant(e), ou « Autoévaluation » dans une fiche reçue, puis <b>« Créer le lien d’autoévaluation »</b>.',
+    'Dans <b>Liste des étudiant(e)s</b>, touchez le <b>pictogramme Autoévaluation</b> (planchette avec un visage, juste avant le petit crayon ; son nom s’affiche au survol) sur la ligne de l’étudiant(e), ou « Autoévaluation » dans une fiche reçue, puis <b>« Créer le lien d’autoévaluation »</b>.',
     '<b>Pour tout le groupe d’un coup</b>, utilisez plutôt les <b>cartes QR</b> (section suivante) : aucun courriel ni MIO à envoyer.',
     'Le lien personnel (valide 60 jours) s’affiche <b>une seule fois</b> : copiez-le, préparez un courriel ou faites scanner le code QR. Transmettez-le par MIO, Teams ou courriel.',
     'L’étudiant(e) se cote sur les mêmes critères que le policier, sur cellulaire ou ordinateur, sans compte. Ses réponses s’enregistrent au fur et à mesure ; une fois transmise, l’autoévaluation est verrouillée (« Rouvrir » au besoin).',
