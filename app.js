@@ -5962,7 +5962,7 @@ Object.assign(LIVE, {
     if (!nom) return toast('Le nom ne peut pas être vide'); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return toast('Courriel invalide');
     if (nom === e.nom && mail === e.mail.toLowerCase() && role === e.role) { ui.modal = null; return render() }
     b.disabled = true;
-    try { await Q(sb.rpc('modifier_membre', { p_user: e.uid, p_nom: nom, p_role: role, p_courriel: mail })); S.ens.forEach(x => { if (x.uid === e.uid) Object.assign(x, { nom, mail, role }) }); ui.modal = null; render(); toast('Modifications enregistrées : ' + nom) }
+    try { await Q(sb.rpc('modifier_membre', { p_user: e.uid, p_nom: nom, p_role: role, p_courriel: mail })); ui.modal = null; toast('Modifications enregistrées : ' + nom); await reload() }
     catch (er) { b.disabled = false; toast('Modification impossible : ' + (typeof frErr === 'function' ? frErr(er.message || String(er)) : er.message || er)) } }
 });
 
